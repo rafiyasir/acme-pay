@@ -86,4 +86,19 @@ describe('Employee.create', () => {
     expect(create('')).toThrowError(/job title/i);
     expect(create('toString')).toThrowError(/job title/i);
   });
+
+  it.each([
+    ['Engineering Manager', 'Engineering'],
+    ['Senior Software Engineer', 'Engineering'],
+    ['Software Engineer', 'Engineering'],
+    ['QA Engineer', 'Engineering'],
+    ['Product Manager', 'Product'],
+    ['Data Analyst', 'Data'],
+    ['Sales Executive', 'Sales'],
+    ['HR Business Partner', 'People'],
+  ] as const)('derives the %s department as %s', (jobTitle, department) => {
+    const employee = Employee.create({ ...validInput(), jobTitle }, today);
+
+    expect(employee.department).toBe(department);
+  });
 });
