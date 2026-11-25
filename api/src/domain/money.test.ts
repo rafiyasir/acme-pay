@@ -60,4 +60,14 @@ describe('Money', () => {
     expect(higher.compareTo(lower)).toBeGreaterThan(0);
     expect(lower.compareTo(Money.of(80_000, 'GBP'))).toBe(0);
   });
+
+  it('multiplies by an integer percent and rounds half up', () => {
+    expect(Money.of(1_005, 'INR').multiplyBy(10).amount).toBe(101);
+    expect(Money.of(1_004, 'INR').multiplyBy(10).amount).toBe(100);
+    expect(Money.of(1_000, 'USD').multiplyBy(12).amount).toBe(120);
+  });
+
+  it('keeps the currency when multiplying', () => {
+    expect(Money.of(1_000, 'USD').multiplyBy(12).currency).toBe('USD');
+  });
 });
