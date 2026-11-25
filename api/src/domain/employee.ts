@@ -42,7 +42,7 @@ export class Employee {
     return new Employee(
       randomUUID(),
       fullName,
-      input.email,
+      input.email.toLowerCase(),
       input.jobTitle,
       input.country,
       input.employmentType,
