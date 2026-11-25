@@ -200,3 +200,46 @@ describe('Employee.changeCountry', () => {
     );
   });
 });
+
+describe('Employee.update', () => {
+  it('updates the department when the job title changes', () => {
+    const employee = Employee.create({ ...validInput(), jobTitle: 'Software Engineer' }, today);
+
+    const updated = employee.update({ jobTitle: 'Product Manager' }, today);
+
+    expect(updated.jobTitle).toBe('Product Manager');
+    expect(updated.department).toBe('Product');
+    expect(employee.department).toBe('Engineering');
+  });
+
+  it('keeps the id and every field that was not changed', () => {
+    const employee = Employee.create(validInput(), today);
+
+    const updated = employee.update({ fullName: 'Asha V. Verma' }, today);
+
+    expect(updated.id).toBe(employee.id);
+    expect(updated.fullName).toBe('Asha V. Verma');
+    expect(updated.email).toBe(employee.email);
+    expect(updated.country).toBe(employee.country);
+    expect(updated.salary.amount).toBe(employee.salary.amount);
+  });
+
+  it('updates the salary in the same currency', () => {
+    const employee = Employee.create(validInput(), today);
+
+    const updated = employee.update({ salary: 2_000_000 }, today);
+
+    expect(updated.salary.amount).toBe(2_000_000);
+    expect(updated.salary.currency).toBe('INR');
+  });
+
+  it('applies the same rules as create', () => {
+    const employee = Employee.create(validInput(), today);
+
+    expect(() => employee.update({ fullName: ' A ' }, today)).toThrowError(/2 to 100/);
+    expect(() => employee.update({ email: 'nope' }, today)).toThrowError(/email/);
+    expect(() => employee.update({ hireDate: '2030-01-01' }, today)).toThrowError(/future/);
+    expect(() => employee.update({ salary: -5 }, today)).toThrowError(/greater than 0/);
+    expect(employee.update({ email: 'ASHA@Acme.com' }, today).email).toBe('asha@acme.com');
+  });
+});
