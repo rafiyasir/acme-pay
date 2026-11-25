@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { COUNTRY_CURRENCY, type Country } from './countries.js';
 import { ValidationError } from './errors.js';
-import type { EmploymentType, JobTitle } from './job-titles.js';
+import { TITLE_DEPARTMENT, type EmploymentType, type JobTitle } from './job-titles.js';
 import { Money } from './money.js';
 
 // Simple on purpose: one @, a dot in the domain, no spaces. Full RFC rules reject too many real addresses.
@@ -37,6 +37,11 @@ export class Employee {
 
     if (!EMAIL_PATTERN.test(input.email)) {
       throw new ValidationError('email', 'Work email is not a valid email address');
+    }
+
+    // hasOwn, not `in`: inherited keys such as "toString" must not pass as job titles.
+    if (!Object.hasOwn(TITLE_DEPARTMENT, input.jobTitle)) {
+      throw new ValidationError('jobTitle', 'Job title is not one of the allowed titles');
     }
 
     return new Employee(
