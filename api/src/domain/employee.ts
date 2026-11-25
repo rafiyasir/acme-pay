@@ -49,6 +49,10 @@ export class Employee {
       throw new ValidationError('jobTitle', 'Job title is not one of the allowed titles');
     }
 
+    if (!Object.hasOwn(COUNTRY_CURRENCY, input.country)) {
+      throw new ValidationError('country', 'Country is not one of the supported countries');
+    }
+
     return new Employee(
       randomUUID(),
       fullName,
