@@ -1,6 +1,6 @@
 # Spec 01: Money and Employee domain
 
-- Status: draft
+- Status: approved
 - Branch: feat/01-money-and-employee
 
 ## Goal
