@@ -29,4 +29,11 @@ describe('Money', () => {
     expect(Money.of(50_000_000, 'INR').amount).toBe(50_000_000);
     expect(Money.of(2_000_000, 'USD').amount).toBe(2_000_000);
   });
+
+  it('adds two amounts of the same currency', () => {
+    const total = Money.of(100_000, 'EUR').add(Money.of(25_000, 'EUR'));
+
+    expect(total.amount).toBe(125_000);
+    expect(total.currency).toBe('EUR');
+  });
 });
