@@ -36,6 +36,12 @@ export class Money {
     return Money.of(this.amount + other.amount, this.currency);
   }
 
+  // Integer arithmetic keeps rounding exact: adding 50 before dividing by 100 rounds half up (D5).
+  multiplyBy(percent: number) {
+    const rounded = Math.floor((this.amount * percent + 50) / 100);
+    return Money.of(rounded, this.currency);
+  }
+
   // Negative when this is smaller, zero when equal, positive when larger.
   compareTo(other: Money) {
     this.assertSameCurrency(other);
