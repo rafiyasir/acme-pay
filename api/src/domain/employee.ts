@@ -4,7 +4,7 @@ import { ValidationError } from './errors.js';
 import type { EmploymentType, JobTitle } from './job-titles.js';
 import { Money } from './money.js';
 
-// Simple on purpose: one @, a dot in the domain, no spaces. Real validation is the confirmation email.
+// Simple on purpose: one @, a dot in the domain, no spaces. Full RFC rules reject too many real addresses.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export type EmployeeInput = {
