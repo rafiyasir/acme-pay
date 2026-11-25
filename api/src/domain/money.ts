@@ -32,9 +32,19 @@ export class Money {
   }
 
   add(other: Money) {
+    this.assertSameCurrency(other);
+    return Money.of(this.amount + other.amount, this.currency);
+  }
+
+  // Negative when this is smaller, zero when equal, positive when larger.
+  compareTo(other: Money) {
+    this.assertSameCurrency(other);
+    return this.amount - other.amount;
+  }
+
+  private assertSameCurrency(other: Money) {
     if (other.currency !== this.currency) {
       throw new CurrencyMismatchError(this.currency, other.currency);
     }
-    return Money.of(this.amount + other.amount, this.currency);
   }
 }
