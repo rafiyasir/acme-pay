@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ValidationError } from './errors.js';
+import { CurrencyMismatchError, ValidationError } from './errors.js';
 import { Money } from './money.js';
 
 describe('Money', () => {
@@ -35,5 +35,13 @@ describe('Money', () => {
 
     expect(total.amount).toBe(125_000);
     expect(total.currency).toBe('EUR');
+  });
+
+  it('refuses to add amounts of different currencies', () => {
+    const rupees = Money.of(100_000, 'INR');
+    const dollars = Money.of(1_000, 'USD');
+
+    expect(() => rupees.add(dollars)).toThrowError(CurrencyMismatchError);
+    expect(() => rupees.add(dollars)).toThrowError(/INR and USD/);
   });
 });
