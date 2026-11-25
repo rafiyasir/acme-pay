@@ -4,6 +4,9 @@ import { ValidationError } from './errors.js';
 import type { EmploymentType, JobTitle } from './job-titles.js';
 import { Money } from './money.js';
 
+// Simple on purpose: one @, a dot in the domain, no spaces. Real validation is the confirmation email.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export type EmployeeInput = {
   fullName: string;
   email: string;
@@ -30,6 +33,10 @@ export class Employee {
     const fullName = input.fullName.trim();
     if (fullName.length < 2 || fullName.length > 100) {
       throw new ValidationError('fullName', 'Full name must be 2 to 100 characters');
+    }
+
+    if (!EMAIL_PATTERN.test(input.email)) {
+      throw new ValidationError('email', 'Work email is not a valid email address');
     }
 
     return new Employee(
