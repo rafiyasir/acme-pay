@@ -44,7 +44,8 @@ describe('Employee.create', () => {
   });
 
   it('rejects a full name shorter than 2 or longer than 100 characters after trimming', () => {
-    const create = (fullName: string) => () => Employee.create({ ...validInput(), fullName }, today);
+    const create = (fullName: string) => () =>
+      Employee.create({ ...validInput(), fullName }, today);
 
     expect(create('A')).toThrowError(ValidationError);
     expect(create('  A  ')).toThrowError(/2 to 100/);
