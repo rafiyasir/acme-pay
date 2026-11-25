@@ -188,4 +188,15 @@ describe('Employee.changeCountry', () => {
     expect(employee.country).toBe('IN');
     expect(employee.salary.currency).toBe('INR');
   });
+
+  it('rejects a country change without a new salary', () => {
+    const employee = Employee.create(validInput(), today);
+    // The type requires a salary, but a JSON body can leave it out.
+    const withoutSalary = undefined as unknown as number;
+
+    expect(() => employee.changeCountry('US', withoutSalary)).toThrowError(ValidationError);
+    expect(() => employee.changeCountry('US', withoutSalary)).toThrowError(
+      /new salary is required/,
+    );
+  });
 });
