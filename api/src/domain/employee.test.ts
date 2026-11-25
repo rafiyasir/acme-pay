@@ -120,4 +120,14 @@ describe('Employee.create', () => {
     expect(create('Full-Time')).toThrowError(/employment type/i);
     expect(create('')).toThrowError(/employment type/i);
   });
+
+  it('rejects a hire date in the future and accepts today', () => {
+    const create = (hireDate: string) => () =>
+      Employee.create({ ...validInput(), hireDate }, today);
+
+    expect(create('2026-11-26')).toThrowError(ValidationError);
+    expect(create('2027-01-01')).toThrowError(/future/);
+    expect(create(today)()).toBeDefined();
+    expect(create('2026-11-24')()).toBeDefined();
+  });
 });
