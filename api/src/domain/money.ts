@@ -1,4 +1,4 @@
-import { ValidationError } from './errors.js';
+import { CurrencyMismatchError, ValidationError } from './errors.js';
 
 export type Currency = 'INR' | 'USD' | 'GBP' | 'EUR' | 'CAD' | 'SGD';
 
@@ -32,6 +32,9 @@ export class Money {
   }
 
   add(other: Money) {
+    if (other.currency !== this.currency) {
+      throw new CurrencyMismatchError(this.currency, other.currency);
+    }
     return Money.of(this.amount + other.amount, this.currency);
   }
 }
