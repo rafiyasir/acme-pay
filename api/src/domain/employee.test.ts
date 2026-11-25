@@ -111,4 +111,13 @@ describe('Employee.create', () => {
     expect(create('')).toThrowError(/country/i);
     expect(create('toString')).toThrowError(/country/i);
   });
+
+  it('rejects an employment type outside the 3 allowed', () => {
+    const create = (employmentType: string) => () =>
+      Employee.create({ ...validInput(), employmentType: employmentType as 'full-time' }, today);
+
+    expect(create('intern')).toThrowError(ValidationError);
+    expect(create('Full-Time')).toThrowError(/employment type/i);
+    expect(create('')).toThrowError(/employment type/i);
+  });
 });
