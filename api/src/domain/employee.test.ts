@@ -70,4 +70,10 @@ describe('Employee.create', () => {
     expect(create('@acme.com')).toThrowError(/email/);
     expect(create('a@b@acme.com')).toThrowError(/email/);
   });
+
+  it('stores the email in lower case so uniqueness can be case-insensitive', () => {
+    const employee = Employee.create({ ...validInput(), email: 'Asha.Verma@ACME.com' }, today);
+
+    expect(employee.email).toBe('asha.verma@acme.com');
+  });
 });
