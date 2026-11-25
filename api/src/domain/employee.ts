@@ -28,7 +28,7 @@ export class Employee {
   static create(input: EmployeeInput, _today: string) {
     return new Employee(
       randomUUID(),
-      input.fullName,
+      input.fullName.trim(),
       input.email,
       input.jobTitle,
       input.country,
