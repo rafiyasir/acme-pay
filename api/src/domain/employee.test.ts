@@ -101,4 +101,14 @@ describe('Employee.create', () => {
 
     expect(employee.department).toBe(department);
   });
+
+  it('rejects a country outside the 6 allowed', () => {
+    const create = (country: string) => () =>
+      Employee.create({ ...validInput(), country: country as 'IN' }, today);
+
+    expect(create('FR')).toThrowError(ValidationError);
+    expect(create('in')).toThrowError(/country/i);
+    expect(create('')).toThrowError(/country/i);
+    expect(create('toString')).toThrowError(/country/i);
+  });
 });
