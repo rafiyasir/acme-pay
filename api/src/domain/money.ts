@@ -2,6 +2,16 @@ import { ValidationError } from './errors.js';
 
 export type Currency = 'INR' | 'USD' | 'GBP' | 'EUR' | 'CAD' | 'SGD';
 
+// Catches typos like an extra zero (S4).
+const MAX_AMOUNT: Record<Currency, number> = {
+  INR: 50_000_000,
+  USD: 2_000_000,
+  GBP: 2_000_000,
+  EUR: 2_000_000,
+  CAD: 2_000_000,
+  SGD: 2_000_000,
+};
+
 export class Money {
   private constructor(
     readonly amount: number,
@@ -14,6 +24,9 @@ export class Money {
     }
     if (amount <= 0) {
       throw new ValidationError('salary', 'Amount must be greater than 0');
+    }
+    if (amount > MAX_AMOUNT[currency]) {
+      throw new ValidationError('salary', `Amount is too large for ${currency}`);
     }
     return new Money(amount, currency);
   }
