@@ -44,4 +44,20 @@ describe('Money', () => {
     expect(() => rupees.add(dollars)).toThrowError(CurrencyMismatchError);
     expect(() => rupees.add(dollars)).toThrowError(/INR and USD/);
   });
+
+  it('refuses to compare amounts of different currencies', () => {
+    const pounds = Money.of(80_000, 'GBP');
+    const euros = Money.of(90_000, 'EUR');
+
+    expect(() => pounds.compareTo(euros)).toThrowError(CurrencyMismatchError);
+  });
+
+  it('compares amounts of the same currency', () => {
+    const lower = Money.of(80_000, 'GBP');
+    const higher = Money.of(90_000, 'GBP');
+
+    expect(lower.compareTo(higher)).toBeLessThan(0);
+    expect(higher.compareTo(lower)).toBeGreaterThan(0);
+    expect(lower.compareTo(Money.of(80_000, 'GBP'))).toBe(0);
+  });
 });
