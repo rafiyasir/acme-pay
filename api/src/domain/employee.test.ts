@@ -35,4 +35,10 @@ describe('Employee.create', () => {
 
     expect(first.id).not.toBe(second.id);
   });
+
+  it('trims the full name', () => {
+    const employee = Employee.create({ ...validInput(), fullName: '  Asha Verma ' }, today);
+
+    expect(employee.fullName).toBe('Asha Verma');
+  });
 });
