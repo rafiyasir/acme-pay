@@ -59,4 +59,15 @@ describe('Employee.create', () => {
     expect(create('Al').fullName).toBe('Al');
     expect(create('x'.repeat(100)).fullName).toHaveLength(100);
   });
+
+  it('rejects an invalid work email', () => {
+    const create = (email: string) => () => Employee.create({ ...validInput(), email }, today);
+
+    expect(create('')).toThrowError(ValidationError);
+    expect(create('asha.verma')).toThrowError(/email/);
+    expect(create('asha@acme')).toThrowError(/email/);
+    expect(create('asha verma@acme.com')).toThrowError(/email/);
+    expect(create('@acme.com')).toThrowError(/email/);
+    expect(create('a@b@acme.com')).toThrowError(/email/);
+  });
 });
