@@ -130,4 +130,23 @@ describe('Employee.create', () => {
     expect(create(today)()).toBeDefined();
     expect(create('2026-11-24')()).toBeDefined();
   });
+
+  it('rejects a malformed hire date such as 2024-02-30', () => {
+    const create = (hireDate: string) => () =>
+      Employee.create({ ...validInput(), hireDate }, today);
+
+    expect(create('2024-02-30')).toThrowError(ValidationError);
+    expect(create('2023-02-29')).toThrowError(/real date/);
+    expect(create('2024-13-01')).toThrowError(/real date/);
+    expect(create('2024-2-3')).toThrowError(/real date/);
+    expect(create('14/03/2022')).toThrowError(/real date/);
+    expect(create('tomorrow')).toThrowError(/real date/);
+    expect(create('')).toThrowError(/real date/);
+  });
+
+  it('accepts 29 February in a leap year', () => {
+    const employee = Employee.create({ ...validInput(), hireDate: '2024-02-29' }, today);
+
+    expect(employee.hireDate).toBe('2024-02-29');
+  });
 });
