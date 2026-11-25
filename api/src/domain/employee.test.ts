@@ -76,4 +76,14 @@ describe('Employee.create', () => {
 
     expect(employee.email).toBe('asha.verma@acme.com');
   });
+
+  it('rejects a job title outside the 8 allowed', () => {
+    const create = (jobTitle: string) => () =>
+      Employee.create({ ...validInput(), jobTitle: jobTitle as 'Software Engineer' }, today);
+
+    expect(create('Chief Happiness Officer')).toThrowError(ValidationError);
+    expect(create('software engineer')).toThrowError(/job title/i);
+    expect(create('')).toThrowError(/job title/i);
+    expect(create('toString')).toThrowError(/job title/i);
+  });
 });
