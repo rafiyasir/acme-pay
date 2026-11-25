@@ -12,6 +12,14 @@ import { Money } from './money.js';
 // Simple on purpose: one @, a dot in the domain, no spaces. Full RFC rules reject too many real addresses.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Builds the date and reads it back: 2024-02-30 rolls over to 1 March, so it no longer matches.
+function isRealDate(text: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const [year, month, day] = text.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.toISOString().slice(0, 10) === text;
+}
+
 export type EmployeeInput = {
   fullName: string;
   email: string;
@@ -65,6 +73,9 @@ export class Employee {
       );
     }
 
+    if (!isRealDate(input.hireDate)) {
+      throw new ValidationError('hireDate', 'Hire date must be a real date like 2024-03-14');
+    }
     // Calendar dates as YYYY-MM-DD sort in date order, so strings compare correctly without time zones.
     if (input.hireDate > today) {
       throw new ValidationError('hireDate', 'Hire date cannot be in the future');
