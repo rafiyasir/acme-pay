@@ -39,7 +39,7 @@ export class Employee {
     return TITLE_DEPARTMENT[this.jobTitle];
   }
 
-  static create(input: EmployeeInput, _today: string) {
+  static create(input: EmployeeInput, today: string) {
     const fullName = input.fullName.trim();
     if (fullName.length < 2 || fullName.length > 100) {
       throw new ValidationError('fullName', 'Full name must be 2 to 100 characters');
@@ -63,6 +63,11 @@ export class Employee {
         'employmentType',
         'Employment type is not one of the allowed types',
       );
+    }
+
+    // Calendar dates as YYYY-MM-DD sort in date order, so strings compare correctly without time zones.
+    if (input.hireDate > today) {
+      throw new ValidationError('hireDate', 'Hire date cannot be in the future');
     }
 
     return new Employee(
