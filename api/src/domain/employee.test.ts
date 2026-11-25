@@ -163,3 +163,29 @@ describe('Employee.create', () => {
     expect(employee.salary.currency).toBe(currency);
   });
 });
+
+describe('Employee.changeCountry', () => {
+  it('changes the country together with a new salary in the new currency', () => {
+    const employee = Employee.create(validInput(), today);
+
+    const moved = employee.changeCountry('US', 150_000);
+
+    expect(moved.country).toBe('US');
+    expect(moved.salary.amount).toBe(150_000);
+    expect(moved.salary.currency).toBe('USD');
+  });
+
+  it('keeps the id and the other fields, and leaves the original unchanged', () => {
+    const employee = Employee.create(validInput(), today);
+
+    const moved = employee.changeCountry('US', 150_000);
+
+    expect(moved.id).toBe(employee.id);
+    expect(moved.fullName).toBe(employee.fullName);
+    expect(moved.email).toBe(employee.email);
+    expect(moved.jobTitle).toBe(employee.jobTitle);
+    expect(moved.hireDate).toBe(employee.hireDate);
+    expect(employee.country).toBe('IN');
+    expect(employee.salary.currency).toBe('INR');
+  });
+});
