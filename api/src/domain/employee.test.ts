@@ -149,4 +149,17 @@ describe('Employee.create', () => {
 
     expect(employee.hireDate).toBe('2024-02-29');
   });
+
+  it.each([
+    ['IN', 'INR'],
+    ['US', 'USD'],
+    ['GB', 'GBP'],
+    ['DE', 'EUR'],
+    ['CA', 'CAD'],
+    ['SG', 'SGD'],
+  ] as const)('pays an employee in %s in %s', (country, currency) => {
+    const employee = Employee.create({ ...validInput(), country, salary: 100_000 }, today);
+
+    expect(employee.salary.currency).toBe(currency);
+  });
 });
