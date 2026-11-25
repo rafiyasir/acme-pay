@@ -30,4 +30,8 @@ export class Money {
     }
     return new Money(amount, currency);
   }
+
+  add(other: Money) {
+    return Money.of(this.amount + other.amount, this.currency);
+  }
 }
