@@ -29,6 +29,11 @@ export class Employee {
     readonly salary: Money,
   ) {}
 
+  // Computed, not stored, so a title and its department can never disagree (E4).
+  get department() {
+    return TITLE_DEPARTMENT[this.jobTitle];
+  }
+
   static create(input: EmployeeInput, _today: string) {
     const fullName = input.fullName.trim();
     if (fullName.length < 2 || fullName.length > 100) {
