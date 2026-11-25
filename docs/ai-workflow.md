@@ -31,3 +31,16 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - `/review` caught two problems the tests could not: Render sets `NODE_ENV=production`, which would skip TypeScript during the build (fixed with `--prod=false`), and a trailing slash in `WEB_ORIGIN` would silently break CORS (now rejected at startup, with a test). A third finding was that `pnpm migrate` could not run without `.env.development`.
 - `/review` claimed Render would skip dev dependencies and need `--prod=false`. The first deploy used the flag; a second deploy without it also built, so the claim was wrong for this setup. The README keeps the flag only as a fallback.
 - Spec 00 was marked `done` after CI passed and the Render deploy was checked.
+
+## Spec 01 notes
+
+- Open questions in the draft (sanity caps, the `EMP-00412` code, the email pattern, integer percent for `multiplyBy`) were all settled before building, so no test had to be rewritten.
+- One test (salary currency follows the country) passed as soon as it was written, because `Employee.create` already built the salary from the country. No code was changed and no red commit exists for it.
+- The "country change without a new salary" test was a real red for a subtle reason: it was already rejected, but with the misleading message "Amount must be a whole number".
+- Two traps were caught by tests written on purpose: `'toString'` as a job title or country (an `in` check lets it through, so `Object.hasOwn` is used), and a dropped country check letting `Money` skip its cap.
+- Claude announced the wrong next test case once (country before department); it went back to the approved order.
+- Claude committed a formatting error and a wrong comment once each (a "confirmation email" that does not exist). Both were fixed in refactor commits, and prettier now runs before each commit.
+- Claude's scripted edits wrote CRLF line endings on Windows. Git stores LF through `.gitattributes`, so the history is clean, and later edits write LF.
+- `Money.subtract` was in the draft scope but no rule needs it, so it was dropped instead of built without a test.
+- Known gap, not in the spec's red list: `changeCountry` does not check that the country is one of the six. Spec 05's Zod schema covers it at the boundary.
+
