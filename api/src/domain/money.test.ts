@@ -19,4 +19,14 @@ describe('Money', () => {
     expect(() => Money.of(0, 'GBP')).toThrowError(/greater than 0/);
     expect(() => Money.of(-500, 'GBP')).toThrowError(/greater than 0/);
   });
+
+  it('rejects an amount above the sanity cap of its currency', () => {
+    expect(() => Money.of(50_000_001, 'INR')).toThrowError(/too large/);
+    expect(() => Money.of(2_000_001, 'USD')).toThrowError(/too large/);
+  });
+
+  it('accepts an amount exactly at the sanity cap', () => {
+    expect(Money.of(50_000_000, 'INR').amount).toBe(50_000_000);
+    expect(Money.of(2_000_000, 'USD').amount).toBe(2_000_000);
+  });
 });
