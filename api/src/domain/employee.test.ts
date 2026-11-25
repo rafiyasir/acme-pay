@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Employee } from './employee.js';
+import { ValidationError } from './errors.js';
 
 const today = '2026-11-25';
 
@@ -40,5 +41,21 @@ describe('Employee.create', () => {
     const employee = Employee.create({ ...validInput(), fullName: '  Asha Verma ' }, today);
 
     expect(employee.fullName).toBe('Asha Verma');
+  });
+
+  it('rejects a full name shorter than 2 or longer than 100 characters after trimming', () => {
+    const create = (fullName: string) => () => Employee.create({ ...validInput(), fullName }, today);
+
+    expect(create('A')).toThrowError(ValidationError);
+    expect(create('  A  ')).toThrowError(/2 to 100/);
+    expect(create('   ')).toThrowError(/2 to 100/);
+    expect(create('x'.repeat(101))).toThrowError(/2 to 100/);
+  });
+
+  it('accepts a full name of exactly 2 and exactly 100 characters', () => {
+    const create = (fullName: string) => Employee.create({ ...validInput(), fullName }, today);
+
+    expect(create('Al').fullName).toBe('Al');
+    expect(create('x'.repeat(100)).fullName).toHaveLength(100);
   });
 });
