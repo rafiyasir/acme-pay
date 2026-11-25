@@ -30,6 +30,45 @@ export type EmployeeInput = {
   salary: number;
 };
 
+// Checks every rule and returns the cleaned-up fields. Shared by create and update.
+function validated(input: EmployeeInput, today: string): EmployeeInput {
+  const fullName = input.fullName.trim();
+  if (fullName.length < 2 || fullName.length > 100) {
+    throw new ValidationError('fullName', 'Full name must be 2 to 100 characters');
+  }
+
+  if (!EMAIL_PATTERN.test(input.email)) {
+    throw new ValidationError('email', 'Work email is not a valid email address');
+  }
+
+  // hasOwn, not `in`: inherited keys such as "toString" must not pass as job titles.
+  if (!Object.hasOwn(TITLE_DEPARTMENT, input.jobTitle)) {
+    throw new ValidationError('jobTitle', 'Job title is not one of the allowed titles');
+  }
+
+  if (!Object.hasOwn(COUNTRY_CURRENCY, input.country)) {
+    throw new ValidationError('country', 'Country is not one of the supported countries');
+  }
+
+  if (!EMPLOYMENT_TYPES.includes(input.employmentType)) {
+    throw new ValidationError('employmentType', 'Employment type is not one of the allowed types');
+  }
+
+  if (!isRealDate(input.hireDate)) {
+    throw new ValidationError('hireDate', 'Hire date must be a real date like 2024-03-14');
+  }
+  // Calendar dates as YYYY-MM-DD sort in date order, so strings compare correctly without time zones.
+  if (input.hireDate > today) {
+    throw new ValidationError('hireDate', 'Hire date cannot be in the future');
+  }
+
+  return {
+    ...input,
+    fullName,
+    email: input.email.toLowerCase(),
+  };
+}
+
 export class Employee {
   private constructor(
     readonly id: string,
@@ -48,49 +87,14 @@ export class Employee {
   }
 
   static create(input: EmployeeInput, today: string) {
-    const fullName = input.fullName.trim();
-    if (fullName.length < 2 || fullName.length > 100) {
-      throw new ValidationError('fullName', 'Full name must be 2 to 100 characters');
-    }
+    const fields = validated(input, today);
+    return Employee.fromFields(randomUUID(), fields);
+  }
 
-    if (!EMAIL_PATTERN.test(input.email)) {
-      throw new ValidationError('email', 'Work email is not a valid email address');
-    }
-
-    // hasOwn, not `in`: inherited keys such as "toString" must not pass as job titles.
-    if (!Object.hasOwn(TITLE_DEPARTMENT, input.jobTitle)) {
-      throw new ValidationError('jobTitle', 'Job title is not one of the allowed titles');
-    }
-
-    if (!Object.hasOwn(COUNTRY_CURRENCY, input.country)) {
-      throw new ValidationError('country', 'Country is not one of the supported countries');
-    }
-
-    if (!EMPLOYMENT_TYPES.includes(input.employmentType)) {
-      throw new ValidationError(
-        'employmentType',
-        'Employment type is not one of the allowed types',
-      );
-    }
-
-    if (!isRealDate(input.hireDate)) {
-      throw new ValidationError('hireDate', 'Hire date must be a real date like 2024-03-14');
-    }
-    // Calendar dates as YYYY-MM-DD sort in date order, so strings compare correctly without time zones.
-    if (input.hireDate > today) {
-      throw new ValidationError('hireDate', 'Hire date cannot be in the future');
-    }
-
-    return new Employee(
-      randomUUID(),
-      fullName,
-      input.email.toLowerCase(),
-      input.jobTitle,
-      input.country,
-      input.employmentType,
-      input.hireDate,
-      Money.of(input.salary, COUNTRY_CURRENCY[input.country]),
-    );
+  // Only the fields given are changed. The country has its own method, because it needs a new salary (S5).
+  update(changes: Partial<Omit<EmployeeInput, 'country'>>, today: string) {
+    const fields = validated({ ...this.toFields(), ...changes }, today);
+    return Employee.fromFields(this.id, fields);
   }
 
   // The salary comes with the country because a new currency needs a new amount (S5).
@@ -109,5 +113,30 @@ export class Employee {
       this.hireDate,
       Money.of(salary, COUNTRY_CURRENCY[country]),
     );
+  }
+
+  private static fromFields(id: string, fields: EmployeeInput) {
+    return new Employee(
+      id,
+      fields.fullName,
+      fields.email,
+      fields.jobTitle,
+      fields.country,
+      fields.employmentType,
+      fields.hireDate,
+      Money.of(fields.salary, COUNTRY_CURRENCY[fields.country]),
+    );
+  }
+
+  private toFields(): EmployeeInput {
+    return {
+      fullName: this.fullName,
+      email: this.email,
+      jobTitle: this.jobTitle,
+      country: this.country,
+      employmentType: this.employmentType,
+      hireDate: this.hireDate,
+      salary: this.salary.amount,
+    };
   }
 }
