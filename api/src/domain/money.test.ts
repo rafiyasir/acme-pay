@@ -14,4 +14,9 @@ describe('Money', () => {
     expect(() => Money.of(1500.5, 'USD')).toThrowError(ValidationError);
     expect(() => Money.of(1500.5, 'USD')).toThrowError(/whole/);
   });
+
+  it('rejects zero and negative amounts', () => {
+    expect(() => Money.of(0, 'GBP')).toThrowError(/greater than 0/);
+    expect(() => Money.of(-500, 'GBP')).toThrowError(/greater than 0/);
+  });
 });
