@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { COUNTRY_CURRENCY, type Country } from './countries.js';
+import { ValidationError } from './errors.js';
 import type { EmploymentType, JobTitle } from './job-titles.js';
 import { Money } from './money.js';
 
@@ -26,9 +27,14 @@ export class Employee {
   ) {}
 
   static create(input: EmployeeInput, _today: string) {
+    const fullName = input.fullName.trim();
+    if (fullName.length < 2 || fullName.length > 100) {
+      throw new ValidationError('fullName', 'Full name must be 2 to 100 characters');
+    }
+
     return new Employee(
       randomUUID(),
-      input.fullName.trim(),
+      fullName,
       input.email,
       input.jobTitle,
       input.country,
