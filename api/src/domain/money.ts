@@ -12,6 +12,9 @@ export class Money {
     if (!Number.isInteger(amount)) {
       throw new ValidationError('salary', 'Amount must be a whole number');
     }
+    if (amount <= 0) {
+      throw new ValidationError('salary', 'Amount must be greater than 0');
+    }
     return new Money(amount, currency);
   }
 }
