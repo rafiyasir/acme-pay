@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ValidationError } from './errors.js';
 import { Money } from './money.js';
 
 describe('Money', () => {
@@ -7,5 +8,10 @@ describe('Money', () => {
 
     expect(salary.amount).toBe(1_840_000);
     expect(salary.currency).toBe('INR');
+  });
+
+  it('rejects a non-integer amount', () => {
+    expect(() => Money.of(1500.5, 'USD')).toThrowError(ValidationError);
+    expect(() => Money.of(1500.5, 'USD')).toThrowError(/whole/);
   });
 });
