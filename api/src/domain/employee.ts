@@ -92,4 +92,18 @@ export class Employee {
       Money.of(input.salary, COUNTRY_CURRENCY[input.country]),
     );
   }
+
+  // The salary comes with the country because a new currency needs a new amount (S5).
+  changeCountry(country: Country, salary: number) {
+    return new Employee(
+      this.id,
+      this.fullName,
+      this.email,
+      this.jobTitle,
+      country,
+      this.employmentType,
+      this.hireDate,
+      Money.of(salary, COUNTRY_CURRENCY[country]),
+    );
+  }
 }
