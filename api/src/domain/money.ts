@@ -1,6 +1,5 @@
+import type { Currency } from './countries.js';
 import { CurrencyMismatchError, ValidationError } from './errors.js';
-
-export type Currency = 'INR' | 'USD' | 'GBP' | 'EUR' | 'CAD' | 'SGD';
 
 // Catches typos like an extra zero (S4).
 const MAX_AMOUNT: Record<Currency, number> = {
