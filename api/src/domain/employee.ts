@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { COUNTRY_CURRENCY, type Country } from './countries.js';
 import { ValidationError } from './errors.js';
-import { TITLE_DEPARTMENT, type EmploymentType, type JobTitle } from './job-titles.js';
+import {
+  EMPLOYMENT_TYPES,
+  TITLE_DEPARTMENT,
+  type EmploymentType,
+  type JobTitle,
+} from './job-titles.js';
 import { Money } from './money.js';
 
 // Simple on purpose: one @, a dot in the domain, no spaces. Full RFC rules reject too many real addresses.
@@ -51,6 +56,13 @@ export class Employee {
 
     if (!Object.hasOwn(COUNTRY_CURRENCY, input.country)) {
       throw new ValidationError('country', 'Country is not one of the supported countries');
+    }
+
+    if (!EMPLOYMENT_TYPES.includes(input.employmentType)) {
+      throw new ValidationError(
+        'employmentType',
+        'Employment type is not one of the allowed types',
+      );
     }
 
     return new Employee(
