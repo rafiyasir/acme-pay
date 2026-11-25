@@ -103,16 +103,7 @@ export class Employee {
       throw new ValidationError('salary', 'A new salary is required when the country changes');
     }
 
-    return new Employee(
-      this.id,
-      this.fullName,
-      this.email,
-      this.jobTitle,
-      country,
-      this.employmentType,
-      this.hireDate,
-      Money.of(salary, COUNTRY_CURRENCY[country]),
-    );
+    return Employee.fromFields(this.id, { ...this.toFields(), country, salary });
   }
 
   private static fromFields(id: string, fields: EmployeeInput) {
