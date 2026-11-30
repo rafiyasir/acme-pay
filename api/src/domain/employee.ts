@@ -30,6 +30,12 @@ export type EmployeeInput = {
   salary: number;
 };
 
+function checkCountry(country: Country) {
+  if (!Object.hasOwn(COUNTRY_CURRENCY, country)) {
+    throw new ValidationError('country', 'Country is not one of the supported countries');
+  }
+}
+
 // Checks every rule and returns the cleaned-up fields. Shared by create and update.
 function validated(input: EmployeeInput, today: string): EmployeeInput {
   const fullName = input.fullName.trim();
@@ -46,9 +52,7 @@ function validated(input: EmployeeInput, today: string): EmployeeInput {
     throw new ValidationError('jobTitle', 'Job title is not one of the allowed titles');
   }
 
-  if (!Object.hasOwn(COUNTRY_CURRENCY, input.country)) {
-    throw new ValidationError('country', 'Country is not one of the supported countries');
-  }
+  checkCountry(input.country);
 
   if (!EMPLOYMENT_TYPES.includes(input.employmentType)) {
     throw new ValidationError('employmentType', 'Employment type is not one of the allowed types');
@@ -108,6 +112,7 @@ export class Employee {
       throw new ValidationError('salary', 'A new salary is required when the country changes');
     }
 
+    checkCountry(country);
     return Employee.fromFields(this.id, { ...this.toFields(), country, salary });
   }
 
