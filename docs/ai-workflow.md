@@ -52,4 +52,4 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - Tests that passed as soon as they were written, so they have no red commit: restore without the hire date check, the use case hire date check, both employee code tests, and the unknown id repository test.
 - Two long scripted shell commands failed to parse on Windows and ran nothing. The same steps were redone with file edits and shorter commands.
 - No test covers the wiring in `container.ts` or `SystemClock`, so Claude ran the built app against the test branch as a smoke check.
-
+- `/review` found that some bad input passed every test but returned 500 (a very long email, a NUL character, an oversized body, an unknown charset), and a non-object body named no field. Probing the built app confirmed each. The 254 character email limit and the NUL rule were added to E1 and E2, and each was fixed test first.
