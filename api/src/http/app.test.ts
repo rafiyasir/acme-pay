@@ -80,6 +80,23 @@ describe('OpenAPI docs', () => {
     expect(response.body.paths['/api/health'].get).toBeDefined();
   });
 
+  it('describes the salary, hire date and Location header, with an example that works', async () => {
+    const app = buildTestApp();
+    const docs = await request(app).get('/api/docs.json');
+
+    const create = docs.body.paths['/api/employees'].post;
+    const fields = create.requestBody.content['application/json'].schema.properties;
+    const example = Object.fromEntries(
+      Object.entries<{ example: unknown }>(fields).map(([name, field]) => [name, field.example]),
+    );
+    const response = await request(app).post('/api/employees').send(example);
+
+    expect(fields.salary.type).toBe('integer');
+    expect(fields.hireDate.format).toBe('date');
+    expect(create.responses['201'].headers.Location).toBeDefined();
+    expect(response.status).toBe(201);
+  });
+
   it('lists both employee endpoints with their error responses', async () => {
     const app = buildTestApp();
 
