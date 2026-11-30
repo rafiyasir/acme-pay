@@ -101,6 +101,23 @@ describe('POST /api/employees', () => {
     });
   });
 
+  it.each([
+    ['too large', 'application/json', JSON.stringify({ fullName: 'x'.repeat(200_000) })],
+    ['in an unsupported charset', 'application/json; charset=latin9', JSON.stringify(validBody)],
+  ])('returns 400 VALIDATION_ERROR when the body is %s', async (_case, contentType, body) => {
+    const app = buildTestApp();
+
+    const response = await request(app)
+      .post('/api/employees')
+      .set('Content-Type', contentType)
+      .send(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      error: { code: 'VALIDATION_ERROR', message: 'Request body could not be read', details: [] },
+    });
+  });
+
   it('returns 409 CONFLICT naming email when the email is already used', async () => {
     const app = buildTestApp();
     await request(app).post('/api/employees').send(validBody);
