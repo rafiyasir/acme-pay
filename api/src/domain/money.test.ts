@@ -70,4 +70,12 @@ describe('Money', () => {
   it('keeps the currency when multiplying', () => {
     expect(Money.of(1_000, 'USD').multiplyBy(12).currency).toBe('USD');
   });
+
+  it('rejects a negative or non-integer percent', () => {
+    const salary = Money.of(100_000, 'USD');
+
+    expect(() => salary.multiplyBy(-10)).toThrowError(RangeError);
+    expect(() => salary.multiplyBy(0.1)).toThrowError(/whole number/);
+    expect(() => salary.multiplyBy(Number.NaN)).toThrowError(/whole number/);
+  });
 });
