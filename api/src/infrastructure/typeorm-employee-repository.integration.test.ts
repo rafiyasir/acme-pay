@@ -2,6 +2,7 @@ import type { DataSource } from 'typeorm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { connectTestDatabase, emptyTables } from '../../test/test-database.js';
 import { Employee, type EmployeeInput } from '../domain/employee.js';
+import { ConflictError } from '../domain/errors.js';
 import { TypeormEmployeeRepository } from './typeorm-employee-repository.js';
 
 const validInput: EmployeeInput = {
@@ -66,5 +67,14 @@ describe('TypeormEmployeeRepository', () => {
     const found = await repository.findById('0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11');
 
     expect(found).toBeNull();
+  });
+
+  it('reports a duplicate email as a conflict', async () => {
+    await repository.add(newEmployee());
+
+    const adding = repository.add(newEmployee({ email: 'ASHA.RAO@acme.example' }));
+
+    await expect(adding).rejects.toThrow(ConflictError);
+    await expect(adding).rejects.toMatchObject({ field: 'email' });
   });
 });
