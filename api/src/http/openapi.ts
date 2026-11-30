@@ -53,7 +53,12 @@ registry.registerPath({
     body: { required: true, content: { 'application/json': { schema: createEmployeeBody } } },
   },
   responses: {
-    201: jsonResponse('The created employee', employeeResponse),
+    201: {
+      ...jsonResponse('The created employee', employeeResponse),
+      headers: z.object({
+        Location: z.string().meta({ description: 'Path of the new employee' }),
+      }),
+    },
     400: jsonResponse('A field is missing or invalid', errorResponse),
     409: jsonResponse('The work email is already used', errorResponse),
   },

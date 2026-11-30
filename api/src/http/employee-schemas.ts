@@ -10,13 +10,14 @@ const jobTitles = Object.keys(TITLE_DEPARTMENT) as JobTitle[];
 // Strict, so a client that sends a derived field like currency learns it is not accepted.
 export const createEmployeeBody = z.strictObject(
   {
-    fullName: z.string(),
-    email: z.string(),
-    jobTitle: z.enum(jobTitles),
-    country: z.enum(countries),
-    employmentType: z.enum(EMPLOYMENT_TYPES),
-    hireDate: z.string(),
-    salary: z.number(),
+    // The meta values only describe the fields in the API docs. They check nothing.
+    fullName: z.string().meta({ example: 'Asha Rao' }),
+    email: z.string().meta({ example: 'asha.rao@acme.example' }),
+    jobTitle: z.enum(jobTitles).meta({ example: 'Software Engineer' }),
+    country: z.enum(countries).meta({ example: 'IN' }),
+    employmentType: z.enum(EMPLOYMENT_TYPES).meta({ example: 'full-time' }),
+    hireDate: z.string().meta({ format: 'date', example: '2024-03-14' }),
+    salary: z.number().meta({ type: 'integer', example: 1_840_000 }),
   },
   // Returning undefined keeps Zod's own message, used for unknown fields.
   {
@@ -37,8 +38,8 @@ export const employeeResponse = z.object({
   department: z.enum(Object.values(TITLE_DEPARTMENT)),
   country: z.enum(countries),
   employmentType: z.enum(EMPLOYMENT_TYPES),
-  hireDate: z.string(),
-  salary: z.object({ amount: z.number(), currency: z.enum(Object.values(COUNTRY_CURRENCY)) }),
+  hireDate: z.string().meta({ format: 'date' }),
+  salary: z.object({ amount: z.int(), currency: z.enum(Object.values(COUNTRY_CURRENCY)) }),
 });
 
 // The route and the docs share this type, so a change to one fails to compile until the other follows.
