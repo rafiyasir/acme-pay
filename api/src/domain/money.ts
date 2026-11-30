@@ -37,6 +37,9 @@ export class Money {
 
   // Integer arithmetic keeps rounding exact: adding 50 before dividing by 100 rounds half up (D5).
   multiplyBy(percent: number) {
+    if (!Number.isInteger(percent) || percent < 0) {
+      throw new RangeError('Percent must be a whole number of 0 or more');
+    }
     const rounded = Math.floor((this.amount * percent + 50) / 100);
     return Money.of(rounded, this.currency);
   }
