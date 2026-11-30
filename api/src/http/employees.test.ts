@@ -86,4 +86,18 @@ describe('POST /api/employees', () => {
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
     expect(fieldsOf(response)).toEqual(['salary']);
   });
+
+  it('returns 400 VALIDATION_ERROR when the body is not valid JSON', async () => {
+    const app = buildTestApp();
+
+    const response = await request(app)
+      .post('/api/employees')
+      .set('Content-Type', 'application/json')
+      .send('{"fullName": ');
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      error: { code: 'VALIDATION_ERROR', message: 'Request body is not valid JSON', details: [] },
+    });
+  });
 });
