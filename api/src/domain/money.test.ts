@@ -61,21 +61,21 @@ describe('Money', () => {
     expect(lower.compareTo(Money.of(80_000, 'GBP'))).toBe(0);
   });
 
-  it('multiplies by an integer percent and rounds half up', () => {
-    expect(Money.of(1_005, 'INR').multiplyBy(10).amount).toBe(101);
-    expect(Money.of(1_004, 'INR').multiplyBy(10).amount).toBe(100);
-    expect(Money.of(1_000, 'USD').multiplyBy(12).amount).toBe(120);
+  it('takes an integer percent of an amount and rounds half up', () => {
+    expect(Money.of(1_005, 'INR').percentOf(10).amount).toBe(101);
+    expect(Money.of(1_004, 'INR').percentOf(10).amount).toBe(100);
+    expect(Money.of(1_000, 'USD').percentOf(12).amount).toBe(120);
   });
 
-  it('keeps the currency when multiplying', () => {
-    expect(Money.of(1_000, 'USD').multiplyBy(12).currency).toBe('USD');
+  it('keeps the currency when taking a percent', () => {
+    expect(Money.of(1_000, 'USD').percentOf(12).currency).toBe('USD');
   });
 
   it('rejects a negative or non-integer percent', () => {
     const salary = Money.of(100_000, 'USD');
 
-    expect(() => salary.multiplyBy(-10)).toThrowError(RangeError);
-    expect(() => salary.multiplyBy(0.1)).toThrowError(/whole number/);
-    expect(() => salary.multiplyBy(Number.NaN)).toThrowError(/whole number/);
+    expect(() => salary.percentOf(-10)).toThrowError(RangeError);
+    expect(() => salary.percentOf(0.1)).toThrowError(/whole number/);
+    expect(() => salary.percentOf(Number.NaN)).toThrowError(/whole number/);
   });
 });
