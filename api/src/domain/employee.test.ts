@@ -73,6 +73,11 @@ describe('Employee.create', () => {
     expect(() => createWith({ email: 'a@b@acme.com' })).toThrowError(/email/);
   });
 
+  it('rejects a NUL character in the email', () => {
+    expect(() => createWith({ email: 'asha\u0000@acme.com' })).toThrowError(ValidationError);
+    expect(() => createWith({ email: 'asha\u0000@acme.com' })).toThrowError(/NUL/);
+  });
+
   it('accepts an email of 254 characters and rejects a longer one', () => {
     const domain = '@acme.com';
     const longest = 'a'.repeat(254 - domain.length) + domain;
