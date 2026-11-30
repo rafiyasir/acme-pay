@@ -90,14 +90,17 @@ function checkHireDate(hireDate: string, today: string) {
 function cleanAndValidate(input: EmployeeInput, today: string): EmployeeInput {
   const fullName = input.fullName.trim();
 
+  // Lower-casing can lengthen some text, so the email is checked in the form that is stored.
+  const email = input.email.toLowerCase();
+
   checkFullName(fullName);
-  checkEmail(input.email);
+  checkEmail(email);
   checkJobTitle(input.jobTitle);
   checkCountry(input.country);
   checkEmploymentType(input.employmentType);
   checkHireDate(input.hireDate, today);
 
-  return { ...input, fullName, email: input.email.toLowerCase() };
+  return { ...input, fullName, email };
 }
 
 export class Employee {
