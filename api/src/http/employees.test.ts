@@ -114,3 +114,15 @@ describe('POST /api/employees', () => {
     expect(fieldsOf(response)).toEqual(['email']);
   });
 });
+
+describe('GET /api/employees/:id', () => {
+  it('returns 200 with the employee', async () => {
+    const app = buildTestApp();
+    const created = await request(app).post('/api/employees').send(validBody);
+
+    const response = await request(app).get(`/api/employees/${created.body.id}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(created.body);
+  });
+});
