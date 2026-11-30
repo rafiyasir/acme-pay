@@ -60,4 +60,18 @@ describe('POST /api/employees', () => {
     expect(response.status).toBe(400);
     expect(fieldsOf(response)).toEqual([field]);
   });
+
+  it.each([
+    ['department', 'Sales'],
+    ['currency', 'USD'],
+  ])('returns 400 naming %s when it is sent, because it is derived', async (field, value) => {
+    const app = buildTestApp();
+
+    const response = await request(app)
+      .post('/api/employees')
+      .send({ ...validBody, [field]: value });
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual([field]);
+  });
 });
