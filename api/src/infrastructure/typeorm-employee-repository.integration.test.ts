@@ -44,4 +44,19 @@ describe('TypeormEmployeeRepository', () => {
     expect(found).toEqual({ employee, code: added.code });
     expect(found?.employee.hireDate).toBe('2024-03-14');
   });
+
+  it('gives the first two employees the codes EMP-00001 and EMP-00002', async () => {
+    const first = await repository.add(newEmployee());
+    const second = await repository.add(newEmployee({ email: 'ravi.iyer@acme.example' }));
+
+    expect([first.code, second.code]).toEqual(['EMP-00001', 'EMP-00002']);
+  });
+
+  it('keeps every digit of a code above 99999', async () => {
+    await dataSource.query(`SELECT setval('employee_code_seq', 99999)`);
+
+    const added = await repository.add(newEmployee());
+
+    expect(added.code).toBe('EMP-100000');
+  });
 });
