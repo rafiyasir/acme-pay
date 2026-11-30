@@ -45,3 +45,11 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - `/review` found four gaps that all tests had passed: `update` could change the country and keep the old salary (S5), `changeCountry` accepted an unknown country, an `undefined` field crashed `update`, and the percent method accepted fractions. Each was fixed test first.
 - I asked whether the code was easy to read before accepting the fixes. Claude listed weak spots `/review` had not raised (a confusing test helper, one long validation function, a wrong comment about email rules), and they were cleaned up in separate refactor commits.
 
+## Spec 02 notes
+
+- The seven open questions in the draft (time zone for "today", job title storage, layer imports, unknown fields, non-UUID ids, salary shape, the production test row) were accepted as suggested before building.
+- Claude noticed while planning that `lpad(number, 5, '0')` cuts numbers above 99999, so the code default is a small SQL function. One test beyond the red list covers it.
+- Tests that passed as soon as they were written, so they have no red commit: restore without the hire date check, the use case hire date check, both employee code tests, and the unknown id repository test.
+- Two long scripted shell commands failed to parse on Windows and ran nothing. The same steps were redone with file edits and shorter commands.
+- No test covers the wiring in `container.ts` or `SystemClock`, so Claude ran the built app against the test branch as a smoke check.
+
