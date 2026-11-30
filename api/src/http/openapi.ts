@@ -4,6 +4,7 @@ import {
   OpenAPIRegistry,
 } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
+import { createEmployeeBody, employeeParams, employeeResponse } from './employee-schemas.js';
 
 extendZodWithOpenApi(z);
 
@@ -29,6 +30,44 @@ registry.registerPath({
       description: 'The database check failed',
       content: { 'application/json': { schema: healthDegraded } },
     },
+  },
+});
+
+const errorResponse = z.object({
+  error: z.object({
+    code: z.enum(['VALIDATION_ERROR', 'NOT_FOUND', 'CONFLICT', 'INTERNAL_ERROR']),
+    message: z.string(),
+    details: z.array(z.object({ field: z.string(), message: z.string() })),
+  }),
+});
+
+function jsonResponse(description: string, schema: z.ZodType) {
+  return { description, content: { 'application/json': { schema } } };
+}
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/employees',
+  summary: 'Create an employee',
+  request: {
+    body: { required: true, content: { 'application/json': { schema: createEmployeeBody } } },
+  },
+  responses: {
+    201: jsonResponse('The created employee', employeeResponse),
+    400: jsonResponse('A field is missing or invalid', errorResponse),
+    409: jsonResponse('The work email is already used', errorResponse),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/employees/{id}',
+  summary: 'Get one employee',
+  request: { params: employeeParams },
+  responses: {
+    200: jsonResponse('The employee', employeeResponse),
+    400: jsonResponse('The id is not a UUID', errorResponse),
+    404: jsonResponse('No employee with that id', errorResponse),
   },
 });
 

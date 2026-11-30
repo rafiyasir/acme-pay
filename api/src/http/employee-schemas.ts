@@ -21,9 +21,23 @@ export const createEmployeeBody = z.strictObject({
 // Checked here so that Postgres never receives text it cannot read as a UUID.
 export const employeeParams = z.object({ id: z.uuid() });
 
-export type EmployeeResponse = ReturnType<typeof toEmployeeResponse>;
+export const employeeResponse = z.object({
+  id: z.uuid(),
+  code: z.string(),
+  fullName: z.string(),
+  email: z.string(),
+  jobTitle: z.enum(jobTitles),
+  department: z.enum(Object.values(TITLE_DEPARTMENT)),
+  country: z.enum(countries),
+  employmentType: z.enum(EMPLOYMENT_TYPES),
+  hireDate: z.string(),
+  salary: z.object({ amount: z.number(), currency: z.enum(Object.values(COUNTRY_CURRENCY)) }),
+});
 
-export function toEmployeeResponse({ employee, code }: StoredEmployee) {
+// The route and the docs share this type, so a change to one fails to compile until the other follows.
+export type EmployeeResponse = z.infer<typeof employeeResponse>;
+
+export function toEmployeeResponse({ employee, code }: StoredEmployee): EmployeeResponse {
   return {
     id: employee.id,
     code,
