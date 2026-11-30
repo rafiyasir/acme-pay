@@ -32,4 +32,12 @@ describe('CreateEmployee', () => {
     expect(created.employee.fullName).toBe('Asha Rao');
     expect(await repository.findById(created.employee.id)).toEqual(created);
   });
+
+  it('rejects a hire date after the clock today', async () => {
+    const { createEmployee } = setUp();
+
+    const creating = createEmployee.execute({ ...validInput, hireDate: '2026-12-01' });
+
+    await expect(creating).rejects.toThrow(/future/);
+  });
 });
