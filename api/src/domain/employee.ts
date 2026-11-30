@@ -38,6 +38,11 @@ function checkFullName(fullName: string) {
 }
 
 function checkEmail(email: string) {
+  // The usual limit for an address. Far longer text would not fit in the unique index.
+  if (email.length > 254) {
+    throw new ValidationError('email', 'Work email must be at most 254 characters');
+  }
+
   if (!EMAIL_PATTERN.test(email)) {
     throw new ValidationError('email', 'Work email is not a valid email address');
   }
