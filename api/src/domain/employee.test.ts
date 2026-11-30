@@ -258,4 +258,13 @@ describe('Employee.update', () => {
     expect(() => employee.update(changes, today)).toThrowError(ValidationError);
     expect(() => employee.update(changes, today)).toThrowError(/new salary/);
   });
+
+  it('ignores fields whose value is undefined', () => {
+    const employee = Employee.create(validInput(), today);
+
+    const updated = employee.update({ fullName: undefined, salary: undefined }, today);
+
+    expect(updated.fullName).toBe(employee.fullName);
+    expect(updated.salary.amount).toBe(employee.salary.amount);
+  });
 });
