@@ -12,6 +12,11 @@ const validBody = {
   salary: 1_840_000,
 };
 
+function fieldsOf(response: request.Response) {
+  const details: { field: string }[] = response.body.error.details;
+  return details.map((detail) => detail.field).sort();
+}
+
 describe('POST /api/employees', () => {
   it('returns 201 with the employee, derived department and currency, and a Location header', async () => {
     const app = buildTestApp();
@@ -27,5 +32,17 @@ describe('POST /api/employees', () => {
       salary: { amount: 1_840_000, currency: 'INR' },
     });
     expect(response.headers.location).toBe(`/api/employees/${response.body.id}`);
+  });
+
+  it('returns one detail per field when several are missing or wrongly typed', async () => {
+    const app = buildTestApp();
+
+    const response = await request(app)
+      .post('/api/employees')
+      .send({ fullName: 42, salary: 'lots' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(fieldsOf(response)).toEqual(Object.keys(validBody).sort());
   });
 });
