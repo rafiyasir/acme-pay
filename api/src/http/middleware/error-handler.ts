@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from 'express';
 import { z } from 'zod';
+import { ValidationError } from '../../domain/errors.js';
 import { logger } from '../../logger.js';
 import { errorBody } from '../error-body.js';
 
@@ -18,6 +19,12 @@ function toFieldDetails(error: z.ZodError) {
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof z.ZodError) {
     const details = toFieldDetails(error);
+    res.status(400).json(errorBody('VALIDATION_ERROR', 'Invalid request', details));
+    return;
+  }
+
+  if (error instanceof ValidationError) {
+    const details = [{ field: error.field, message: error.message }];
     res.status(400).json(errorBody('VALIDATION_ERROR', 'Invalid request', details));
     return;
   }
