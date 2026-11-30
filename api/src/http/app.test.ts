@@ -1,16 +1,13 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
+import { buildTestApp, webOrigin } from '../../test/build-test-app.js';
 import type { DatabaseHealth } from '../application/ports/database-health.js';
-import { createApp } from './app.js';
 
-const webOrigin = 'http://localhost:5173';
-
-const healthyDatabase: DatabaseHealth = { isUp: async () => true };
 const brokenDatabase: DatabaseHealth = { isUp: async () => false };
 
 describe('GET /api/health', () => {
   it('returns 200 with db ok when the database responds', async () => {
-    const app = createApp({ databaseHealth: healthyDatabase, webOrigin });
+    const app = buildTestApp();
 
     const response = await request(app).get('/api/health');
 
@@ -19,7 +16,7 @@ describe('GET /api/health', () => {
   });
 
   it('returns 503 with db down when the database check fails', async () => {
-    const app = createApp({ databaseHealth: brokenDatabase, webOrigin });
+    const app = buildTestApp({ databaseHealth: brokenDatabase });
 
     const response = await request(app).get('/api/health');
 
@@ -30,7 +27,7 @@ describe('GET /api/health', () => {
 
 describe('unknown routes', () => {
   it('returns 404 in the standard error shape', async () => {
-    const app = createApp({ databaseHealth: healthyDatabase, webOrigin });
+    const app = buildTestApp();
 
     const response = await request(app).get('/api/does-not-exist');
 
@@ -48,7 +45,7 @@ describe('unexpected errors', () => {
         throw new Error('connection pool exploded');
       },
     };
-    const app = createApp({ databaseHealth: crashingDatabase, webOrigin });
+    const app = buildTestApp({ databaseHealth: crashingDatabase });
 
     const response = await request(app).get('/api/health');
 
@@ -62,7 +59,7 @@ describe('unexpected errors', () => {
 
 describe('CORS', () => {
   it('allows the configured web origin and no other', async () => {
-    const app = createApp({ databaseHealth: healthyDatabase, webOrigin });
+    const app = buildTestApp();
 
     const allowed = await request(app).get('/api/health').set('Origin', webOrigin);
     const other = await request(app).get('/api/health').set('Origin', 'http://evil.example');
@@ -74,7 +71,7 @@ describe('CORS', () => {
 
 describe('OpenAPI docs', () => {
   it('lists the health endpoint in the generated document', async () => {
-    const app = createApp({ databaseHealth: healthyDatabase, webOrigin });
+    const app = buildTestApp();
 
     const response = await request(app).get('/api/docs.json');
 
