@@ -102,7 +102,11 @@ export class Employee {
       throw new ValidationError('country', 'Changing the country needs a new salary');
     }
 
-    const fields = validated({ ...this.toFields(), ...changes }, today);
+    // An undefined value means "not changed", so it must not overwrite the current one.
+    const given = Object.fromEntries(
+      Object.entries(changes).filter(([, value]) => value !== undefined),
+    );
+    const fields = validated({ ...this.toFields(), ...given }, today);
     return Employee.fromFields(this.id, fields);
   }
 
