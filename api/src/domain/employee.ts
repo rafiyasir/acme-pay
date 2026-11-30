@@ -48,6 +48,10 @@ function checkEmail(email: string) {
     throw new ValidationError('email', 'Work email must be at most 254 characters');
   }
 
+  if (email.includes('\u0000')) {
+    throw new ValidationError('email', 'Work email cannot contain a NUL character');
+  }
+
   if (!EMAIL_PATTERN.test(email)) {
     throw new ValidationError('email', 'Work email is not a valid email address');
   }
