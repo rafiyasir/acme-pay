@@ -8,15 +8,22 @@ const jobTitles = Object.keys(TITLE_DEPARTMENT) as JobTitle[];
 
 // Shape and allowed values only. Lengths, email, dates and salary range are domain rules.
 // Strict, so a client that sends a derived field like currency learns it is not accepted.
-export const createEmployeeBody = z.strictObject({
-  fullName: z.string(),
-  email: z.string(),
-  jobTitle: z.enum(jobTitles),
-  country: z.enum(countries),
-  employmentType: z.enum(EMPLOYMENT_TYPES),
-  hireDate: z.string(),
-  salary: z.number(),
-});
+export const createEmployeeBody = z.strictObject(
+  {
+    fullName: z.string(),
+    email: z.string(),
+    jobTitle: z.enum(jobTitles),
+    country: z.enum(countries),
+    employmentType: z.enum(EMPLOYMENT_TYPES),
+    hireDate: z.string(),
+    salary: z.number(),
+  },
+  // Returning undefined keeps Zod's own message, used for unknown fields.
+  {
+    error: (issue) =>
+      issue.code === 'invalid_type' ? 'Request body must be a JSON object' : undefined,
+  },
+);
 
 // Checked here so that Postgres never receives text it cannot read as a UUID.
 export const employeeParams = z.object({ id: z.uuid() });

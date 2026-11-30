@@ -10,7 +10,8 @@ function toFieldDetails(error: z.ZodError) {
     if (issue.code === 'unrecognized_keys') {
       return issue.keys.map((key) => ({ field: key, message: 'This field is not accepted' }));
     }
-    return { field: issue.path.join('.'), message: issue.message };
+    // An empty path means the body itself is wrong.
+    return { field: issue.path.join('.') || 'body', message: issue.message };
   });
 }
 
