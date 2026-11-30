@@ -69,6 +69,21 @@ describe('TypeormEmployeeRepository', () => {
     expect(found).toBeNull();
   });
 
+  it('has the database reject the same email in another letter case', async () => {
+    await repository.add(newEmployee());
+
+    // Plain SQL, because the domain would lower-case the email before it got here.
+    const inserting = dataSource.query(`
+      INSERT INTO employees
+        (id, full_name, email, job_title, country, employment_type, hire_date, salary)
+      SELECT gen_random_uuid(), full_name, upper(email), job_title, country, employment_type,
+        hire_date, salary
+      FROM employees
+    `);
+
+    await expect(inserting).rejects.toThrow(/employees_email_key/);
+  });
+
   it('reports a duplicate email as a conflict', async () => {
     await repository.add(newEmployee());
 
