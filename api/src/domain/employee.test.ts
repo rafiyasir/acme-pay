@@ -1,24 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { Employee } from './employee.js';
+import type { Country } from './countries.js';
+import { Employee, type EmployeeInput } from './employee.js';
 import { ValidationError } from './errors.js';
+import type { EmploymentType, JobTitle } from './job-titles.js';
 
 const today = '2026-11-25';
 
-function validInput() {
-  return {
-    fullName: 'Asha Verma',
-    email: 'asha.verma@acme.com',
-    jobTitle: 'Software Engineer',
-    country: 'IN',
-    employmentType: 'full-time',
-    hireDate: '2022-03-14',
-    salary: 1_840_000,
-  } as const;
+const validInput: EmployeeInput = {
+  fullName: 'Asha Verma',
+  email: 'asha.verma@acme.com',
+  jobTitle: 'Software Engineer',
+  country: 'IN',
+  employmentType: 'full-time',
+  hireDate: '2022-03-14',
+  salary: 1_840_000,
+};
+
+function createWith(changes: Partial<EmployeeInput> = {}) {
+  return Employee.create({ ...validInput, ...changes }, today);
 }
 
 describe('Employee.create', () => {
   it('creates an employee with valid input and a generated UUID', () => {
-    const employee = Employee.create(validInput(), today);
+    const employee = createWith();
 
     expect(employee.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
     expect(employee.fullName).toBe('Asha Verma');
@@ -31,60 +35,54 @@ describe('Employee.create', () => {
   });
 
   it('gives each employee a different id', () => {
-    const first = Employee.create(validInput(), today);
-    const second = Employee.create(validInput(), today);
+    const first = createWith();
+    const second = createWith();
 
     expect(first.id).not.toBe(second.id);
   });
 
   it('trims the full name', () => {
-    const employee = Employee.create({ ...validInput(), fullName: '  Asha Verma ' }, today);
+    const employee = createWith({ fullName: '  Asha Verma ' });
 
     expect(employee.fullName).toBe('Asha Verma');
   });
 
   it('rejects a full name shorter than 2 or longer than 100 characters after trimming', () => {
-    const create = (fullName: string) => () =>
-      Employee.create({ ...validInput(), fullName }, today);
-
-    expect(create('A')).toThrowError(ValidationError);
-    expect(create('  A  ')).toThrowError(/2 to 100/);
-    expect(create('   ')).toThrowError(/2 to 100/);
-    expect(create('x'.repeat(101))).toThrowError(/2 to 100/);
+    expect(() => createWith({ fullName: 'A' })).toThrowError(ValidationError);
+    expect(() => createWith({ fullName: '  A  ' })).toThrowError(/2 to 100/);
+    expect(() => createWith({ fullName: '   ' })).toThrowError(/2 to 100/);
+    expect(() => createWith({ fullName: 'x'.repeat(101) })).toThrowError(/2 to 100/);
   });
 
   it('accepts a full name of exactly 2 and exactly 100 characters', () => {
-    const create = (fullName: string) => Employee.create({ ...validInput(), fullName }, today);
-
-    expect(create('Al').fullName).toBe('Al');
-    expect(create('x'.repeat(100)).fullName).toHaveLength(100);
+    expect(createWith({ fullName: 'Al' }).fullName).toBe('Al');
+    expect(createWith({ fullName: 'x'.repeat(100) }).fullName).toHaveLength(100);
   });
 
   it('rejects an invalid work email', () => {
-    const create = (email: string) => () => Employee.create({ ...validInput(), email }, today);
-
-    expect(create('')).toThrowError(ValidationError);
-    expect(create('asha.verma')).toThrowError(/email/);
-    expect(create('asha@acme')).toThrowError(/email/);
-    expect(create('asha verma@acme.com')).toThrowError(/email/);
-    expect(create('@acme.com')).toThrowError(/email/);
-    expect(create('a@b@acme.com')).toThrowError(/email/);
+    expect(() => createWith({ email: '' })).toThrowError(ValidationError);
+    expect(() => createWith({ email: 'asha.verma' })).toThrowError(/email/);
+    expect(() => createWith({ email: 'asha@acme' })).toThrowError(/email/);
+    expect(() => createWith({ email: 'asha verma@acme.com' })).toThrowError(/email/);
+    expect(() => createWith({ email: '@acme.com' })).toThrowError(/email/);
+    expect(() => createWith({ email: 'a@b@acme.com' })).toThrowError(/email/);
   });
 
   it('stores the email in lower case so uniqueness can be case-insensitive', () => {
-    const employee = Employee.create({ ...validInput(), email: 'Asha.Verma@ACME.com' }, today);
+    const employee = createWith({ email: 'Asha.Verma@ACME.com' });
 
     expect(employee.email).toBe('asha.verma@acme.com');
   });
 
   it('rejects a job title outside the 8 allowed', () => {
-    const create = (jobTitle: string) => () =>
-      Employee.create({ ...validInput(), jobTitle: jobTitle as 'Software Engineer' }, today);
-
-    expect(create('Chief Happiness Officer')).toThrowError(ValidationError);
-    expect(create('software engineer')).toThrowError(/job title/i);
-    expect(create('')).toThrowError(/job title/i);
-    expect(create('toString')).toThrowError(/job title/i);
+    expect(() => createWith({ jobTitle: 'Chief Happiness Officer' as JobTitle })).toThrowError(
+      ValidationError,
+    );
+    expect(() => createWith({ jobTitle: 'software engineer' as JobTitle })).toThrowError(
+      /job title/i,
+    );
+    expect(() => createWith({ jobTitle: '' as JobTitle })).toThrowError(/job title/i);
+    expect(() => createWith({ jobTitle: 'toString' as JobTitle })).toThrowError(/job title/i);
   });
 
   it.each([
@@ -97,55 +95,49 @@ describe('Employee.create', () => {
     ['Sales Executive', 'Sales'],
     ['HR Business Partner', 'People'],
   ] as const)('derives the %s department as %s', (jobTitle, department) => {
-    const employee = Employee.create({ ...validInput(), jobTitle }, today);
+    const employee = createWith({ jobTitle });
 
     expect(employee.department).toBe(department);
   });
 
   it('rejects a country outside the 6 allowed', () => {
-    const create = (country: string) => () =>
-      Employee.create({ ...validInput(), country: country as 'IN' }, today);
-
-    expect(create('FR')).toThrowError(ValidationError);
-    expect(create('in')).toThrowError(/country/i);
-    expect(create('')).toThrowError(/country/i);
-    expect(create('toString')).toThrowError(/country/i);
+    expect(() => createWith({ country: 'FR' as Country })).toThrowError(ValidationError);
+    expect(() => createWith({ country: 'in' as Country })).toThrowError(/country/i);
+    expect(() => createWith({ country: '' as Country })).toThrowError(/country/i);
+    expect(() => createWith({ country: 'toString' as Country })).toThrowError(/country/i);
   });
 
   it('rejects an employment type outside the 3 allowed', () => {
-    const create = (employmentType: string) => () =>
-      Employee.create({ ...validInput(), employmentType: employmentType as 'full-time' }, today);
-
-    expect(create('intern')).toThrowError(ValidationError);
-    expect(create('Full-Time')).toThrowError(/employment type/i);
-    expect(create('')).toThrowError(/employment type/i);
+    expect(() => createWith({ employmentType: 'intern' as EmploymentType })).toThrowError(
+      ValidationError,
+    );
+    expect(() => createWith({ employmentType: 'Full-Time' as EmploymentType })).toThrowError(
+      /employment type/i,
+    );
+    expect(() => createWith({ employmentType: '' as EmploymentType })).toThrowError(
+      /employment type/i,
+    );
   });
 
   it('rejects a hire date in the future and accepts today', () => {
-    const create = (hireDate: string) => () =>
-      Employee.create({ ...validInput(), hireDate }, today);
-
-    expect(create('2026-11-26')).toThrowError(ValidationError);
-    expect(create('2027-01-01')).toThrowError(/future/);
-    expect(create(today)()).toBeDefined();
-    expect(create('2026-11-24')()).toBeDefined();
+    expect(() => createWith({ hireDate: '2026-11-26' })).toThrowError(ValidationError);
+    expect(() => createWith({ hireDate: '2027-01-01' })).toThrowError(/future/);
+    expect(() => createWith({ hireDate: today })).not.toThrow();
+    expect(() => createWith({ hireDate: '2026-11-24' })).not.toThrow();
   });
 
   it('rejects a malformed hire date such as 2024-02-30', () => {
-    const create = (hireDate: string) => () =>
-      Employee.create({ ...validInput(), hireDate }, today);
-
-    expect(create('2024-02-30')).toThrowError(ValidationError);
-    expect(create('2023-02-29')).toThrowError(/real date/);
-    expect(create('2024-13-01')).toThrowError(/real date/);
-    expect(create('2024-2-3')).toThrowError(/real date/);
-    expect(create('14/03/2022')).toThrowError(/real date/);
-    expect(create('tomorrow')).toThrowError(/real date/);
-    expect(create('')).toThrowError(/real date/);
+    expect(() => createWith({ hireDate: '2024-02-30' })).toThrowError(ValidationError);
+    expect(() => createWith({ hireDate: '2023-02-29' })).toThrowError(/real date/);
+    expect(() => createWith({ hireDate: '2024-13-01' })).toThrowError(/real date/);
+    expect(() => createWith({ hireDate: '2024-2-3' })).toThrowError(/real date/);
+    expect(() => createWith({ hireDate: '14/03/2022' })).toThrowError(/real date/);
+    expect(() => createWith({ hireDate: 'tomorrow' })).toThrowError(/real date/);
+    expect(() => createWith({ hireDate: '' })).toThrowError(/real date/);
   });
 
   it('accepts 29 February in a leap year', () => {
-    const employee = Employee.create({ ...validInput(), hireDate: '2024-02-29' }, today);
+    const employee = createWith({ hireDate: '2024-02-29' });
 
     expect(employee.hireDate).toBe('2024-02-29');
   });
@@ -158,7 +150,7 @@ describe('Employee.create', () => {
     ['CA', 'CAD'],
     ['SG', 'SGD'],
   ] as const)('pays an employee in %s in %s', (country, currency) => {
-    const employee = Employee.create({ ...validInput(), country, salary: 100_000 }, today);
+    const employee = createWith({ country, salary: 100_000 });
 
     expect(employee.salary.currency).toBe(currency);
   });
@@ -166,7 +158,7 @@ describe('Employee.create', () => {
 
 describe('Employee.changeCountry', () => {
   it('changes the country together with a new salary in the new currency', () => {
-    const employee = Employee.create(validInput(), today);
+    const employee = createWith();
 
     const moved = employee.changeCountry('US', 150_000);
 
@@ -176,7 +168,7 @@ describe('Employee.changeCountry', () => {
   });
 
   it('keeps the id and the other fields, and leaves the original unchanged', () => {
-    const employee = Employee.create(validInput(), today);
+    const employee = createWith();
 
     const moved = employee.changeCountry('US', 150_000);
 
@@ -190,7 +182,7 @@ describe('Employee.changeCountry', () => {
   });
 
   it('rejects a country change without a new salary', () => {
-    const employee = Employee.create(validInput(), today);
+    const employee = createWith();
     // The type requires a salary, but a JSON body can leave it out.
     const withoutSalary = undefined as unknown as number;
 
@@ -201,16 +193,16 @@ describe('Employee.changeCountry', () => {
   });
 
   it('rejects a country outside the 6 allowed', () => {
-    const employee = Employee.create(validInput(), today);
+    const employee = createWith();
 
-    expect(() => employee.changeCountry('FR' as 'IN', 100_000)).toThrowError(ValidationError);
-    expect(() => employee.changeCountry('toString' as 'IN', 100_000)).toThrowError(/country/i);
+    expect(() => employee.changeCountry('FR' as Country, 100_000)).toThrowError(ValidationError);
+    expect(() => employee.changeCountry('toString' as Country, 100_000)).toThrowError(/country/i);
   });
 });
 
 describe('Employee.update', () => {
   it('updates the department when the job title changes', () => {
-    const employee = Employee.create({ ...validInput(), jobTitle: 'Software Engineer' }, today);
+    const employee = createWith({ jobTitle: 'Software Engineer' });
 
     const updated = employee.update({ jobTitle: 'Product Manager' }, today);
 
@@ -220,7 +212,7 @@ describe('Employee.update', () => {
   });
 
   it('keeps the id and every field that was not changed', () => {
-    const employee = Employee.create(validInput(), today);
+    const employee = createWith();
 
     const updated = employee.update({ fullName: 'Asha V. Verma' }, today);
 
@@ -232,7 +224,7 @@ describe('Employee.update', () => {
   });
 
   it('updates the salary in the same currency', () => {
-    const employee = Employee.create(validInput(), today);
+    const employee = createWith();
 
     const updated = employee.update({ salary: 2_000_000 }, today);
 
@@ -241,7 +233,7 @@ describe('Employee.update', () => {
   });
 
   it('applies the same rules as create', () => {
-    const employee = Employee.create(validInput(), today);
+    const employee = createWith();
 
     expect(() => employee.update({ fullName: ' A ' }, today)).toThrowError(/2 to 100/);
     expect(() => employee.update({ email: 'nope' }, today)).toThrowError(/email/);
@@ -251,7 +243,7 @@ describe('Employee.update', () => {
   });
 
   it('refuses to change the country, which needs a new salary', () => {
-    const employee = Employee.create(validInput(), today);
+    const employee = createWith();
     // The type has no country, but a JSON body can still send one.
     const changes = { country: 'US' } as object;
 
@@ -260,7 +252,7 @@ describe('Employee.update', () => {
   });
 
   it('ignores fields whose value is undefined', () => {
-    const employee = Employee.create(validInput(), today);
+    const employee = createWith();
 
     const updated = employee.update({ fullName: undefined, salary: undefined }, today);
 
