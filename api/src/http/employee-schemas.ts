@@ -7,7 +7,8 @@ const countries = Object.keys(COUNTRY_CURRENCY) as Country[];
 const jobTitles = Object.keys(TITLE_DEPARTMENT) as JobTitle[];
 
 // Shape and allowed values only. Lengths, email, dates and salary range are domain rules.
-export const createEmployeeBody = z.object({
+// Strict, so a client that sends a derived field like currency learns it is not accepted.
+export const createEmployeeBody = z.strictObject({
   fullName: z.string(),
   email: z.string(),
   jobTitle: z.enum(jobTitles),

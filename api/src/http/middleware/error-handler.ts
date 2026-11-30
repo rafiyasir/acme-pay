@@ -3,8 +3,14 @@ import { z } from 'zod';
 import { logger } from '../../logger.js';
 import { errorBody } from '../error-body.js';
 
+// Zod reports all unknown keys as one issue, so it is split to name each field.
 function toFieldDetails(error: z.ZodError) {
-  return error.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message }));
+  return error.issues.flatMap((issue) => {
+    if (issue.code === 'unrecognized_keys') {
+      return issue.keys.map((key) => ({ field: key, message: 'This field is not accepted' }));
+    }
+    return { field: issue.path.join('.'), message: issue.message };
+  });
 }
 
 // The one place errors are turned into responses. The real error is logged,
