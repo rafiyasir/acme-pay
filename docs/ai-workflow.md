@@ -53,3 +53,7 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - Two long scripted shell commands failed to parse on Windows and ran nothing. The same steps were redone with file edits and shorter commands.
 - No test covers the wiring in `container.ts` or `SystemClock`, so Claude ran the built app against the test branch as a smoke check.
 - `/review` found that some bad input passed every test but returned 500 (a very long email, a NUL character, an oversized body, an unknown charset), and a non-object body named no field. Probing the built app confirmed each. The 254 character email limit and the NUL rule were added to E1 and E2, and each was fixed test first.
+- A second `/review` found two more client errors returning 500 (a malformed URL and a corrupt compressed body): the first fix had only handled errors from the body parser. It also found that an email could grow past 254 characters when lower-cased. Both were fixed test first.
+- The database now has a unique index on `lower(email)`, added as a new migration because the first one had already run.
+- The UTC clock test passed as soon as it was written, so Claude briefly changed the clock to local time to confirm the test fails, then restored it.
+- I ran the manual test after the first build. The later fixes were checked by tests and by requests against the test branch.

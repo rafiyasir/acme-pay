@@ -98,11 +98,11 @@ Added after review
 - [x] `POST` with a missing or non-object body returns 400 naming `body`
 
 Added after the second review
-- [ ] rejects an email that is longer than 254 characters once lower-cased (E2)
-- [ ] the database rejects the same email in another letter case, even when written without the domain (E2)
-- [ ] a malformed URL or a corrupt compressed body returns 400 `VALIDATION_ERROR`
-- [ ] the API docs give salary as an integer, the hire date as a date and the `Location` header, and the example body creates an employee
-- [ ] the system clock returns the UTC date
+- [x] rejects an email that is longer than 254 characters once lower-cased (E2)
+- [x] the database rejects the same email in another letter case, even when written without the domain (E2)
+- [x] a malformed URL or a corrupt compressed body returns 400 `VALIDATION_ERROR`
+- [x] the API docs give salary as an integer, the hire date as a date and the `Location` header, and the example body creates an employee
+- [x] the system clock returns the UTC date
 
 ## Implementation notes
 - `domain/employee.ts`: add `Employee.restore(id, input)`. Add `ConflictError` and `NotFoundError` to `errors.ts`.
@@ -124,7 +124,7 @@ Added after the second review
 ## Definition of done
 - [x] Tests green (unit and integration), lint clean
 - [x] Swagger updated
-- [ ] Manual test passed
+- [x] Manual test passed
 - [x] Docs updated (ADR / architecture / ai-workflow)
 
 ## Decisions
