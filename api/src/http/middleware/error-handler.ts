@@ -29,6 +29,12 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     return;
   }
 
+  // The type express.json() gives its error when it cannot parse the body.
+  if (error.type === 'entity.parse.failed') {
+    res.status(400).json(errorBody('VALIDATION_ERROR', 'Request body is not valid JSON'));
+    return;
+  }
+
   logger.error({ err: error }, 'unexpected error');
   res.status(500).json(errorBody('INTERNAL_ERROR', 'Something went wrong'));
 };
