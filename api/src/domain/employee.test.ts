@@ -242,4 +242,13 @@ describe('Employee.update', () => {
     expect(() => employee.update({ salary: -5 }, today)).toThrowError(/greater than 0/);
     expect(employee.update({ email: 'ASHA@Acme.com' }, today).email).toBe('asha@acme.com');
   });
+
+  it('refuses to change the country, which needs a new salary', () => {
+    const employee = Employee.create(validInput(), today);
+    // The type has no country, but a JSON body can still send one.
+    const changes = { country: 'US' } as object;
+
+    expect(() => employee.update(changes, today)).toThrowError(ValidationError);
+    expect(() => employee.update(changes, today)).toThrowError(/new salary/);
+  });
 });
