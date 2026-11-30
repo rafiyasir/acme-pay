@@ -59,6 +59,11 @@ describe('Employee.create', () => {
     expect(createWith({ fullName: 'x'.repeat(100) }).fullName).toHaveLength(100);
   });
 
+  it('rejects a NUL character in the full name', () => {
+    expect(() => createWith({ fullName: 'Asha\u0000Verma' })).toThrowError(ValidationError);
+    expect(() => createWith({ fullName: 'Asha\u0000Verma' })).toThrowError(/NUL/);
+  });
+
   it('rejects an invalid work email', () => {
     expect(() => createWith({ email: '' })).toThrowError(ValidationError);
     expect(() => createWith({ email: 'asha.verma' })).toThrowError(/email/);
