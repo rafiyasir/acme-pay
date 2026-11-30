@@ -79,4 +79,15 @@ describe('OpenAPI docs', () => {
     expect(response.body.openapi).toMatch(/^3\./);
     expect(response.body.paths['/api/health'].get).toBeDefined();
   });
+
+  it('lists both employee endpoints with their error responses', async () => {
+    const app = buildTestApp();
+
+    const response = await request(app).get('/api/docs.json');
+
+    const create = response.body.paths['/api/employees'].post;
+    const get = response.body.paths['/api/employees/{id}'].get;
+    expect(Object.keys(create.responses)).toEqual(['201', '400', '409']);
+    expect(Object.keys(get.responses)).toEqual(['200', '400', '404']);
+  });
 });
