@@ -60,6 +60,12 @@ Employee
 - [x] changing country without a new salary is rejected (S5)
 - [x] updating the job title updates the department (E4)
 
+Added after review
+- [ ] update refuses to change the country, which needs a new salary (S5)
+- [ ] changing to a country outside the 6 allowed is rejected (E5)
+- [ ] update ignores fields whose value is undefined
+- [ ] multiplying by a negative or non-integer percent is rejected (D5)
+
 ## Implementation notes
 - Lookup tables as `as const` objects: `COUNTRY_CURRENCY`, `TITLE_DEPARTMENT`. Types come from their keys. Spec 02's reference data and Zod enums reuse them.
 - Hire date is a `YYYY-MM-DD` string validated as a real calendar date (no `Date` time zone traps); compare as strings against `today`.
