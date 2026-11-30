@@ -72,8 +72,8 @@ function checkHireDate(hireDate: string, today: string) {
   }
 }
 
-// Checks every rule and returns the cleaned-up fields. Shared by create and update.
-function validated(input: EmployeeInput, today: string): EmployeeInput {
+// Checks every rule and returns the cleaned-up input. Shared by create and update.
+function cleanAndValidate(input: EmployeeInput, today: string): EmployeeInput {
   const fullName = input.fullName.trim();
 
   checkFullName(fullName);
@@ -104,8 +104,8 @@ export class Employee {
   }
 
   static create(input: EmployeeInput, today: string) {
-    const fields = validated(input, today);
-    return Employee.fromFields(randomUUID(), fields);
+    const cleaned = cleanAndValidate(input, today);
+    return Employee.fromInput(randomUUID(), cleaned);
   }
 
   // Only the fields given are changed. The country has its own method, because it needs a new salary (S5).
@@ -119,8 +119,8 @@ export class Employee {
     const given = Object.fromEntries(
       Object.entries(changes).filter(([, value]) => value !== undefined),
     );
-    const fields = validated({ ...this.toFields(), ...given }, today);
-    return Employee.fromFields(this.id, fields);
+    const cleaned = cleanAndValidate({ ...this.toInput(), ...given }, today);
+    return Employee.fromInput(this.id, cleaned);
   }
 
   // The salary comes with the country because a new currency needs a new amount (S5).
@@ -130,23 +130,23 @@ export class Employee {
     }
 
     checkCountry(country);
-    return Employee.fromFields(this.id, { ...this.toFields(), country, salary });
+    return Employee.fromInput(this.id, { ...this.toInput(), country, salary });
   }
 
-  private static fromFields(id: string, fields: EmployeeInput) {
+  private static fromInput(id: string, input: EmployeeInput) {
     return new Employee(
       id,
-      fields.fullName,
-      fields.email,
-      fields.jobTitle,
-      fields.country,
-      fields.employmentType,
-      fields.hireDate,
-      Money.of(fields.salary, COUNTRY_CURRENCY[fields.country]),
+      input.fullName,
+      input.email,
+      input.jobTitle,
+      input.country,
+      input.employmentType,
+      input.hireDate,
+      Money.of(input.salary, COUNTRY_CURRENCY[input.country]),
     );
   }
 
-  private toFields(): EmployeeInput {
+  private toInput(): EmployeeInput {
     return {
       fullName: this.fullName,
       email: this.email,
