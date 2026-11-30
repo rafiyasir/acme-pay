@@ -118,6 +118,23 @@ describe('POST /api/employees', () => {
     });
   });
 
+  it.each([
+    ['missing', 'text/plain', 'hello'],
+    ['not an object', 'application/json', '[]'],
+  ])('returns 400 naming body when the JSON body is %s', async (_case, contentType, body) => {
+    const app = buildTestApp();
+
+    const response = await request(app)
+      .post('/api/employees')
+      .set('Content-Type', contentType)
+      .send(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toEqual([
+      { field: 'body', message: 'Request body must be a JSON object' },
+    ]);
+  });
+
   it('returns 409 CONFLICT naming email when the email is already used', async () => {
     const app = buildTestApp();
     await request(app).post('/api/employees').send(validBody);
