@@ -31,13 +31,17 @@ export type EmployeeInput = {
   salary: number;
 };
 
+// Postgres cannot store this character in text.
+function hasNulCharacter(text: string) {
+  return text.includes('\u0000');
+}
+
 function checkFullName(fullName: string) {
   if (fullName.length < 2 || fullName.length > 100) {
     throw new ValidationError('fullName', 'Full name must be 2 to 100 characters');
   }
 
-  // Postgres cannot store this character in text.
-  if (fullName.includes('\u0000')) {
+  if (hasNulCharacter(fullName)) {
     throw new ValidationError('fullName', 'Full name cannot contain a NUL character');
   }
 }
@@ -48,7 +52,7 @@ function checkEmail(email: string) {
     throw new ValidationError('email', 'Work email must be at most 254 characters');
   }
 
-  if (email.includes('\u0000')) {
+  if (hasNulCharacter(email)) {
     throw new ValidationError('email', 'Work email cannot contain a NUL character');
   }
 
@@ -125,7 +129,8 @@ export class Employee {
     return Employee.fromInput(randomUUID(), cleaned);
   }
 
-  // A stored employee was validated when it was created, so the rules are not run again.
+  // A stored employee was validated when it was created, so only Money checks the salary again.
+  // In particular, the hire date is not compared with today.
   static restore(id: string, input: EmployeeInput) {
     return Employee.fromInput(id, input);
   }
