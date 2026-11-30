@@ -30,47 +30,60 @@ export type EmployeeInput = {
   salary: number;
 };
 
+function checkFullName(fullName: string) {
+  if (fullName.length < 2 || fullName.length > 100) {
+    throw new ValidationError('fullName', 'Full name must be 2 to 100 characters');
+  }
+}
+
+function checkEmail(email: string) {
+  if (!EMAIL_PATTERN.test(email)) {
+    throw new ValidationError('email', 'Work email is not a valid email address');
+  }
+}
+
+function checkJobTitle(jobTitle: JobTitle) {
+  // hasOwn, not `in`: inherited keys such as "toString" must not pass as job titles.
+  if (!Object.hasOwn(TITLE_DEPARTMENT, jobTitle)) {
+    throw new ValidationError('jobTitle', 'Job title is not one of the allowed titles');
+  }
+}
+
 function checkCountry(country: Country) {
   if (!Object.hasOwn(COUNTRY_CURRENCY, country)) {
     throw new ValidationError('country', 'Country is not one of the supported countries');
   }
 }
 
+function checkEmploymentType(employmentType: EmploymentType) {
+  if (!EMPLOYMENT_TYPES.includes(employmentType)) {
+    throw new ValidationError('employmentType', 'Employment type is not one of the allowed types');
+  }
+}
+
+function checkHireDate(hireDate: string, today: string) {
+  if (!isRealDate(hireDate)) {
+    throw new ValidationError('hireDate', 'Hire date must be a real date like 2024-03-14');
+  }
+
+  // Calendar dates as YYYY-MM-DD sort in date order, so strings compare correctly without time zones.
+  if (hireDate > today) {
+    throw new ValidationError('hireDate', 'Hire date cannot be in the future');
+  }
+}
+
 // Checks every rule and returns the cleaned-up fields. Shared by create and update.
 function validated(input: EmployeeInput, today: string): EmployeeInput {
   const fullName = input.fullName.trim();
-  if (fullName.length < 2 || fullName.length > 100) {
-    throw new ValidationError('fullName', 'Full name must be 2 to 100 characters');
-  }
 
-  if (!EMAIL_PATTERN.test(input.email)) {
-    throw new ValidationError('email', 'Work email is not a valid email address');
-  }
-
-  // hasOwn, not `in`: inherited keys such as "toString" must not pass as job titles.
-  if (!Object.hasOwn(TITLE_DEPARTMENT, input.jobTitle)) {
-    throw new ValidationError('jobTitle', 'Job title is not one of the allowed titles');
-  }
-
+  checkFullName(fullName);
+  checkEmail(input.email);
+  checkJobTitle(input.jobTitle);
   checkCountry(input.country);
+  checkEmploymentType(input.employmentType);
+  checkHireDate(input.hireDate, today);
 
-  if (!EMPLOYMENT_TYPES.includes(input.employmentType)) {
-    throw new ValidationError('employmentType', 'Employment type is not one of the allowed types');
-  }
-
-  if (!isRealDate(input.hireDate)) {
-    throw new ValidationError('hireDate', 'Hire date must be a real date like 2024-03-14');
-  }
-  // Calendar dates as YYYY-MM-DD sort in date order, so strings compare correctly without time zones.
-  if (input.hireDate > today) {
-    throw new ValidationError('hireDate', 'Hire date cannot be in the future');
-  }
-
-  return {
-    ...input,
-    fullName,
-    email: input.email.toLowerCase(),
-  };
+  return { ...input, fullName, email: input.email.toLowerCase() };
 }
 
 export class Employee {
