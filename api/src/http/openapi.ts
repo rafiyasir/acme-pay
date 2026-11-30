@@ -5,6 +5,7 @@ import {
 } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import { createEmployeeBody, employeeParams, employeeResponse } from './employee-schemas.js';
+import { errorResponse } from './error-body.js';
 
 extendZodWithOpenApi(z);
 
@@ -31,14 +32,6 @@ registry.registerPath({
       content: { 'application/json': { schema: healthDegraded } },
     },
   },
-});
-
-const errorResponse = z.object({
-  error: z.object({
-    code: z.enum(['VALIDATION_ERROR', 'NOT_FOUND', 'CONFLICT', 'INTERNAL_ERROR']),
-    message: z.string(),
-    details: z.array(z.object({ field: z.string(), message: z.string() })),
-  }),
 });
 
 function jsonResponse(description: string, schema: z.ZodType) {
