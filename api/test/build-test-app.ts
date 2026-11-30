@@ -1,0 +1,20 @@
+import { CreateEmployee } from '../src/application/create-employee.js';
+import { GetEmployee } from '../src/application/get-employee.js';
+import { createApp, type AppDependencies } from '../src/http/app.js';
+import { InMemoryEmployeeRepository } from './in-memory-employee-repository.js';
+
+export const webOrigin = 'http://localhost:5173';
+
+// The real app with an in-memory database and a fixed clock.
+export function buildTestApp(overrides: Partial<AppDependencies> = {}) {
+  const employees = new InMemoryEmployeeRepository();
+  const clock = { today: () => '2026-11-30' };
+
+  return createApp({
+    databaseHealth: { isUp: async () => true },
+    webOrigin,
+    createEmployee: new CreateEmployee(employees, clock),
+    getEmployee: new GetEmployee(employees),
+    ...overrides,
+  });
+}
