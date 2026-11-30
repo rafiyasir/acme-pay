@@ -279,4 +279,10 @@ describe('Employee.restore', () => {
     expect(employee.department).toBe('Engineering');
     expect(employee.salary).toMatchObject({ amount: 1_840_000, currency: 'INR' });
   });
+
+  it('restores an employee without checking the hire date against today', () => {
+    const employee = Employee.restore(id, { ...validInput, hireDate: '2999-01-01' });
+
+    expect(employee.hireDate).toBe('2999-01-01');
+  });
 });
