@@ -8,7 +8,7 @@ Backend first: specs 00 to 07b finish the API (deployed, with Swagger), then 08 
 |---|---|---|---|
 | 00 | API setup and deployed walking skeleton | setup | done |
 | 01 | Money and Employee domain | domain | done |
-| 02 | Create and get employee (persistence) | api | todo |
+| 02 | Create and get employee (persistence) | api | approved |
 | 03 | Seed 10,000 employees | data | todo |
 | 04 | List employees: search, filters, sort, pagination | api | todo |
 | 05 | Update and delete employee | api | todo |
