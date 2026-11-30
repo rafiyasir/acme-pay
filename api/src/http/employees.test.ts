@@ -136,4 +136,14 @@ describe('GET /api/employees/:id', () => {
       error: { code: 'NOT_FOUND', message: 'Employee not found', details: [] },
     });
   });
+
+  it('returns 400 naming id when the id is not a UUID', async () => {
+    const app = buildTestApp();
+
+    const response = await request(app).get('/api/employees/abc');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(fieldsOf(response)).toEqual(['id']);
+  });
 });
