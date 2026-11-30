@@ -1,15 +1,18 @@
 import { z } from 'zod';
 import type { StoredEmployee } from '../application/ports/employee-repository.js';
-import type { Country } from '../domain/countries.js';
-import type { EmploymentType, JobTitle } from '../domain/job-titles.js';
+import { COUNTRY_CURRENCY, type Country } from '../domain/countries.js';
+import { EMPLOYMENT_TYPES, TITLE_DEPARTMENT, type JobTitle } from '../domain/job-titles.js';
 
-// Shape only. The business rules (lengths, email, dates, salary range) live in the domain.
+const countries = Object.keys(COUNTRY_CURRENCY) as Country[];
+const jobTitles = Object.keys(TITLE_DEPARTMENT) as JobTitle[];
+
+// Shape and allowed values only. Lengths, email, dates and salary range are domain rules.
 export const createEmployeeBody = z.object({
   fullName: z.string(),
   email: z.string(),
-  jobTitle: z.custom<JobTitle>((value) => typeof value === 'string'),
-  country: z.custom<Country>((value) => typeof value === 'string'),
-  employmentType: z.custom<EmploymentType>((value) => typeof value === 'string'),
+  jobTitle: z.enum(jobTitles),
+  country: z.enum(countries),
+  employmentType: z.enum(EMPLOYMENT_TYPES),
   hireDate: z.string(),
   salary: z.number(),
 });
