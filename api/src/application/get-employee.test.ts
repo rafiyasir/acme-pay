@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryEmployeeRepository } from '../../test/in-memory-employee-repository.js';
 import { Employee } from '../domain/employee.js';
+import { NotFoundError } from '../domain/errors.js';
 import { GetEmployee } from './get-employee.js';
 
 const asha = Employee.create(
@@ -30,5 +31,13 @@ describe('GetEmployee', () => {
     const found = await getEmployee.execute(asha.id);
 
     expect(found).toEqual({ employee: asha, code: 'EMP-00001' });
+  });
+
+  it('raises not found for an unknown id', async () => {
+    const { getEmployee } = setUp();
+
+    const getting = getEmployee.execute(asha.id);
+
+    await expect(getting).rejects.toThrow(NotFoundError);
   });
 });
