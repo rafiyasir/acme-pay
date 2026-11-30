@@ -74,4 +74,16 @@ describe('POST /api/employees', () => {
     expect(response.status).toBe(400);
     expect(fieldsOf(response)).toEqual([field]);
   });
+
+  it('returns 400 naming salary when it is above the cap', async () => {
+    const app = buildTestApp();
+
+    const response = await request(app)
+      .post('/api/employees')
+      .send({ ...validBody, salary: 50_000_001 });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(fieldsOf(response)).toEqual(['salary']);
+  });
 });
