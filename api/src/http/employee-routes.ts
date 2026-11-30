@@ -1,12 +1,14 @@
 import { Router } from 'express';
 import type { CreateEmployee } from '../application/create-employee.js';
+import type { GetEmployee } from '../application/get-employee.js';
 import { createEmployeeBody, toEmployeeResponse } from './employee-schemas.js';
 
 export interface EmployeeUseCases {
   createEmployee: CreateEmployee;
+  getEmployee: GetEmployee;
 }
 
-export function employeeRoutes({ createEmployee }: EmployeeUseCases) {
+export function employeeRoutes({ createEmployee, getEmployee }: EmployeeUseCases) {
   const router = Router();
 
   router.post('/', async (req, res) => {
@@ -16,6 +18,12 @@ export function employeeRoutes({ createEmployee }: EmployeeUseCases) {
       .status(201)
       .location(`${req.baseUrl}/${created.employee.id}`)
       .json(toEmployeeResponse(created));
+  });
+
+  router.get('/:id', async (req, res) => {
+    const found = await getEmployee.execute(req.params.id);
+
+    res.json(toEmployeeResponse(found));
   });
 
   return router;

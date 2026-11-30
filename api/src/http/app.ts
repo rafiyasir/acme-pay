@@ -1,7 +1,6 @@
 import cors from 'cors';
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
-import type { GetEmployee } from '../application/get-employee.js';
 import type { DatabaseHealth } from '../application/ports/database-health.js';
 import { employeeRoutes, type EmployeeUseCases } from './employee-routes.js';
 import { errorHandler } from './middleware/error-handler.js';
@@ -9,7 +8,6 @@ import { notFound } from './middleware/not-found.js';
 import { buildOpenApiDocument, type HealthDegraded, type HealthOk } from './openapi.js';
 
 export interface AppDependencies extends EmployeeUseCases {
-  getEmployee: GetEmployee;
   databaseHealth: DatabaseHealth;
   webOrigin: string;
 }
