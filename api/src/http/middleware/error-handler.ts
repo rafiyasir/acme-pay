@@ -46,6 +46,12 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     return;
   }
 
+  // Other body problems, such as too much data or an unknown charset, are the client's too.
+  if (error.type && error.status >= 400 && error.status < 500) {
+    res.status(400).json(errorBody('VALIDATION_ERROR', 'Request body could not be read'));
+    return;
+  }
+
   logger.error({ err: error }, 'unexpected error');
   res.status(500).json(errorBody('INTERNAL_ERROR', 'Something went wrong'));
 };
