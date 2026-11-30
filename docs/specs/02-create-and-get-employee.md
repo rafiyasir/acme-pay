@@ -1,6 +1,6 @@
 # Spec 02: Create and get employee
 
-- Status: approved
+- Status: done
 - Branch: feat/02-create-and-get-employee
 
 ## Goal
@@ -61,34 +61,34 @@ Employee response body:
 
 ## Test cases (red list)
 Domain (unit)
-- [ ] restores a stored employee with the same id and fields, deriving department and currency
-- [ ] restores an employee without checking the hire date against today
+- [x] restores a stored employee with the same id and fields, deriving department and currency
+- [x] restores an employee without checking the hire date against today
 
 Use cases (unit, in-memory fake)
-- [ ] creating an employee saves it and returns it with its code
-- [ ] creating an employee rejects a hire date after the clock's today (E7)
-- [ ] creating an employee with an email already used in another letter case raises a conflict on `email` (E2)
-- [ ] getting an employee by id returns it with its code
-- [ ] getting an unknown id raises not found
+- [x] creating an employee saves it and returns it with its code
+- [x] creating an employee rejects a hire date after the clock's today (E7)
+- [x] creating an employee with an email already used in another letter case raises a conflict on `email` (E2)
+- [x] getting an employee by id returns it with its code
+- [x] getting an unknown id raises not found
 
 Repository (integration)
-- [ ] saves an employee and reads back every field unchanged, including the hire date as `YYYY-MM-DD`
-- [ ] gives the first two employees the codes `EMP-00001` and `EMP-00002` (E8)
-- [ ] returns nothing for an unknown id
-- [ ] reports a duplicate email as a conflict (E2)
+- [x] saves an employee and reads back every field unchanged, including the hire date as `YYYY-MM-DD`
+- [x] gives the first two employees the codes `EMP-00001` and `EMP-00002` (E8)
+- [x] returns nothing for an unknown id
+- [x] reports a duplicate email as a conflict (E2)
 
 API (Supertest, in-memory fake)
-- [ ] `POST` returns 201, the employee body with derived department and currency, and a `Location` header
-- [ ] `POST` with several missing or wrongly typed fields returns 400 with one detail per field
-- [ ] `POST` with a job title, country or employment type outside its list returns 400 naming that field (E3, E5, E6)
-- [ ] `POST` with `department` or `currency` in the body returns 400 naming the field (E4, S2)
-- [ ] `POST` with a salary above the cap returns 400 naming `salary` (S4)
-- [ ] `POST` with a body that is not valid JSON returns 400 `VALIDATION_ERROR`
-- [ ] `POST` with a duplicate email returns 409 `CONFLICT` naming `email`
-- [ ] `GET` returns 200 with the employee body
-- [ ] `GET` with a well-formed unknown id returns 404 `NOT_FOUND`
-- [ ] `GET` with an id that is not a UUID returns 400 naming `id`
-- [ ] `/api/docs.json` lists both employee endpoints with their error responses
+- [x] `POST` returns 201, the employee body with derived department and currency, and a `Location` header
+- [x] `POST` with several missing or wrongly typed fields returns 400 with one detail per field
+- [x] `POST` with a job title, country or employment type outside its list returns 400 naming that field (E3, E5, E6)
+- [x] `POST` with `department` or `currency` in the body returns 400 naming the field (E4, S2)
+- [x] `POST` with a salary above the cap returns 400 naming `salary` (S4)
+- [x] `POST` with a body that is not valid JSON returns 400 `VALIDATION_ERROR`
+- [x] `POST` with a duplicate email returns 409 `CONFLICT` naming `email`
+- [x] `GET` returns 200 with the employee body
+- [x] `GET` with a well-formed unknown id returns 404 `NOT_FOUND`
+- [x] `GET` with an id that is not a UUID returns 400 naming `id`
+- [x] `/api/docs.json` lists both employee endpoints with their error responses
 
 ## Implementation notes
 - `domain/employee.ts`: add `Employee.restore(id, input)`. Add `ConflictError` and `NotFoundError` to `errors.ts`.
@@ -108,10 +108,10 @@ API (Supertest, in-memory fake)
 7. After the merge: run `pnpm migrate` against the production branch, then repeat steps 2 and 3 on the deployed URL and delete the test row in Neon.
 
 ## Definition of done
-- [ ] Tests green (unit and integration), lint clean
-- [ ] Swagger updated
+- [x] Tests green (unit and integration), lint clean
+- [x] Swagger updated
 - [ ] Manual test passed
-- [ ] Docs updated (ADR / architecture / ai-workflow)
+- [x] Docs updated (ADR / architecture / ai-workflow)
 
 ## Decisions
 1. "Today" for the hire date (E7) is the UTC date. Accepted limit: before 05:30 in India, the local date is rejected as future.
