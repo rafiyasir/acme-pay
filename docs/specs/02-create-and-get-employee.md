@@ -97,11 +97,18 @@ Added after review
 - [x] `POST` with a body that is too large or in an unsupported charset returns 400 `VALIDATION_ERROR`
 - [x] `POST` with a missing or non-object body returns 400 naming `body`
 
+Added after the second review
+- [ ] rejects an email that is longer than 254 characters once lower-cased (E2)
+- [ ] the database rejects the same email in another letter case, even when written without the domain (E2)
+- [ ] a malformed URL or a corrupt compressed body returns 400 `VALIDATION_ERROR`
+- [ ] the API docs give salary as an integer, the hire date as a date and the `Location` header, and the example body creates an employee
+- [ ] the system clock returns the UTC date
+
 ## Implementation notes
 - `domain/employee.ts`: add `Employee.restore(id, input)`. Add `ConflictError` and `NotFoundError` to `errors.ts`.
 - `application/`: `create-employee.ts`, `get-employee.ts`, `ports/employee-repository.ts`, `ports/clock.ts`. The repository returns the employee together with its code, so the domain stays free of it. The in-memory fake is shared by use case and API tests.
 - `infrastructure/`: use TypeORM `EntitySchema`, not decorators, because `tsx` and Vitest do not emit decorator metadata. Mapper, repository (turns the unique violation `23505` on email into `ConflictError`), migration.
-- Table `employees`: `id uuid` primary key; `code text` unique, defaulted from a sequence owned by the column; `full_name`, `email` (unique), `job_title`, `country`, `employment_type` as text; `hire_date date`; `salary integer`. All not null. Department and currency are not stored.
+- Table `employees`: `id uuid` primary key; `code text` unique, defaulted from a sequence owned by the column; `full_name`, `email` (unique index on `lower(email)`), `job_title`, `country`, `employment_type` as text; `hire_date date`; `salary integer`. All not null. Department and currency are not stored.
 - Integration tests: run migrations once, truncate with `RESTART IDENTITY` before each test, no parallel test files on the shared database.
 - `http/`: employee routes and Zod schemas built from the domain lookup tables; register them in OpenAPI.
 
