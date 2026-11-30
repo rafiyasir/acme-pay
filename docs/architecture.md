@@ -32,15 +32,15 @@ Build order: the API is built and deployed first (specs 00 to 07b); the web app 
 | domain | Entities, value objects, business rules, domain errors | nothing outside domain |
 | application | Use cases (`CreateEmployee`, `ListEmployees`, `GetPayBands`) and the interfaces they need (repositories, health check) | domain |
 | infrastructure | TypeORM entities, mappers, repositories, SQL queries, migrations, seed | domain, application (to implement its interfaces) |
-| http | Routes, Zod schemas, middleware, OpenAPI | application |
+| http | Routes, Zod schemas, middleware, OpenAPI | application, plus domain lookup tables (for Zod enums) and domain errors (to map them to responses) |
 | container.ts | Wires everything together | all |
 
 ## Request flow (example: create employee)
 
 1. `POST /api/employees` hits the route; Zod validates the body.
 2. Controller calls `CreateEmployee.execute(input)`.
-3. Use case builds an `Employee` (domain enforces invariants) and calls `employeeRepository.save()`.
-4. TypeORM repository maps domain to persistence entity and inserts.
+3. Use case builds an `Employee` (domain enforces invariants) and calls `employeeRepository.add()`.
+4. TypeORM repository maps the employee to a row and inserts it. The database assigns the employee code.
 5. Errors bubble to the error middleware, which maps them to the standard error shape.
 
 ## Environments
