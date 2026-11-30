@@ -199,6 +199,13 @@ describe('Employee.changeCountry', () => {
       /new salary is required/,
     );
   });
+
+  it('rejects a country outside the 6 allowed', () => {
+    const employee = Employee.create(validInput(), today);
+
+    expect(() => employee.changeCountry('FR' as 'IN', 100_000)).toThrowError(ValidationError);
+    expect(() => employee.changeCountry('toString' as 'IN', 100_000)).toThrowError(/country/i);
+  });
 });
 
 describe('Employee.update', () => {
