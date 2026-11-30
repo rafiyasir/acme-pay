@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryEmployeeRepository } from '../../test/in-memory-employee-repository.js';
 import type { EmployeeInput } from '../domain/employee.js';
+import { ConflictError } from '../domain/errors.js';
 import { CreateEmployee } from './create-employee.js';
 import type { Clock } from './ports/clock.js';
 
@@ -39,5 +40,15 @@ describe('CreateEmployee', () => {
     const creating = createEmployee.execute({ ...validInput, hireDate: '2026-12-01' });
 
     await expect(creating).rejects.toThrow(/future/);
+  });
+
+  it('raises a conflict on email when the email is already used in another letter case', async () => {
+    const { createEmployee } = setUp();
+    await createEmployee.execute(validInput);
+
+    const creating = createEmployee.execute({ ...validInput, email: 'Asha.Rao@ACME.example' });
+
+    await expect(creating).rejects.toThrow(ConflictError);
+    await expect(creating).rejects.toMatchObject({ field: 'email' });
   });
 });
