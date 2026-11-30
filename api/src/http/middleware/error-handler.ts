@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler } from 'express';
 import { z } from 'zod';
-import { ValidationError } from '../../domain/errors.js';
+import { ConflictError, ValidationError } from '../../domain/errors.js';
 import { logger } from '../../logger.js';
 import { errorBody } from '../error-body.js';
 
@@ -26,6 +26,12 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof ValidationError) {
     const details = [{ field: error.field, message: error.message }];
     res.status(400).json(errorBody('VALIDATION_ERROR', 'Invalid request', details));
+    return;
+  }
+
+  if (error instanceof ConflictError) {
+    const details = [{ field: error.field, message: error.message }];
+    res.status(409).json(errorBody('CONFLICT', error.message, details));
     return;
   }
 
