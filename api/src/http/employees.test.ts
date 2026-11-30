@@ -100,4 +100,17 @@ describe('POST /api/employees', () => {
       error: { code: 'VALIDATION_ERROR', message: 'Request body is not valid JSON', details: [] },
     });
   });
+
+  it('returns 409 CONFLICT naming email when the email is already used', async () => {
+    const app = buildTestApp();
+    await request(app).post('/api/employees').send(validBody);
+
+    const response = await request(app)
+      .post('/api/employees')
+      .send({ ...validBody, email: 'ASHA.RAO@acme.example' });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('CONFLICT');
+    expect(fieldsOf(response)).toEqual(['email']);
+  });
 });
