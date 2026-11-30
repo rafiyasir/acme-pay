@@ -59,4 +59,12 @@ describe('TypeormEmployeeRepository', () => {
 
     expect(added.code).toBe('EMP-100000');
   });
+
+  it('returns nothing for an unknown id', async () => {
+    await repository.add(newEmployee());
+
+    const found = await repository.findById('0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11');
+
+    expect(found).toBeNull();
+  });
 });
