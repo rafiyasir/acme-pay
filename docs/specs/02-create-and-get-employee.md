@@ -90,6 +90,13 @@ API (Supertest, in-memory fake)
 - [x] `GET` with an id that is not a UUID returns 400 naming `id`
 - [x] `/api/docs.json` lists both employee endpoints with their error responses
 
+Added after review
+- [ ] accepts an email of 254 characters and rejects a longer one (E2)
+- [ ] rejects a NUL character in the full name (E1)
+- [ ] rejects a NUL character in the email (E2)
+- [ ] `POST` with a body that is too large or in an unsupported charset returns 400 `VALIDATION_ERROR`
+- [ ] `POST` with a missing or non-object body returns 400 naming `body`
+
 ## Implementation notes
 - `domain/employee.ts`: add `Employee.restore(id, input)`. Add `ConflictError` and `NotFoundError` to `errors.ts`.
 - `application/`: `create-employee.ts`, `get-employee.ts`, `ports/employee-repository.ts`, `ports/clock.ts`. The repository returns the employee together with its code, so the domain stays free of it. The in-memory fake is shared by use case and API tests.

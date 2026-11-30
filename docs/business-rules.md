@@ -6,8 +6,8 @@ Single source of truth for domain behaviour. Specs and tests reference these rul
 
 | ID | Rule |
 |---|---|
-| E1 | Full name is required, 2 to 100 characters, trimmed. |
-| E2 | Work email is required, valid, and unique (case-insensitive). A duplicate returns 409 `CONFLICT`. |
+| E1 | Full name is required, 2 to 100 characters, trimmed. It cannot contain a NUL character, which the database cannot store. |
+| E2 | Work email is required, valid, at most 254 characters, without a NUL character, and unique (case-insensitive). A duplicate returns 409 `CONFLICT`. |
 | E3 | Job title comes from a fixed list (8 titles). Free text is not allowed, so pay bands stay clean. |
 | E4 | Department is derived from the job title and never entered separately (like currency, S2). There are 5 departments: Engineering (Engineering Manager, Senior Software Engineer, Software Engineer, QA Engineer), Product (Product Manager), Data (Data Analyst), Sales (Sales Executive), People (HR Business Partner). |
 | E5 | Country is one of: IN, US, GB, DE, CA, SG. |
