@@ -68,6 +68,14 @@ describe('Employee.create', () => {
     expect(() => createWith({ email: 'a@b@acme.com' })).toThrowError(/email/);
   });
 
+  it('accepts an email of 254 characters and rejects a longer one', () => {
+    const domain = '@acme.com';
+    const longest = 'a'.repeat(254 - domain.length) + domain;
+
+    expect(createWith({ email: longest }).email).toBe(longest);
+    expect(() => createWith({ email: `a${longest}` })).toThrowError(/at most 254/);
+  });
+
   it('stores the email in lower case so uniqueness can be case-insensitive', () => {
     const employee = createWith({ email: 'Asha.Verma@ACME.com' });
 
