@@ -42,5 +42,6 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - Claude committed a formatting error and a wrong comment once each (a "confirmation email" that does not exist). Both were fixed in refactor commits, and prettier now runs before each commit.
 - Claude's scripted edits wrote CRLF line endings on Windows. Git stores LF through `.gitattributes`, so the history is clean, and later edits write LF.
 - `Money.subtract` was in the draft scope but no rule needs it, so it was dropped instead of built without a test.
-- Known gap, not in the spec's red list: `changeCountry` does not check that the country is one of the six. Spec 05's Zod schema covers it at the boundary.
+- `/review` found four gaps that all tests had passed: `update` could change the country and keep the old salary (S5), `changeCountry` accepted an unknown country, an `undefined` field crashed `update`, and the percent method accepted fractions. Each was fixed test first.
+- I asked whether the code was easy to read before accepting the fixes. Claude listed weak spots `/review` had not raised (a confusing test helper, one long validation function, a wrong comment about email rules), and they were cleaned up in separate refactor commits.
 

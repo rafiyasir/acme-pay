@@ -16,7 +16,7 @@ Spec 00 (workspace, Vitest, lint).
 ## Scope
 In:
 - `api/src/domain/`: `Country`, `Currency`, `JobTitle`, `Department`, `EmploymentType` (lookup tables, no enums scattered around), `Money`, `Employee`, domain errors (`ValidationError` with a field name).
-- `Money`: integer whole units plus currency; `add` and `compareTo` only within one currency; `multiplyBy(percent)` with an integer percent, rounded half up (D5); sanity cap per currency (S4).
+- `Money`: integer whole units plus currency; `add` and `compareTo` only within one currency; `percentOf(percent)` with an integer percent, rounded half up (D5); sanity cap per currency (S4).
 - `Employee.create(input, today)`: validates and builds an employee; currency and department are derived, never passed in.
 - `Employee.changeCountry(country, newSalary)` (S5) and `Employee.update(changes, today)` for the other fields, with the same validation.
 
@@ -61,10 +61,10 @@ Employee
 - [x] updating the job title updates the department (E4)
 
 Added after review
-- [ ] update refuses to change the country, which needs a new salary (S5)
-- [ ] changing to a country outside the 6 allowed is rejected (E5)
-- [ ] update ignores fields whose value is undefined
-- [ ] multiplying by a negative or non-integer percent is rejected (D5)
+- [x] update refuses to change the country, which needs a new salary (S5)
+- [x] changing to a country outside the 6 allowed is rejected (E5)
+- [x] update ignores fields whose value is undefined
+- [x] multiplying by a negative or non-integer percent is rejected (D5)
 
 ## Implementation notes
 - Lookup tables as `as const` objects: `COUNTRY_CURRENCY`, `TITLE_DEPARTMENT`. Types come from their keys. Spec 02's reference data and Zod enums reuse them.
@@ -86,4 +86,4 @@ None (no endpoint). Run `pnpm test` and `pnpm lint`; the domain tests are the ch
 1. Sanity caps (S4), one table in `money.ts`: INR 50,000,000; USD, EUR, GBP, CAD, SGD 2,000,000 each.
 2. The readable code `EMP-00412` is generated in spec 02 from a database sequence. The domain only holds the UUID.
 3. Email format: simple pattern (one `@`, a dot in the domain, no spaces), not full RFC rules.
-4. `multiplyBy` takes an integer percent (`10`), not a decimal, to avoid float noise.
+4. `percentOf` takes an integer percent (`10`), not a decimal, to avoid float noise.
