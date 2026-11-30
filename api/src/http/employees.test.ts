@@ -125,4 +125,15 @@ describe('GET /api/employees/:id', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual(created.body);
   });
+
+  it('returns 404 NOT_FOUND for an unknown id', async () => {
+    const app = buildTestApp();
+
+    const response = await request(app).get('/api/employees/0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11');
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({
+      error: { code: 'NOT_FOUND', message: 'Employee not found', details: [] },
+    });
+  });
 });
