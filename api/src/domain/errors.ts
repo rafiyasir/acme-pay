@@ -15,3 +15,21 @@ export class CurrencyMismatchError extends Error {
     this.name = 'CurrencyMismatchError';
   }
 }
+
+// A value that must be unique is already taken, such as the work email (E2).
+export class ConflictError extends Error {
+  constructor(
+    readonly field: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ConflictError';
+  }
+}
+
+export class NotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NotFoundError';
+  }
+}

@@ -59,6 +59,11 @@ describe('Employee.create', () => {
     expect(createWith({ fullName: 'x'.repeat(100) }).fullName).toHaveLength(100);
   });
 
+  it('rejects a NUL character in the full name', () => {
+    expect(() => createWith({ fullName: 'Asha\u0000Verma' })).toThrowError(ValidationError);
+    expect(() => createWith({ fullName: 'Asha\u0000Verma' })).toThrowError(/NUL/);
+  });
+
   it('rejects an invalid work email', () => {
     expect(() => createWith({ email: '' })).toThrowError(ValidationError);
     expect(() => createWith({ email: 'asha.verma' })).toThrowError(/email/);
@@ -66,6 +71,26 @@ describe('Employee.create', () => {
     expect(() => createWith({ email: 'asha verma@acme.com' })).toThrowError(/email/);
     expect(() => createWith({ email: '@acme.com' })).toThrowError(/email/);
     expect(() => createWith({ email: 'a@b@acme.com' })).toThrowError(/email/);
+  });
+
+  it('rejects a NUL character in the email', () => {
+    expect(() => createWith({ email: 'asha\u0000@acme.com' })).toThrowError(ValidationError);
+    expect(() => createWith({ email: 'asha\u0000@acme.com' })).toThrowError(/NUL/);
+  });
+
+  it('accepts an email of 254 characters and rejects a longer one', () => {
+    const domain = '@acme.com';
+    const longest = 'a'.repeat(254 - domain.length) + domain;
+
+    expect(createWith({ email: longest }).email).toBe(longest);
+    expect(() => createWith({ email: `a${longest}` })).toThrowError(/at most 254/);
+  });
+
+  it('rejects an email that is longer than 254 characters once lower-cased', () => {
+    // The Turkish capital dotted I becomes two characters in lower case.
+    const email = `${'İ'.repeat(200)}@acme.com`;
+
+    expect(() => createWith({ email })).toThrowError(/at most 254/);
   });
 
   it('stores the email in lower case so uniqueness can be case-insensitive', () => {
@@ -258,5 +283,31 @@ describe('Employee.update', () => {
 
     expect(updated.fullName).toBe(employee.fullName);
     expect(updated.salary.amount).toBe(employee.salary.amount);
+  });
+});
+
+describe('Employee.restore', () => {
+  const id = '0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11';
+
+  it('restores a stored employee with the same id and fields, deriving department and currency', () => {
+    const employee = Employee.restore(id, validInput);
+
+    expect(employee).toMatchObject({
+      id,
+      fullName: 'Asha Verma',
+      email: 'asha.verma@acme.com',
+      jobTitle: 'Software Engineer',
+      country: 'IN',
+      employmentType: 'full-time',
+      hireDate: '2022-03-14',
+    });
+    expect(employee.department).toBe('Engineering');
+    expect(employee.salary).toMatchObject({ amount: 1_840_000, currency: 'INR' });
+  });
+
+  it('restores an employee without checking the hire date against today', () => {
+    const employee = Employee.restore(id, { ...validInput, hireDate: '2999-01-01' });
+
+    expect(employee.hireDate).toBe('2999-01-01');
   });
 });

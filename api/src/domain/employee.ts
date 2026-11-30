@@ -31,13 +31,31 @@ export type EmployeeInput = {
   salary: number;
 };
 
+// Postgres cannot store this character in text.
+function hasNulCharacter(text: string) {
+  return text.includes('\u0000');
+}
+
 function checkFullName(fullName: string) {
   if (fullName.length < 2 || fullName.length > 100) {
     throw new ValidationError('fullName', 'Full name must be 2 to 100 characters');
   }
+
+  if (hasNulCharacter(fullName)) {
+    throw new ValidationError('fullName', 'Full name cannot contain a NUL character');
+  }
 }
 
 function checkEmail(email: string) {
+  // The usual limit for an address. Far longer text would not fit in the unique index.
+  if (email.length > 254) {
+    throw new ValidationError('email', 'Work email must be at most 254 characters');
+  }
+
+  if (hasNulCharacter(email)) {
+    throw new ValidationError('email', 'Work email cannot contain a NUL character');
+  }
+
   if (!EMAIL_PATTERN.test(email)) {
     throw new ValidationError('email', 'Work email is not a valid email address');
   }
@@ -76,14 +94,17 @@ function checkHireDate(hireDate: string, today: string) {
 function cleanAndValidate(input: EmployeeInput, today: string): EmployeeInput {
   const fullName = input.fullName.trim();
 
+  // Lower-casing can lengthen some text, so the email is checked in the form that is stored.
+  const email = input.email.toLowerCase();
+
   checkFullName(fullName);
-  checkEmail(input.email);
+  checkEmail(email);
   checkJobTitle(input.jobTitle);
   checkCountry(input.country);
   checkEmploymentType(input.employmentType);
   checkHireDate(input.hireDate, today);
 
-  return { ...input, fullName, email: input.email.toLowerCase() };
+  return { ...input, fullName, email };
 }
 
 export class Employee {
@@ -106,6 +127,12 @@ export class Employee {
   static create(input: EmployeeInput, today: string) {
     const cleaned = cleanAndValidate(input, today);
     return Employee.fromInput(randomUUID(), cleaned);
+  }
+
+  // A stored employee was validated when it was created, so only Money checks the salary again.
+  // In particular, the hire date is not compared with today.
+  static restore(id: string, input: EmployeeInput) {
+    return Employee.fromInput(id, input);
   }
 
   update(changes: Partial<Omit<EmployeeInput, 'country'>>, today: string) {

@@ -45,3 +45,15 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - `/review` found four gaps that all tests had passed: `update` could change the country and keep the old salary (S5), `changeCountry` accepted an unknown country, an `undefined` field crashed `update`, and the percent method accepted fractions. Each was fixed test first.
 - I asked whether the code was easy to read before accepting the fixes. Claude listed weak spots `/review` had not raised (a confusing test helper, one long validation function, a wrong comment about email rules), and they were cleaned up in separate refactor commits.
 
+## Spec 02 notes
+
+- The seven open questions in the draft (time zone for "today", job title storage, layer imports, unknown fields, non-UUID ids, salary shape, the production test row) were accepted as suggested before building.
+- Claude noticed while planning that `lpad(number, 5, '0')` cuts numbers above 99999, so the code default is a small SQL function. One test beyond the red list covers it.
+- Tests that passed as soon as they were written, so they have no red commit: restore without the hire date check, the use case hire date check, both employee code tests, and the unknown id repository test.
+- Two long scripted shell commands failed to parse on Windows and ran nothing. The same steps were redone with file edits and shorter commands.
+- No test covers the wiring in `container.ts` or `SystemClock`, so Claude ran the built app against the test branch as a smoke check.
+- `/review` found that some bad input passed every test but returned 500 (a very long email, a NUL character, an oversized body, an unknown charset), and a non-object body named no field. Probing the built app confirmed each. The 254 character email limit and the NUL rule were added to E1 and E2, and each was fixed test first.
+- A second `/review` found two more client errors returning 500 (a malformed URL and a corrupt compressed body): the first fix had only handled errors from the body parser. It also found that an email could grow past 254 characters when lower-cased. Both were fixed test first.
+- The database now has a unique index on `lower(email)`, added as a new migration because the first one had already run.
+- The UTC clock test passed as soon as it was written, so Claude briefly changed the clock to local time to confirm the test fails, then restored it.
+- I ran the manual test after the first build. The later fixes were checked by tests and by requests against the test branch.

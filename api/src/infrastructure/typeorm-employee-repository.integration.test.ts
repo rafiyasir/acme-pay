@@ -1,0 +1,95 @@
+import type { DataSource } from 'typeorm';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { connectTestDatabase, emptyTables } from '../../test/test-database.js';
+import { Employee, type EmployeeInput } from '../domain/employee.js';
+import { ConflictError } from '../domain/errors.js';
+import { TypeormEmployeeRepository } from './typeorm-employee-repository.js';
+
+const validInput: EmployeeInput = {
+  fullName: 'Asha Rao',
+  email: 'asha.rao@acme.example',
+  jobTitle: 'Software Engineer',
+  country: 'IN',
+  employmentType: 'full-time',
+  hireDate: '2024-03-14',
+  salary: 1_840_000,
+};
+
+function newEmployee(changes: Partial<EmployeeInput> = {}) {
+  return Employee.create({ ...validInput, ...changes }, '2026-11-30');
+}
+
+let dataSource: DataSource;
+let repository: TypeormEmployeeRepository;
+
+beforeAll(async () => {
+  dataSource = await connectTestDatabase();
+  repository = new TypeormEmployeeRepository(dataSource);
+});
+
+beforeEach(async () => {
+  await emptyTables(dataSource);
+});
+
+afterAll(async () => {
+  await dataSource?.destroy();
+});
+
+describe('TypeormEmployeeRepository', () => {
+  it('saves an employee and reads back every field unchanged', async () => {
+    const employee = newEmployee();
+
+    const added = await repository.add(employee);
+    const found = await repository.findById(employee.id);
+
+    expect(found).toEqual({ employee, code: added.code });
+    expect(found?.employee.hireDate).toBe('2024-03-14');
+  });
+
+  it('gives the first two employees the codes EMP-00001 and EMP-00002', async () => {
+    const first = await repository.add(newEmployee());
+    const second = await repository.add(newEmployee({ email: 'ravi.iyer@acme.example' }));
+
+    expect([first.code, second.code]).toEqual(['EMP-00001', 'EMP-00002']);
+  });
+
+  it('keeps every digit of a code above 99999', async () => {
+    await dataSource.query(`SELECT setval('employee_code_seq', 99999)`);
+
+    const added = await repository.add(newEmployee());
+
+    expect(added.code).toBe('EMP-100000');
+  });
+
+  it('returns nothing for an unknown id', async () => {
+    await repository.add(newEmployee());
+
+    const found = await repository.findById('0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11');
+
+    expect(found).toBeNull();
+  });
+
+  it('has the database reject the same email in another letter case', async () => {
+    await repository.add(newEmployee());
+
+    // Plain SQL, because the domain would lower-case the email before it got here.
+    const inserting = dataSource.query(`
+      INSERT INTO employees
+        (id, full_name, email, job_title, country, employment_type, hire_date, salary)
+      SELECT gen_random_uuid(), full_name, upper(email), job_title, country, employment_type,
+        hire_date, salary
+      FROM employees
+    `);
+
+    await expect(inserting).rejects.toThrow(/employees_email_key/);
+  });
+
+  it('reports a duplicate email as a conflict', async () => {
+    await repository.add(newEmployee());
+
+    const adding = repository.add(newEmployee({ email: 'ASHA.RAO@acme.example' }));
+
+    await expect(adding).rejects.toThrow(ConflictError);
+    await expect(adding).rejects.toMatchObject({ field: 'email' });
+  });
+});

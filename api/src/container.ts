@@ -1,9 +1,17 @@
 import type { DataSource } from 'typeorm';
+import { CreateEmployee } from './application/create-employee.js';
+import { GetEmployee } from './application/get-employee.js';
 import { createApp } from './http/app.js';
+import { SystemClock } from './infrastructure/system-clock.js';
 import { TypeormDatabaseHealth } from './infrastructure/typeorm-database-health.js';
+import { TypeormEmployeeRepository } from './infrastructure/typeorm-employee-repository.js';
 
 // The only place that wires dependencies together.
 export function buildApp(dataSource: DataSource, webOrigin: string) {
   const databaseHealth = new TypeormDatabaseHealth(dataSource);
-  return createApp({ databaseHealth, webOrigin });
+  const employees = new TypeormEmployeeRepository(dataSource);
+  const createEmployee = new CreateEmployee(employees, new SystemClock());
+  const getEmployee = new GetEmployee(employees);
+
+  return createApp({ databaseHealth, webOrigin, createEmployee, getEmployee });
 }

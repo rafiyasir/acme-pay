@@ -2,20 +2,23 @@ import cors from 'cors';
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import type { DatabaseHealth } from '../application/ports/database-health.js';
+import { employeeRoutes, type EmployeeUseCases } from './employee-routes.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
 import { buildOpenApiDocument, type HealthDegraded, type HealthOk } from './openapi.js';
 
-export interface AppDependencies {
+export interface AppDependencies extends EmployeeUseCases {
   databaseHealth: DatabaseHealth;
   webOrigin: string;
 }
 
-export function createApp({ databaseHealth, webOrigin }: AppDependencies) {
+export function createApp(dependencies: AppDependencies) {
+  const { databaseHealth, webOrigin } = dependencies;
   const app = express();
 
   // One origin only, never a wildcard.
   app.use(cors({ origin: [webOrigin] }));
+  app.use(express.json());
 
   const openApiDocument = buildOpenApiDocument();
   app.get('/api/docs.json', (_req, res) => {
@@ -33,6 +36,8 @@ export function createApp({ databaseHealth, webOrigin }: AppDependencies) {
     const body: HealthOk = { status: 'ok', db: 'ok' };
     res.json(body);
   });
+
+  app.use('/api/employees', employeeRoutes(dependencies));
 
   app.use(notFound);
   app.use(errorHandler);
