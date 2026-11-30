@@ -18,6 +18,9 @@ export const createEmployeeBody = z.strictObject({
   salary: z.number(),
 });
 
+// Checked here so that Postgres never receives text it cannot read as a UUID.
+export const employeeParams = z.object({ id: z.uuid() });
+
 export type EmployeeResponse = ReturnType<typeof toEmployeeResponse>;
 
 export function toEmployeeResponse({ employee, code }: StoredEmployee) {

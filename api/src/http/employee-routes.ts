@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { CreateEmployee } from '../application/create-employee.js';
 import type { GetEmployee } from '../application/get-employee.js';
-import { createEmployeeBody, toEmployeeResponse } from './employee-schemas.js';
+import { createEmployeeBody, employeeParams, toEmployeeResponse } from './employee-schemas.js';
 
 export interface EmployeeUseCases {
   createEmployee: CreateEmployee;
@@ -21,7 +21,8 @@ export function employeeRoutes({ createEmployee, getEmployee }: EmployeeUseCases
   });
 
   router.get('/:id', async (req, res) => {
-    const found = await getEmployee.execute(req.params.id);
+    const { id } = employeeParams.parse(req.params);
+    const found = await getEmployee.execute(id);
 
     res.json(toEmployeeResponse(found));
   });
