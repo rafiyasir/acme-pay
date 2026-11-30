@@ -93,6 +93,11 @@ export class Employee {
 
   // Only the fields given are changed. The country has its own method, because it needs a new salary (S5).
   update(changes: Partial<Omit<EmployeeInput, 'country'>>, today: string) {
+    // The type has no country, but a JSON body can still send one (S5).
+    if ('country' in changes) {
+      throw new ValidationError('country', 'Changing the country needs a new salary');
+    }
+
     const fields = validated({ ...this.toFields(), ...changes }, today);
     return Employee.fromFields(this.id, fields);
   }
