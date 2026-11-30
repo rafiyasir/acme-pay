@@ -35,6 +35,11 @@ function checkFullName(fullName: string) {
   if (fullName.length < 2 || fullName.length > 100) {
     throw new ValidationError('fullName', 'Full name must be 2 to 100 characters');
   }
+
+  // Postgres cannot store this character in text.
+  if (fullName.includes('\u0000')) {
+    throw new ValidationError('fullName', 'Full name cannot contain a NUL character');
+  }
 }
 
 function checkEmail(email: string) {
