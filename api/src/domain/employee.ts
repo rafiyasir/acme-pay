@@ -9,7 +9,8 @@ import {
 } from './job-titles.js';
 import { Money } from './money.js';
 
-// Simple on purpose: one @, a dot in the domain, no spaces. Full RFC rules reject too many real addresses.
+// Simple on purpose: one @, a dot in the domain, no spaces.
+// Full RFC validation is complex, and this app does not need it.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Builds the date and reads it back: 2024-02-30 rolls over to 1 March, so it no longer matches.
@@ -66,13 +67,12 @@ function checkHireDate(hireDate: string, today: string) {
     throw new ValidationError('hireDate', 'Hire date must be a real date like 2024-03-14');
   }
 
-  // Calendar dates as YYYY-MM-DD sort in date order, so strings compare correctly without time zones.
+  // YYYY-MM-DD strings sort in date order, so comparing them needs no time zones.
   if (hireDate > today) {
     throw new ValidationError('hireDate', 'Hire date cannot be in the future');
   }
 }
 
-// Checks every rule and returns the cleaned-up input. Shared by create and update.
 function cleanAndValidate(input: EmployeeInput, today: string): EmployeeInput {
   const fullName = input.fullName.trim();
 
@@ -108,7 +108,6 @@ export class Employee {
     return Employee.fromInput(randomUUID(), cleaned);
   }
 
-  // Only the fields given are changed. The country has its own method, because it needs a new salary (S5).
   update(changes: Partial<Omit<EmployeeInput, 'country'>>, today: string) {
     // The type has no country, but a JSON body can still send one (S5).
     if ('country' in changes) {
