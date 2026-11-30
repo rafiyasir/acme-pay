@@ -108,6 +108,11 @@ export class Employee {
     return Employee.fromInput(randomUUID(), cleaned);
   }
 
+  // A stored employee was validated when it was created, so the rules are not run again.
+  static restore(id: string, input: EmployeeInput) {
+    return Employee.fromInput(id, input);
+  }
+
   update(changes: Partial<Omit<EmployeeInput, 'country'>>, today: string) {
     // The type has no country, but a JSON body can still send one (S5).
     if ('country' in changes) {
