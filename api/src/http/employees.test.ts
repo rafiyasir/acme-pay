@@ -12,6 +12,10 @@ const validBody = {
   salary: 1_840_000,
 };
 
+const unreadableRequest = {
+  error: { code: 'VALIDATION_ERROR', message: 'Request could not be read', details: [] },
+};
+
 function fieldsOf(response: request.Response) {
   const details: { field: string }[] = response.body.error.details;
   return details.map((detail) => detail.field).sort();
@@ -113,9 +117,20 @@ describe('POST /api/employees', () => {
       .send(body);
 
     expect(response.status).toBe(400);
-    expect(response.body).toEqual({
-      error: { code: 'VALIDATION_ERROR', message: 'Request body could not be read', details: [] },
-    });
+    expect(response.body).toEqual(unreadableRequest);
+  });
+
+  it('returns 400 VALIDATION_ERROR when the compressed body is corrupt', async () => {
+    const app = buildTestApp();
+
+    const response = await request(app)
+      .post('/api/employees')
+      .set('Content-Type', 'application/json')
+      .set('Content-Encoding', 'gzip')
+      .send('not gzip');
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual(unreadableRequest);
   });
 
   it.each([
@@ -169,6 +184,15 @@ describe('GET /api/employees/:id', () => {
     expect(response.body).toEqual({
       error: { code: 'NOT_FOUND', message: 'Employee not found', details: [] },
     });
+  });
+
+  it('returns 400 VALIDATION_ERROR when the URL is malformed', async () => {
+    const app = buildTestApp();
+
+    const response = await request(app).get('/api/employees/%');
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual(unreadableRequest);
   });
 
   it('returns 400 naming id when the id is not a UUID', async () => {
