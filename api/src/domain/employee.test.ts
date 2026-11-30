@@ -260,3 +260,23 @@ describe('Employee.update', () => {
     expect(updated.salary.amount).toBe(employee.salary.amount);
   });
 });
+
+describe('Employee.restore', () => {
+  const id = '0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11';
+
+  it('restores a stored employee with the same id and fields, deriving department and currency', () => {
+    const employee = Employee.restore(id, validInput);
+
+    expect(employee).toMatchObject({
+      id,
+      fullName: 'Asha Verma',
+      email: 'asha.verma@acme.com',
+      jobTitle: 'Software Engineer',
+      country: 'IN',
+      employmentType: 'full-time',
+      hireDate: '2022-03-14',
+    });
+    expect(employee.department).toBe('Engineering');
+    expect(employee.salary).toMatchObject({ amount: 1_840_000, currency: 'INR' });
+  });
+});
