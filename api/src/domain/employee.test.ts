@@ -86,6 +86,13 @@ describe('Employee.create', () => {
     expect(() => createWith({ email: `a${longest}` })).toThrowError(/at most 254/);
   });
 
+  it('rejects an email that is longer than 254 characters once lower-cased', () => {
+    // The Turkish capital dotted I becomes two characters in lower case.
+    const email = `${'İ'.repeat(200)}@acme.com`;
+
+    expect(() => createWith({ email })).toThrowError(/at most 254/);
+  });
+
   it('stores the email in lower case so uniqueness can be case-insensitive', () => {
     const employee = createWith({ email: 'Asha.Verma@ACME.com' });
 
