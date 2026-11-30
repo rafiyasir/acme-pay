@@ -45,4 +45,19 @@ describe('POST /api/employees', () => {
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
     expect(fieldsOf(response)).toEqual(Object.keys(validBody).sort());
   });
+
+  it.each([
+    ['jobTitle', 'Chief Happiness Officer'],
+    ['country', 'FR'],
+    ['employmentType', 'intern'],
+  ])('returns 400 naming %s when the value is outside its list', async (field, value) => {
+    const app = buildTestApp();
+
+    const response = await request(app)
+      .post('/api/employees')
+      .send({ ...validBody, [field]: value });
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual([field]);
+  });
 });
