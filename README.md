@@ -34,7 +34,7 @@ pnpm dev
 |---|---|
 | `pnpm dev` | API with reload, reads `api/.env.development` |
 | `pnpm test` | Unit tests (no network, no database) |
-| `pnpm test:integration` | Repository tests against `TEST_DATABASE_URL`; refuses to run without it |
+| `pnpm test:integration` | Repository tests against `TEST_DATABASE_URL`; refuses to run without it. They run migrations on that database and **empty the `employees` table**, so never point it at data you want to keep |
 | `pnpm lint` | ESLint and Prettier check |
 | `pnpm build` / `pnpm start` | Compile and run the API (variables come from the environment) |
 | `pnpm migrate` | Run migrations on the branch in `DATABASE_URL`. Reads `api/.env.development` if it exists; a value set in the shell wins, so `DATABASE_URL=<branch url> pnpm migrate` targets any branch. Run it once per Neon branch |
