@@ -59,6 +59,9 @@ export class TypeormPayStatistics implements PayStatistics {
       `${SCORED_ONE_GROUP} ${GROUP_FIGURES}`,
       params,
     );
+    if (!group) {
+      return null;
+    }
     // The code settles the order of equal salaries.
     const outliers: Outlier[] = await this.dataSource.query(
       `${SCORED_ONE_GROUP}
