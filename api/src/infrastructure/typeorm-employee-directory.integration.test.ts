@@ -125,4 +125,19 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(await namesFor({ search: 'emp-00002' })).toEqual(['Second Person']);
   });
+
+  it.each([
+    ['%', 'Percent 100% Person'],
+    ['_', 'Under_Score Person'],
+    ['\\', 'Back\\Slash Person'],
+  ])('searches for %s as an ordinary character', async (search, expected) => {
+    await store(
+      { fullName: 'Percent 100% Person' },
+      { fullName: 'Under_Score Person' },
+      { fullName: 'Back\\Slash Person' },
+      { fullName: 'Plain Person' },
+    );
+
+    expect(await namesFor({ search })).toEqual([expected]);
+  });
 });
