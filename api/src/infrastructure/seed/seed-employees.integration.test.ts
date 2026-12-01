@@ -71,4 +71,13 @@ describe('seedEmployees', () => {
       { code: 'EMP-00002', id: replacements[1].id },
     ]);
   });
+
+  it('stores the same code, id, email and salary on every run', async () => {
+    await seedEmployees(dataSource, generateEmployees());
+    const firstRun = await storedRows();
+
+    await seedEmployees(dataSource, generateEmployees(), { force: true });
+
+    expect(await storedRows()).toEqual(firstRun);
+  });
 });
