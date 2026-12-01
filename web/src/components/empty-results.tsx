@@ -18,7 +18,12 @@ function describeView(params: PeopleParams) {
     .join(' · ');
 }
 
-export function EmptyResults({ params }: { params: PeopleParams }) {
+interface EmptyResultsProps {
+  params: PeopleParams;
+  onClear: () => void;
+}
+
+export function EmptyResults({ params, onClear }: EmptyResultsProps) {
   return (
     <div className="flex flex-col items-center gap-2.5 px-4 py-14 text-center">
       <span
@@ -29,6 +34,9 @@ export function EmptyResults({ params }: { params: PeopleParams }) {
       </span>
       <p className="text-[17px]">No employees match these filters</p>
       <p className="text-[13px] text-muted">{describeView(params)}</p>
+      <button type="button" onClick={onClear} className="min-h-11 rounded-full bg-ink px-5 text-surface">
+        Clear filters
+      </button>
     </div>
   );
 }

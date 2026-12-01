@@ -21,6 +21,16 @@ export interface PeopleParams {
 
 export const LIST_FILTERS = ['country', 'jobTitle', 'department', 'position'] as const;
 
+// What "Clear filters" removes: everything that narrows the list.
+export const NO_FILTERS = {
+  search: '',
+  country: [],
+  jobTitle: [],
+  department: [],
+  position: [],
+  outliersOnly: false,
+};
+
 // Anything the API would reject is dropped, so a bad link still shows the list.
 export function readPeopleParams(query: URLSearchParams): PeopleParams {
   const allowed = (name: string, values: string[]) =>

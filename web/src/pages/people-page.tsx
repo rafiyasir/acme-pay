@@ -6,7 +6,7 @@ import { EmployeeTable } from '@/components/employee-table';
 import { PageTitle } from '@/components/page-title';
 import { Pager } from '@/components/pager';
 import { TableSkeleton } from '@/components/table-skeleton';
-import { writePeopleParams } from '@/lib/people-params';
+import { NO_FILTERS, writePeopleParams } from '@/lib/people-params';
 import { usePeopleParams } from '@/lib/use-people-params';
 
 export function PeoplePage() {
@@ -29,7 +29,7 @@ export function PeoplePage() {
       <PageTitle>People</PageTitle>
       <div className="rounded-[26px] bg-surface px-[18px] pt-2.5 pb-3.5">
         {list.isPending && <TableSkeleton />}
-        {list.data?.total === 0 && <EmptyResults params={params} />}
+        {list.data?.total === 0 && <EmptyResults params={params} onClear={() => change(NO_FILTERS)} />}
         {list.data && list.data.total > 0 && (
           <>
             <EmployeeTable
