@@ -1,6 +1,6 @@
 # Spec 03: Seed 10,000 employees
 
-- Status: approved
+- Status: done
 - Branch: feat/03-seed-employees
 
 ## Goal
@@ -49,25 +49,25 @@ None.
 
 ## Test cases (red list)
 Generator (unit)
-- [ ] the same seed gives the same sequence of random numbers, between 0 (included) and 1 (excluded)
-- [ ] generates exactly 10,000 employees (SD1)
-- [ ] two runs give identical employees, ids included (SD1)
-- [ ] every id is a UUID and no two are the same (E8)
-- [ ] every generated employee passes the domain checks against the reference date (E1 to E7, S4)
-- [ ] every email is unique, ignoring letter case, including for people with the same name (SD3, E2)
-- [ ] every name comes from the name lists of the employee's country (SD3)
-- [ ] every country and job title pair has at least 5 people (SD2, P6)
-- [ ] the median salary of each pair is within 10% of its base salary (SD2)
-- [ ] salaries within a pair vary: the 75th percentile is above the 25th (SD2)
-- [ ] between 0.5% and 3% of employees are outliers of their pair, with both high and low ones (SD2, P5)
+- [x] the same seed gives the same sequence of random numbers, between 0 (included) and 1 (excluded)
+- [x] generates exactly 10,000 employees (SD1)
+- [x] two runs give identical employees, ids included (SD1)
+- [x] every id is a UUID and no two are the same (E8)
+- [x] every generated employee passes the domain checks against the reference date (E1 to E7, S4)
+- [x] every email is unique, ignoring letter case, including for people with the same name (SD3, E2)
+- [x] every name comes from the name lists of the employee's country (SD3)
+- [x] every country and job title pair has at least 5 people (SD2, P6)
+- [x] the median salary of each pair is within 10% of its base salary (SD2)
+- [x] salaries within a pair vary: the 75th percentile is above the 25th (SD2)
+- [x] between 0.5% and 3% of employees are outliers of their pair, with both high and low ones (SD2, P5)
 
 Writer (integration)
-- [ ] seeding an empty table stores exactly 10,000 employees with codes `EMP-00001` to `EMP-10000` (SD1)
-- [ ] a stored employee reads back equal to the generated one
-- [ ] seeding a table that has rows without force is refused with the row count, and the rows stay unchanged
-- [ ] seeding a table that has rows with force replaces them, and the codes start again at `EMP-00001` (SD4)
-- [ ] two seed runs store the same code, id, email and salary for every employee (SD1)
-- [ ] a failing batch rolls everything back and leaves the earlier rows in place
+- [x] seeding an empty table stores exactly 10,000 employees with codes `EMP-00001` to `EMP-10000` (SD1)
+- [x] a stored employee reads back equal to the generated one
+- [x] seeding a table that has rows without force is refused with the row count, and the rows stay unchanged
+- [x] seeding a table that has rows with force replaces them, and the codes start again at `EMP-00001` (SD4)
+- [x] two seed runs store the same code, id, email and salary for every employee (SD1)
+- [x] a failing batch rolls everything back and leaves the earlier rows in place
 
 ## Implementation notes
 - `api/src/infrastructure/seed/`: `random.ts` (small seeded generator, no new dependency), `seed-data.ts` (names, base salaries, shares), `generate-employees.ts`, `seed-employees.ts` (writer), `run.ts` (entry point: reads `DATABASE_URL` and `--force`, logs with pino, closes the connection).
@@ -87,10 +87,10 @@ Writer (integration)
 7. After the merge: seed the production branch once, without `--force`, then repeat step 2 there. If it refuses because of existing rows, check them before forcing.
 
 ## Definition of done
-- [ ] Tests green (unit and integration), lint clean
-- [ ] Swagger: not applicable
+- [x] Tests green (unit and integration), lint clean
+- [x] Swagger: not applicable
 - [ ] Manual test passed
-- [ ] Docs updated (README, ai-workflow; ADR or architecture only if a decision changes them)
+- [x] Docs updated (README, ai-workflow; ADR or architecture only if a decision changes them)
 
 ## Decisions
 1. The shares, salary model and outlier share under "Seed values" are accepted. The 48 base salaries are illustrative and reviewed with the code.
