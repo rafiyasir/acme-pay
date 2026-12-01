@@ -77,4 +77,21 @@ describe('GET /api/pay-bands', () => {
       p75: { amount: 111 },
     });
   });
+
+  it('gives a small group no band, whiskers or outlier count', async () => {
+    const noBand = {
+      p25: null,
+      p75: null,
+      whiskerLow: null,
+      whiskerHigh: null,
+      outlierCount: null,
+    };
+    const bands = { countries: [], groups: [payGroup({ headcount: 4, ...noBand })] };
+
+    const response = await request(appWith(new InMemoryPayStatistics({ bands }))).get(
+      '/api/pay-bands',
+    );
+
+    expect(response.body.groups[0]).toMatchObject({ headcount: 4, ...noBand });
+  });
 });
