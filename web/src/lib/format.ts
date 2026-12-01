@@ -12,6 +12,10 @@ export function formatAmount({ amount, currency }: Amount) {
 export type PayPosition = 'above' | 'at' | 'below';
 
 export function formatDelta(position: PayPosition, percent: number) {
+  // The API decides what counts as "at median" (P4), so the percent is not checked again.
+  if (position === 'at') {
+    return 'At median';
+  }
   // A real minus sign, as in the design, is easier to see than a hyphen.
   const sign = position === 'above' ? '+' : '−';
   return `${sign}${Math.round(Math.abs(percent))}%`;
