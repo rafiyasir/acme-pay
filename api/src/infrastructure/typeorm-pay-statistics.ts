@@ -44,12 +44,14 @@ export class TypeormPayStatistics implements PayStatistics {
   constructor(private readonly dataSource: DataSource) {}
 
   async payBands() {
-    const groups: PayGroup[] = await this.dataSource.query(
-      `${scoredEmployees()} ${GROUP_FIGURES}
-       ORDER BY array_position($1::text[], country), array_position($2::text[], job_title)`,
-      [COUNTRIES, JOB_TITLES],
-    );
-    const countries: CountryPay[] = await this.dataSource.query(COUNTRY_FIGURES, [COUNTRIES]);
+    const [countries, groups]: [CountryPay[], PayGroup[]] = await Promise.all([
+      this.dataSource.query(COUNTRY_FIGURES, [COUNTRIES]),
+      this.dataSource.query(
+        `${scoredEmployees()} ${GROUP_FIGURES}
+         ORDER BY array_position($1::text[], country), array_position($2::text[], job_title)`,
+        [COUNTRIES, JOB_TITLES],
+      ),
+    ]);
     return { countries, groups };
   }
 
