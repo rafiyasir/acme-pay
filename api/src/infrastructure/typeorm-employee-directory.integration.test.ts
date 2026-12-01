@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { group, storeEmployees } from '../../test/store-employees.js';
 import { connectTestDatabase, emptyTables } from '../../test/test-database.js';
 import type {
+  EmployeeExportQuery,
   EmployeeFilters,
   EmployeeListQuery,
 } from '../application/ports/employee-directory.js';
@@ -52,6 +53,28 @@ function nonZero(options: { value: string; count: number }[]) {
 async function namesFor(changes: Partial<EmployeeListQuery>) {
   const { rows } = await list(changes);
   return rows.map((row) => row.employee.fullName).sort();
+}
+
+// Reads in batches of 2, so that a few employees are enough to need several.
+function exportRows(changes: Partial<EmployeeExportQuery> = {}) {
+  return new TypeormEmployeeDirectory(dataSource, 2).exportRows({
+    countries: [],
+    jobTitles: [],
+    departments: [],
+    positions: [],
+    outliersOnly: false,
+    sort: 'name',
+    order: 'asc',
+    ...changes,
+  });
+}
+
+async function exportBatches(changes: Partial<EmployeeExportQuery> = {}) {
+  const batches = [];
+  for await (const batch of exportRows(changes)) {
+    batches.push(batch);
+  }
+  return batches;
 }
 
 beforeAll(async () => {
@@ -503,5 +526,20 @@ describe('TypeormEmployeeDirectory', () => {
     const found = await directory.findById('0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11');
 
     expect(found).toBeNull();
+  });
+
+  it('exports every employee once, in more than one batch', async () => {
+    await store(...[1, 2, 3, 4, 5].map((n) => ({ fullName: `Person ${n}` })));
+
+    const batches = await exportBatches();
+
+    expect(batches.map((batch) => batch.length)).toEqual([2, 2, 1]);
+    expect(batches.flat().map((row) => row.code)).toEqual([
+      'EMP-00001',
+      'EMP-00002',
+      'EMP-00003',
+      'EMP-00004',
+      'EMP-00005',
+    ]);
   });
 });
