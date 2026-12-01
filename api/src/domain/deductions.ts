@@ -18,6 +18,6 @@ export function grossToNet(gross: Money, country: Country) {
     rule: DEDUCTION_RULES[country] ?? null,
     deductionAmount: gross.amount - netAnnual.amount,
     netAnnual,
-    netMonthly: netAnnual.amount / 12,
+    netMonthly: Math.floor(netAnnual.amount / 12),
   };
 }
