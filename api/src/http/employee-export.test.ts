@@ -76,4 +76,11 @@ describe('GET /api/employees/export', () => {
       order: 'asc',
     });
   });
+
+  it('sends the header row only when no employee matches', async () => {
+    const response = await request(buildTestApp()).get('/api/employees/export?search=nobody');
+
+    expect(response.status).toBe(200);
+    expect(response.text).toBe(`${String.fromCharCode(0xfeff)}${csvHeader}`);
+  });
 });
