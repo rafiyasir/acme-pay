@@ -100,3 +100,11 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - One scripted step hung on a stray command that waited for input. Claude stopped it, checked the repository and redid the step. A formatting fix to a test file followed as a `style` commit.
 - No test covers `container.ts`, so Claude ran the built API on the reseeded test branch, compared three employees with the list and with SQL, and read the query plan.
 - `/review` found no wrong behaviour. It found that net monthly was rounded outside `Money`, against ADR-004, and that tests built the fake directory with positional `undefined` arguments. The rounding moved into `Money`, test first, and the fake now takes named options.
+
+## Spec 07 notes
+
+- The draft listed seven open questions with proposals. I asked Claude to explain them and say what it would choose, then accepted all seven. Two were gaps between documents: requirements asked for country figures that rule P7 did not list, and no mockup shows them. P7 was updated, and spec 11 now needs a design first.
+- While explaining its choices, Claude noticed that the outlier pill also needs the pay position, which its own draft had left out.
+- Tests that passed as soon as they were written: salaries on the outlier limits, a payroll above the integer limit, the same outliers as the list, no employees, a null band, a bad country or job title, and an empty group over HTTP. Claude broke the code on purpose to see each one fail, then restored it. They have a test commit and no green commit.
+- Claude ran the steps from throwaway scripts. One long command did not parse and ran nothing, and one script stopped on a Windows console encoding error between writing a test and committing it. It was resumed from that step.
+- No test covers `container.ts`, so Claude reseeded the test branch, ran the built API, compared the country figures and all 48 groups with SQL and with the outliers-only list, and timed both endpoints.
