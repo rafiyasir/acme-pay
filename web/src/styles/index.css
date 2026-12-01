@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-lime: var(--lime);
+  --color-lime-ink: var(--lime-ink);
+  --color-mint: var(--mint);
+  --color-sky: var(--sky);
+  --color-sky-ink: var(--sky-ink);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-ink: var(--amber-ink);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-page: var(--page);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-danger-on-dark: var(--danger-on-dark);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
+  --color-outline: var(--outline);
+  --color-glass: var(--glass);
+  --color-skeleton: var(--skeleton);
+
+  --font-sans: 'Outfit', system-ui, sans-serif;
+
+  --radius-frame: 40px;
+  --radius-card: 28px;
+  --radius-banner: 20px;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-size: 14.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
