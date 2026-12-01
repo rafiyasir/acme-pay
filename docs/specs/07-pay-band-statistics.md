@@ -102,6 +102,9 @@ API (Supertest, in-memory fake)
 - [x] a group with no employees returns 404 `NOT_FOUND`
 - [x] `/api/docs.json` lists both endpoints with their parameters, nullable fields and error responses
 
+Added after review
+- [x] finds a group of 4 with no band and no outliers (P6)
+
 ## Implementation notes
 - `application/`: `get-pay-bands.ts`, `get-pay-group.ts` and a read port `ports/pay-statistics.ts`, separate from `EmployeeDirectory`.
 - `infrastructure/typeorm-pay-statistics.ts`: shares the group statistics SQL of spec 04, moved so both files use one definition of median and outlier. Whiskers and counts aggregate the scored rows (`FILTER (WHERE NOT is_outlier)`).
