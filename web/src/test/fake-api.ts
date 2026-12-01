@@ -20,6 +20,12 @@ export function listedEmployee(changes: Record<string, unknown> = {}) {
   };
 }
 
+export function tenEmployees() {
+  return Array.from({ length: 10 }, (_, index) =>
+    listedEmployee({ id: `id-${index}`, fullName: `Employee ${index}` }),
+  );
+}
+
 export function employeePage(changes: Record<string, unknown> = {}) {
   return { items: [listedEmployee()], page: 1, pageSize: 10, total: 1, ...changes };
 }
