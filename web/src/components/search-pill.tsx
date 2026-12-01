@@ -1,18 +1,29 @@
 import { Search } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
+import { useNavigate } from 'react-router';
 import { SEARCH_BOX_ID } from './search-box';
 
-function focusSearch() {
-  document.getElementById(SEARCH_BOX_ID)?.focus();
-}
-
 export function SearchPill() {
+  const navigate = useNavigate();
+
+  function openSearch() {
+    const searchBox = document.getElementById(SEARCH_BOX_ID);
+    if (searchBox) {
+      searchBox.focus();
+    } else {
+      // Only People has the box. It takes the focus when it appears.
+      navigate('/people', { state: { focusSearch: true } });
+    }
+  }
+
+  const onShortcut = useEffectEvent(openSearch);
+
   // The shortcut lives with the pill that announces it, so it works on every page.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        focusSearch();
+        onShortcut();
       }
     }
     window.addEventListener('keydown', onKeyDown);
@@ -22,7 +33,7 @@ export function SearchPill() {
   return (
     <button
       type="button"
-      onClick={focusSearch}
+      onClick={openSearch}
       // Mobile has no search in the header: the box is on the screen itself.
       className="hidden min-h-[52px] items-center gap-2 rounded-full bg-glass px-[18px] sm:flex"
     >

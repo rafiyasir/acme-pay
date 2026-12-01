@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react';
 import { useEffect, useEffectEvent, useState } from 'react';
+import { useLocation } from 'react-router';
 
 export const SEARCH_BOX_ID = 'people-search';
 
@@ -10,6 +11,8 @@ interface SearchBoxProps {
 }
 
 export function SearchBox({ value, onSearch }: SearchBoxProps) {
+  // Set when the search shortcut brought the user here from another page.
+  const focusOnArrival = useLocation().state?.focusSearch === true;
   const [text, setText] = useState(value);
   const [seenValue, setSeenValue] = useState(value);
   const [sent, setSent] = useState<string>();
@@ -44,6 +47,7 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
       <input
         id={SEARCH_BOX_ID}
         type="search"
+        autoFocus={focusOnArrival}
         placeholder="Search"
         maxLength={254}
         value={text}
