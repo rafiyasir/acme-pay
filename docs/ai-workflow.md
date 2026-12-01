@@ -90,3 +90,12 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - In fast mode Claude ran the steps from throwaway scripts. One stopped on an edit that no longer matched after prettier reformatted a line; the half-made edit was reverted and the step run again.
 - No test covers `container.ts`, so Claude ran the built API against the test branch and called both endpoints.
 - `/review` found that Swagger prefilled a `PATCH` with every field, so "Execute" would overwrite a record with the example, although every test passed. It also found a check written without a test (an employee deleted during an update) and no test for the cap of a new country. All three were fixed. The last two tests passed at once, so Claude broke the code to see each one fail.
+
+## Spec 06 notes
+
+- The draft listed four open questions with proposals. Three were accepted. For the fourth I added the group's headcount, min and max to this spec, and after asking Claude which was best, kept them for groups of any size.
+- The plan moved the repository tests before the use case tests, so the code kept type checking between steps.
+- Tests that passed as soon as they were written: no deduction rule, a very small salary, same standing as the list, a group of one, a null deduction, a median ending in .5, and unchanged `POST` and `PATCH` responses. Claude broke the code on purpose to see each one fail, then restored it. They have a test commit and no green commit. The "unknown id raises not found" use case was already tested in spec 02, so it has no new commit.
+- The API docs test first expected the wrong form of a nullable field. It was fixed in its own test commit before the green commit.
+- One scripted step hung on a stray command that waited for input. Claude stopped it, checked the repository and redid the step. A formatting fix to a test file followed as a `style` commit.
+- No test covers `container.ts`, so Claude ran the built API on the reseeded test branch, compared three employees with the list and with SQL, and read the query plan.
