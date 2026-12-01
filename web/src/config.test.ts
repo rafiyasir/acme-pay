@@ -12,4 +12,10 @@ describe('web config', () => {
       expect(() => readConfig({ VITE_API_URL: value })).toThrow(/VITE_API_URL/);
     },
   );
+
+  it('removes a trailing slash from the API address', () => {
+    const config = readConfig({ VITE_API_URL: 'https://api.example.com/' });
+
+    expect(config.apiUrl).toBe('https://api.example.com');
+  });
 });
