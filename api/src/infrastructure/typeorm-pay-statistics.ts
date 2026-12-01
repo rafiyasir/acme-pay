@@ -6,9 +6,10 @@ import { scoredEmployees } from './scored-employees.js';
 const GROUPS = `
   ${scoredEmployees()}
   SELECT country, job_title AS "jobTitle", headcount::int AS headcount,
-    min_salary AS min, max_salary AS max, avg(salary)::float8 AS average
+    min_salary AS min, max_salary AS max, avg(salary)::float8 AS average,
+    median, p25, p75
   FROM scored
-  GROUP BY country, job_title, headcount, min_salary, max_salary
+  GROUP BY country, job_title, headcount, min_salary, max_salary, median, p25, p75
 `;
 
 export class TypeormPayStatistics {

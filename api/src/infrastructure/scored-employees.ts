@@ -14,7 +14,7 @@ export function scoredEmployees(groupCondition = '') {
   ),
   scored AS (
     SELECT employees.*, headcount, min_salary, max_salary,
-      median, (salary - median) / median AS vs_median,
+      p25, median, p75, (salary - median) / median AS vs_median,
       -- Compared as salary * 100 against median * 102, which is exact, unlike median * 1.02.
       -- float8, because a large salary times 100 does not fit in an integer.
       CASE
