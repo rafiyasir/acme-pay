@@ -97,4 +97,14 @@ describe('TypeormEmployeeDirectory', () => {
     );
     expect(result.total).toBe(12);
   });
+
+  it('returns the requested page, and no items with the real total past the end', async () => {
+    await store(...[1, 2, 3, 4, 5].map((n) => ({ fullName: `Person ${n}` })));
+
+    const second = await list({ page: 2, pageSize: 2 });
+    const pastTheEnd = await list({ page: 4, pageSize: 2 });
+
+    expect(second.rows.map((row) => row.employee.fullName)).toEqual(['Person 3', 'Person 4']);
+    expect(pastTheEnd).toEqual({ rows: [], total: 5 });
+  });
 });
