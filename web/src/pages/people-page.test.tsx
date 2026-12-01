@@ -214,4 +214,13 @@ describe('people search', () => {
     await user.click(screen.getByRole('button', { name: 'Browser back' }));
     expect(address()).toHaveTextContent('/pay-bands');
   });
+
+  it('starts a new search at page 1', async () => {
+    api.list({ items: tenEmployees(), page: 3, total: 40 });
+    const user = renderApp('/people?country=IN&page=3');
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search employees' }), 'rao');
+
+    await waitFor(() => expect(address()).toHaveTextContent(/search=rao&country=IN$/));
+  });
 });
