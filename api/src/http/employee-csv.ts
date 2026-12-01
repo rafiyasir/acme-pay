@@ -1,5 +1,13 @@
 import type { ListedEmployee } from '../application/list-employees.js';
 
+// Excel runs text starting with one of these characters as a formula (L4).
+const FORMULA_START = /^[=+\-@]/;
+
+// Only for free text. A negative number also starts with "-" and must stay a number.
+function asText(value: string) {
+  return FORMULA_START.test(value) ? `'${value}` : value;
+}
+
 // Every row ends with CRLF, the line ending of CSV (RFC 4180).
 function csvLine(values: (string | number)[]) {
   return `${values.join(',')}\r\n`;
@@ -21,8 +29,8 @@ export const csvHeader = csvLine([
 // The values follow the order of the header.
 export function csvRow({ employee, netSalary, vsMedianPercent }: ListedEmployee) {
   return csvLine([
-    employee.fullName,
-    employee.email,
+    asText(employee.fullName),
+    asText(employee.email),
     employee.jobTitle,
     employee.department,
     employee.country,
