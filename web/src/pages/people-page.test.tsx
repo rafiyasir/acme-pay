@@ -508,4 +508,10 @@ describe('mobile', () => {
     expect(within(list).getByRole('listitem').textContent).toBe('ARAsha RaoSoftware Engineer+8%');
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
+
+  it('shows Export as an icon that keeps its name', () => {
+    renderApp();
+
+    expect(screen.getByRole('link', { name: 'Export' })).toHaveTextContent(/^$/);
+  });
 });
