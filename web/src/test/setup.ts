@@ -9,6 +9,15 @@ globalThis.ResizeObserver = class {
   disconnect() {}
 };
 
+// jsdom has no screen size, so tests see a wide screen unless they say otherwise.
+window.matchMedia = (query) =>
+  ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  }) as unknown as MediaQueryList;
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Navigate } from 'react-router';
 import { fetchEmployees } from '@/api/employees';
+import { EmployeeList } from '@/components/employee-list';
 import { EmployeeTable } from '@/components/employee-table';
 import { EmptyResults } from '@/components/empty-results';
 import { ExportLink } from '@/components/export-link';
@@ -14,10 +15,12 @@ import { SearchBox } from '@/components/search-box';
 import { TableSkeleton } from '@/components/table-skeleton';
 import { NO_FILTERS, writePeopleParams } from '@/lib/people-params';
 import { NO_AUTO_RETRY } from '@/lib/query-options';
+import { useIsMobile } from '@/lib/use-is-mobile';
 import { usePeopleParams } from '@/lib/use-people-params';
 
 export function PeoplePage() {
   const [params, change] = usePeopleParams();
+  const isMobile = useIsMobile();
 
   const list = useQuery({
     queryKey: ['employees', params],
@@ -65,12 +68,16 @@ export function PeoplePage() {
           )}
           {list.data && list.data.total > 0 && (
             <>
-              <EmployeeTable
-                employees={list.data.items}
-                sort={params.sort}
-                order={params.order}
-                onSort={(sort, order) => change({ sort, order })}
-              />
+              {isMobile ? (
+                <EmployeeList employees={list.data.items} />
+              ) : (
+                <EmployeeTable
+                  employees={list.data.items}
+                  sort={params.sort}
+                  order={params.order}
+                  onSort={(sort, order) => change({ sort, order })}
+                />
+              )}
               <Pager
                 page={list.data.page}
                 pageSize={list.data.pageSize}
