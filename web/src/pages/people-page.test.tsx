@@ -295,4 +295,16 @@ describe('people filters', () => {
 
     expect(screen.getByRole('checkbox', { name: /India/ })).toBeChecked();
   });
+
+  it('shows on its button how many people the ticks would list', async () => {
+    const user = renderApp();
+    await user.click(screen.getByRole('button', { name: /^Country/ }));
+
+    expect(await screen.findByRole('button', { name: 'Show 10,000 people' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: /India/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Germany/ }));
+
+    expect(screen.getByRole('button', { name: 'Show 5,080 people' })).toBeInTheDocument();
+  });
 });
