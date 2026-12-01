@@ -22,9 +22,15 @@ function oneOrMany<Value extends string>(values: readonly Value[]) {
     .openapi({ type: 'array', items: { type: 'string', enum: [...values] } });
 }
 
+// One message for every way a number can be wrong.
+function wholeNumber(message: string, max = Number.MAX_SAFE_INTEGER) {
+  return z.coerce.number({ error: message }).int(message).min(1, message).max(max, message);
+}
+
 const filterParams = {
   search: z
-    .string()
+    // Text sent once is a string, sent twice a list.
+    .string({ error: 'Search can be given only once' })
     .trim()
     .max(254)
     // Postgres cannot store or compare this character in text.
@@ -58,17 +64,10 @@ export const employeeListParams = z.strictObject({
   sort: z.enum(SORT_FIELDS).default('name'),
   order: z.enum(SORT_ORDERS).default('asc'),
   // The docs do not take the limits from a coerced number, so they are repeated for them.
-  page: z.coerce
-    .number()
-    .int()
-    .min(1)
+  page: wholeNumber('Page must be a whole number of 1 or more')
     .default(1)
     .openapi({ type: 'integer', minimum: 1, default: 1 }),
-  pageSize: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(100)
+  pageSize: wholeNumber('Page size must be a whole number from 1 to 100', 100)
     .default(10)
     .openapi({ type: 'integer', minimum: 1, maximum: 100, default: 10 }),
 });
