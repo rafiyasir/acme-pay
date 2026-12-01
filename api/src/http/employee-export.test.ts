@@ -20,10 +20,14 @@ function appWith(directory: InMemoryEmployeeDirectory) {
 class EndlessDirectory extends InMemoryEmployeeDirectory {
   stopped = false;
 
+  constructor(private readonly millisecondsPerBatch = 5) {
+    super();
+  }
+
   override async *exportRows() {
     try {
       while (true) {
-        await setTimeout(5);
+        await setTimeout(this.millisecondsPerBatch);
         yield [directoryRow()];
       }
     } finally {
@@ -176,6 +180,28 @@ describe('GET /api/employees/export', () => {
 
     await vi.waitFor(() => expect(directory.stopped).toBe(true));
     // The error handler runs just after the reading has stopped.
+    await setTimeout(20);
+    server.close();
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it('stops reading, and logs no error, when the client leaves before the first batch', async () => {
+    const log = vi.spyOn(logger, 'error');
+    const directory = new EndlessDirectory(100);
+    const server = appWith(directory).listen(0);
+    await once(server, 'listening');
+    const { port } = server.address() as AddressInfo;
+    const client = new AbortController();
+
+    const download = fetch(`http://localhost:${port}/api/employees/export`, {
+      signal: client.signal,
+    });
+    // Long enough for the request to arrive, well before the first batch.
+    await setTimeout(30);
+    client.abort();
+
+    await expect(download).rejects.toThrow();
+    await vi.waitFor(() => expect(directory.stopped).toBe(true));
     await setTimeout(20);
     server.close();
     expect(log).not.toHaveBeenCalled();
