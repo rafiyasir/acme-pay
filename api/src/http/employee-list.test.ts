@@ -161,4 +161,16 @@ describe('GET /api/employees/filter-options', () => {
     expect(response.body).toEqual(counts);
     expect(directory.countFilters).toMatchObject({ countries: ['IN'], jobTitles: [] });
   });
+
+  it.each(['page', 'sort'])(
+    'returns 400 naming %s, which it does not accept',
+    async (parameter) => {
+      const response = await request(buildTestApp()).get(
+        `/api/employees/filter-options?${parameter}=1`,
+      );
+
+      expect(response.status).toBe(400);
+      expect(fieldsOf(response)).toEqual([parameter]);
+    },
+  );
 });
