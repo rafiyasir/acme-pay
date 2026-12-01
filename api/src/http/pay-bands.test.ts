@@ -136,4 +136,18 @@ describe('GET /api/pay-bands/group', () => {
       },
     ]);
   });
+
+  it.each([
+    ['country', 'jobTitle=QA%20Engineer'],
+    ['jobTitle', 'country=IN'],
+    ['country', 'country=XX&jobTitle=QA%20Engineer'],
+    ['jobTitle', 'country=IN&jobTitle=Astronaut'],
+    ['country', 'country=IN&country=US&jobTitle=QA%20Engineer'],
+    ['jobTitle', 'country=IN&jobTitle=QA%20Engineer&jobTitle=Data%20Analyst'],
+  ])('returns 400 naming %s for "%s"', async (field, query) => {
+    const response = await request(buildTestApp()).get(`/api/pay-bands/group?${query}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toMatchObject([{ field }]);
+  });
 });
