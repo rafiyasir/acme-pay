@@ -255,3 +255,13 @@ describe('API docs', () => {
     });
   });
 });
+
+describe('API docs for the reference data', () => {
+  it('lists the allowed job titles', async () => {
+    const response = await request(buildTestApp()).get('/api/docs.json');
+    const { schema } =
+      response.body.paths['/api/reference-data'].get.responses['200'].content['application/json'];
+
+    expect(schema.properties.jobTitles.items.properties.name.enum).toHaveLength(8);
+  });
+});
