@@ -74,4 +74,14 @@ describe('grossToNet', () => {
   ])('rounds net monthly half up: %i a year gives %i a month', (gross, netMonthly) => {
     expect(grossToNet(Money.of(gross, 'GBP'), 'GB').netMonthly).toBe(netMonthly);
   });
+
+  it('gives 0 deduction and 0 a month for a very small salary', () => {
+    const breakdown = grossToNet(Money.of(4, 'INR'), 'IN');
+
+    expect(breakdown).toMatchObject({
+      deductionAmount: 0,
+      netAnnual: Money.of(4, 'INR'),
+      netMonthly: 0,
+    });
+  });
 });
