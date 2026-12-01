@@ -1,0 +1,82 @@
+import { z } from 'zod';
+import type { CountryPay, PayBands, PayGroup } from '../application/ports/pay-statistics.js';
+import { COUNTRIES, COUNTRY_CURRENCY, type Country } from '../domain/countries.js';
+import { JOB_TITLES } from '../domain/job-titles.js';
+import { money } from './employee-schemas.js';
+
+const payFigures = {
+  headcount: z.int(),
+  min: money,
+  max: money,
+  average: money,
+  median: money,
+};
+
+const countryPayResponse = z.object({
+  country: z.enum(COUNTRIES),
+  totalPayroll: money,
+  ...payFigures,
+});
+
+const payGroupResponse = z.object({
+  country: z.enum(COUNTRIES),
+  jobTitle: z.enum(JOB_TITLES),
+  ...payFigures,
+  p25: money.nullable(),
+  p75: money.nullable(),
+  whiskerLow: money.nullable(),
+  whiskerHigh: money.nullable(),
+  outlierCount: z.int().nullable(),
+});
+
+export const payBandsResponse = z.object({
+  countries: z.array(countryPayResponse),
+  groups: z.array(payGroupResponse),
+});
+
+// Turns plain numbers into amounts with the currency of the country (S2).
+function amountsIn(country: Country) {
+  const currency = COUNTRY_CURRENCY[country];
+  return (amount: number) => ({ amount, currency });
+}
+
+function toCountryPay(pay: CountryPay): z.infer<typeof countryPayResponse> {
+  const money = amountsIn(pay.country);
+
+  return {
+    country: pay.country,
+    headcount: pay.headcount,
+    totalPayroll: money(pay.totalPayroll),
+    min: money(pay.min),
+    max: money(pay.max),
+    average: money(pay.average),
+    median: money(pay.median),
+  };
+}
+
+function toPayGroup(group: PayGroup): z.infer<typeof payGroupResponse> {
+  const money = amountsIn(group.country);
+  const moneyOrNull = (amount: number | null) => (amount === null ? null : money(amount));
+
+  return {
+    country: group.country,
+    jobTitle: group.jobTitle,
+    headcount: group.headcount,
+    min: money(group.min),
+    max: money(group.max),
+    average: money(group.average),
+    median: money(group.median),
+    p25: moneyOrNull(group.p25),
+    p75: moneyOrNull(group.p75),
+    whiskerLow: moneyOrNull(group.whiskerLow),
+    whiskerHigh: moneyOrNull(group.whiskerHigh),
+    outlierCount: group.outlierCount,
+  };
+}
+
+export function toPayBandsResponse(bands: PayBands): z.infer<typeof payBandsResponse> {
+  return {
+    countries: bands.countries.map(toCountryPay),
+    groups: bands.groups.map(toPayGroup),
+  };
+}
