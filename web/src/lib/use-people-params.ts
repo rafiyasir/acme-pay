@@ -7,8 +7,8 @@ export function usePeopleParams() {
   const params = readPeopleParams(query);
 
   // Any change but a page change shows other results, so it starts at the first page.
-  function change(changes: Partial<PeopleParams>) {
-    setQuery(writePeopleParams({ ...params, page: 1, ...changes }));
+  function change(changes: Partial<PeopleParams>, options?: { replace: boolean }) {
+    setQuery(writePeopleParams({ ...params, page: 1, ...changes }), options);
   }
 
   return [params, change] as const;

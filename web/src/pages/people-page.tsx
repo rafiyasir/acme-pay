@@ -4,8 +4,10 @@ import { fetchEmployees } from '@/api/employees';
 import { EmployeeTable } from '@/components/employee-table';
 import { EmptyResults } from '@/components/empty-results';
 import { ErrorBanner } from '@/components/error-banner';
+import { NotchedPanel } from '@/components/notched-panel';
 import { PageTitle } from '@/components/page-title';
 import { Pager } from '@/components/pager';
+import { SearchBox } from '@/components/search-box';
 import { TableSkeleton } from '@/components/table-skeleton';
 import { NO_FILTERS, writePeopleParams } from '@/lib/people-params';
 import { NO_AUTO_RETRY } from '@/lib/query-options';
@@ -30,37 +32,47 @@ export function PeoplePage() {
   return (
     <>
       <PageTitle>People</PageTitle>
-      <div className="rounded-[26px] bg-surface px-[18px] pt-2.5 pb-3.5">
-        {list.isPending && <TableSkeleton />}
-        {list.isError && (
-          <div className="py-2">
-            <ErrorBanner
-              title="Could not load employees"
-              message="The server did not respond. Your filters are kept."
-              onRetry={() => list.refetch()}
-            />
-          </div>
-        )}
-        {list.data?.total === 0 && (
-          <EmptyResults params={params} onClear={() => change(NO_FILTERS)} />
-        )}
-        {list.data && list.data.total > 0 && (
-          <>
-            <EmployeeTable
-              employees={list.data.items}
-              sort={params.sort}
-              order={params.order}
-              onSort={(sort, order) => change({ sort, order })}
-            />
-            <Pager
-              page={list.data.page}
-              pageSize={list.data.pageSize}
-              total={list.data.total}
-              onPageChange={(page) => change({ page })}
-            />
-          </>
-        )}
-      </div>
+      <NotchedPanel
+        label="Employees"
+        tab={
+          <SearchBox
+            value={params.search}
+            onSearch={(search) => change({ search }, { replace: true })}
+          />
+        }
+      >
+        <div className="rounded-[26px] bg-surface px-[18px] pt-2.5 pb-3.5">
+          {list.isPending && <TableSkeleton />}
+          {list.isError && (
+            <div className="py-2">
+              <ErrorBanner
+                title="Could not load employees"
+                message="The server did not respond. Your filters are kept."
+                onRetry={() => list.refetch()}
+              />
+            </div>
+          )}
+          {list.data?.total === 0 && (
+            <EmptyResults params={params} onClear={() => change(NO_FILTERS)} />
+          )}
+          {list.data && list.data.total > 0 && (
+            <>
+              <EmployeeTable
+                employees={list.data.items}
+                sort={params.sort}
+                order={params.order}
+                onSort={(sort, order) => change({ sort, order })}
+              />
+              <Pager
+                page={list.data.page}
+                pageSize={list.data.pageSize}
+                total={list.data.total}
+                onPageChange={(page) => change({ page })}
+              />
+            </>
+          )}
+        </div>
+      </NotchedPanel>
     </>
   );
 }

@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './notch.css';
 
 @theme inline {
   --color-ink: var(--ink);
@@ -37,6 +38,7 @@
 
   --radius-frame: 40px;
   --radius-card: 28px;
+  --radius-panel: 32px;
   --radius-banner: 20px;
 }
 
