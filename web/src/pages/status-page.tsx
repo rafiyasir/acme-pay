@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchHealth } from '@/api/health';
+import { DatabaseDownError, fetchHealth } from '@/api/health';
 import { ErrorBanner } from '@/components/error-banner';
 import { PageTitle } from '@/components/page-title';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -33,7 +33,11 @@ function HealthResult() {
     return <StatusCard />;
   }
   if (health.isError) {
-    return <ErrorBanner message="The database is not responding." />;
+    const message =
+      health.error instanceof DatabaseDownError
+        ? 'The database is not responding.'
+        : 'The server did not respond.';
+    return <ErrorBanner message={message} />;
   }
   return (
     <>
