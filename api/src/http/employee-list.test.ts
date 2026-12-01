@@ -130,4 +130,15 @@ describe('GET /api/employees', () => {
     expect(response.status).toBe(400);
     expect(fieldsOf(response)).toEqual(['search']);
   });
+
+  it('trims a search, and ignores an empty one', async () => {
+    const directory = new InMemoryEmployeeDirectory();
+    const app = appWith(directory);
+
+    await request(app).get('/api/employees?search=%20%20rao%20');
+    expect(directory.listQuery?.search).toBe('rao');
+
+    await request(app).get('/api/employees?search=%20%20');
+    expect(directory.listQuery?.search).toBeUndefined();
+  });
 });
