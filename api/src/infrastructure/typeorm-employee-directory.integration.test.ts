@@ -491,4 +491,34 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(found).toMatchObject(rows);
   });
+
+
+  it('counts the whole group and gives its lowest and highest salary', async () => {
+    const [, secondId] = await store(
+      ...group([100_000, 200_000]),
+      ...group([600_000], { employmentType: 'contractor' }),
+      ...group([50_000, 900_000], { country: 'US' }),
+      ...group([60_000, 800_000], { jobTitle: 'QA Engineer' }),
+    );
+
+    const found = await directory.findById(secondId);
+
+    expect(found).toMatchObject({ groupHeadcount: 3, groupMin: 100_000, groupMax: 600_000 });
+  });
+
+
+  it('treats a group of one as its own median, min and max', async () => {
+    const [id] = await store({ salary: 150_000 });
+
+    const found = await directory.findById(id);
+
+    expect(found).toMatchObject({
+      groupHeadcount: 1,
+      groupMedian: 150_000,
+      groupMin: 150_000,
+      groupMax: 150_000,
+      vsMedianPercent: 0,
+      payPosition: 'at',
+    });
+  });
 });
