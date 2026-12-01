@@ -69,6 +69,12 @@ Writer (integration)
 - [x] two seed runs store the same code, id, email and salary for every employee (SD1)
 - [x] a failing batch rolls everything back and leaves the earlier rows in place
 
+Added after review
+- [x] only the host of a database URL is printed
+- [x] a malformed database URL is rejected without repeating any of it
+- [x] seeding is refused when a row is being added while it starts
+- [x] the first generated employee has known, fixed values (SD1)
+
 ## Implementation notes
 - `api/src/infrastructure/seed/`: `random.ts` (small seeded generator, no new dependency), `seed-data.ts` (names, base salaries, shares), `generate-employees.ts`, `seed-employees.ts` (writer), `run.ts` (entry point: reads `DATABASE_URL` and `--force`, logs with pino, closes the connection).
 - Ids come from the seeded generator. Each input is checked with `Employee.create`, then built with `Employee.restore(seededId, ...)` from the cleaned values, so the domain does not change.
