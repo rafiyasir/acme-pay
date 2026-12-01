@@ -48,8 +48,7 @@ export function fakeApi() {
 
   return {
     // The requests made to one path, oldest first.
-    requestsTo: (path: string) =>
-      requests.filter((request) => request.split('?')[0] === path),
+    requestsTo: (path: string) => requests.filter((request) => request.split('?')[0] === path),
     answer(path: string, answer: Answer) {
       answers[path] = answer;
     },

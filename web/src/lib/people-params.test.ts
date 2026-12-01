@@ -39,15 +39,12 @@ describe('people URL parameters', () => {
     expect(writePeopleParams(params).toString()).toBe('country=IN');
   });
 
-  it.each([
-    'page=-1',
-    'page=2.5',
-    'page=two',
-    `search=${'a'.repeat(255)}`,
-    'search=%00',
-  ])('ignores %s', (query) => {
-    const params = readPeopleParams(new URLSearchParams(query));
+  it.each(['page=-1', 'page=2.5', 'page=two', `search=${'a'.repeat(255)}`, 'search=%00'])(
+    'ignores %s',
+    (query) => {
+      const params = readPeopleParams(new URLSearchParams(query));
 
-    expect(writePeopleParams(params).toString()).toBe('');
-  });
+      expect(writePeopleParams(params).toString()).toBe('');
+    },
+  );
 });

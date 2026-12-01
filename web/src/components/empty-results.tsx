@@ -34,7 +34,11 @@ export function EmptyResults({ params, onClear }: EmptyResultsProps) {
       </span>
       <p className="text-[17px]">No employees match these filters</p>
       <p className="text-[13px] text-muted">{describeView(params)}</p>
-      <button type="button" onClick={onClear} className="min-h-11 rounded-full bg-ink px-5 text-surface">
+      <button
+        type="button"
+        onClick={onClear}
+        className="min-h-11 rounded-full bg-ink px-5 text-surface"
+      >
         Clear filters
       </button>
     </div>

@@ -85,11 +85,7 @@ function ColumnHeader({ column, sort, order, onSort }: { column: Column } & Sort
       className={`border-b-[1.5px] border-dotted border-line px-2.5 py-2 font-normal whitespace-nowrap ${column.isNumber ? 'text-right' : 'text-left'}`}
     >
       {column.sort ? (
-        <button
-          type="button"
-          className="min-h-11"
-          onClick={() => onSort(column.sort!, nextOrder)}
-        >
+        <button type="button" className="min-h-11" onClick={() => onSort(column.sort!, nextOrder)}>
           <span aria-hidden="true" className="mr-1.5 text-sort-arrow">
             {arrow}
           </span>

@@ -41,7 +41,9 @@ export function PeoplePage() {
             />
           </div>
         )}
-        {list.data?.total === 0 && <EmptyResults params={params} onClear={() => change(NO_FILTERS)} />}
+        {list.data?.total === 0 && (
+          <EmptyResults params={params} onClear={() => change(NO_FILTERS)} />
+        )}
         {list.data && list.data.total > 0 && (
           <>
             <EmployeeTable

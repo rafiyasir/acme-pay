@@ -195,3 +195,23 @@ describe('people states', () => {
     ]);
   });
 });
+
+describe('people search', () => {
+  const searches = () =>
+    api.requestsTo('/api/employees').filter((request) => request.includes('search='));
+
+  it('searches once, 300 ms after the last key, without a history entry per search', async () => {
+    const user = renderApp('/pay-bands', '/people');
+    const started = Date.now();
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search employees' }), 'rao');
+    expect(searches()).toEqual([]);
+
+    await waitFor(() => expect(searches()).toEqual(['/api/employees?search=rao']));
+    expect(Date.now() - started).toBeGreaterThanOrEqual(300);
+    expect(address()).toHaveTextContent('/people?search=rao');
+
+    await user.click(screen.getByRole('button', { name: 'Browser back' }));
+    expect(address()).toHaveTextContent('/pay-bands');
+  });
+});

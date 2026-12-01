@@ -20,13 +20,19 @@ export function Pager({ page, pageSize, total, onPageChange }: PagerProps) {
         {formatCount(first)}–{formatCount(last)} of {formatCount(total)}
       </span>
       <div className="flex gap-1.5">
-        <button type="button" aria-label="Previous page" disabled={page === 1}
+        <button
+          type="button"
+          aria-label="Previous page"
+          disabled={page === 1}
           className={button}
           onClick={() => onPageChange(page - 1)}
         >
           ←
         </button>
-        <button type="button" aria-label="Next page" disabled={last >= total}
+        <button
+          type="button"
+          aria-label="Next page"
+          disabled={last >= total}
           className={button}
           onClick={() => onPageChange(page + 1)}
         >
