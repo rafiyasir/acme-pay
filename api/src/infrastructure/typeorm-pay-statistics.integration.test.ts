@@ -63,4 +63,16 @@ describe('TypeormPayStatistics', () => {
 
     expect(await onlyGroup()).toMatchObject({ p25: 225_000, median: 350_000, p75: 475_000 });
   });
+
+  it('ends the whiskers at the lowest and highest salary that are not outliers', async () => {
+    // P25 is 205,000 and P75 is 235,000, so the limits are 160,000 and 280,000.
+    await store(...group([10_000, 200_000, 210_000, 220_000, 230_000, 240_000, 900_000]));
+
+    expect(await onlyGroup()).toMatchObject({
+      min: 10_000,
+      max: 900_000,
+      whiskerLow: 200_000,
+      whiskerHigh: 240_000,
+    });
+  });
 });
