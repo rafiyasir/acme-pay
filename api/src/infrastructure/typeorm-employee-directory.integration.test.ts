@@ -478,4 +478,17 @@ describe('TypeormEmployeeDirectory', () => {
     expect(found?.code).toBe('EMP-00001');
     expect(found?.groupMedian).toBe(200_000);
   });
+
+
+  it('gives one employee the same median, vs median and position as the list', async () => {
+    await store(
+      ...group([100_000, 203_000, 200_000, 300_001]),
+      ...group([900_000], { country: 'US' }),
+    );
+    const { rows } = await list();
+
+    const found = await Promise.all(rows.map((row) => directory.findById(row.employee.id)));
+
+    expect(found).toMatchObject(rows);
+  });
 });
