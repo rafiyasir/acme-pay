@@ -26,7 +26,9 @@ const GROUPS = `
 
 // float8, because pg returns a bigint sum as text. It holds whole numbers exactly far beyond any payroll.
 const COUNTRY_FIGURES = `
-  SELECT country, count(*)::int AS headcount, sum(salary)::float8 AS "totalPayroll"
+  SELECT country, count(*)::int AS headcount, sum(salary)::float8 AS "totalPayroll",
+    min(salary) AS min, max(salary) AS max, avg(salary)::float8 AS average,
+    percentile_cont(0.5) WITHIN GROUP (ORDER BY salary) AS median
   FROM employees
   GROUP BY country
   ORDER BY array_position($1::text[], country)
