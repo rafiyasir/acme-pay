@@ -1,7 +1,10 @@
 import type { DataSource } from 'typeorm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { connectTestDatabase, emptyTables } from '../../test/test-database.js';
-import type { EmployeeListQuery } from '../application/ports/employee-directory.js';
+import type {
+  EmployeeFilters,
+  EmployeeListQuery,
+} from '../application/ports/employee-directory.js';
 import { Employee, type EmployeeInput } from '../domain/employee.js';
 import { employeeSchema, toRow } from './employee-schema.js';
 import { TypeormEmployeeDirectory } from './typeorm-employee-directory.js';
@@ -42,6 +45,24 @@ function list(changes: Partial<EmployeeListQuery> = {}) {
     pageSize: 100,
     ...changes,
   });
+}
+
+function counts(changes: Partial<EmployeeFilters> = {}) {
+  return directory.countByFilterOption({
+    countries: [],
+    jobTitles: [],
+    departments: [],
+    positions: [],
+    outliersOnly: false,
+    ...changes,
+  });
+}
+
+// Only the options somebody matches, which keeps the expectations short.
+function nonZero(options: { value: string; count: number }[]) {
+  return Object.fromEntries(
+    options.filter(({ count }) => count > 0).map(({ value, count }) => [value, count]),
+  );
 }
 
 async function namesFor(changes: Partial<EmployeeListQuery>) {
@@ -340,5 +361,25 @@ describe('TypeormEmployeeDirectory', () => {
 
     const codes = [...first.rows, ...second.rows].map((row) => row.code);
     expect(codes).toEqual(['EMP-00001', 'EMP-00002', 'EMP-00003', 'EMP-00004']);
+  });
+
+  it('counts each country under the other filters, ignoring the country filter itself', async () => {
+    await store(
+      { country: 'IN' },
+      { country: 'IN' },
+      { country: 'US' },
+      { country: 'DE', jobTitle: 'Product Manager' },
+    );
+
+    const { countries } = await counts({ countries: ['US'], jobTitles: ['Software Engineer'] });
+
+    expect(countries).toEqual([
+      { value: 'IN', count: 2 },
+      { value: 'US', count: 1 },
+      { value: 'GB', count: 0 },
+      { value: 'DE', count: 0 },
+      { value: 'CA', count: 0 },
+      { value: 'SG', count: 0 },
+    ]);
   });
 });
