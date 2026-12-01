@@ -347,4 +347,17 @@ describe('people filters', () => {
     await user.click(screen.getByRole('button', { name: /^Show/ }));
     expect(address()).toHaveTextContent(/\/people\?search=rao&department=Sales$/);
   });
+
+  it.each([
+    ['Job title', 'QA Engineer', 'jobTitle=QA+Engineer'],
+    ['Department', 'Sales', 'department=Sales'],
+  ])('applies the %s menu to the URL', async (menu, option, query) => {
+    const user = renderApp();
+    await user.click(screen.getByRole('button', { name: new RegExp(`^${menu}`) }));
+    await user.click(await screen.findByRole('checkbox', { name: new RegExp(`^${option}`) }));
+
+    await user.click(screen.getByRole('button', { name: /^Show/ }));
+
+    expect(address()).toHaveTextContent(`/people?${query}`);
+  });
 });
