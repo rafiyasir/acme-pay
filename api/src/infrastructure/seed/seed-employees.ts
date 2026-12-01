@@ -1,0 +1,21 @@
+import type { DataSource } from 'typeorm';
+import type { Employee } from '../../domain/employee.js';
+import { employeeSchema, toRow } from '../employee-schema.js';
+
+const BATCH_SIZE = 1_000;
+
+// Inserted in the given order, so the database hands out the same codes on every run.
+export async function seedEmployees(dataSource: DataSource, employees: Employee[]) {
+  for (let start = 0; start < employees.length; start += BATCH_SIZE) {
+    const batch = employees.slice(start, start + BATCH_SIZE);
+
+    await dataSource
+      .createQueryBuilder()
+      .insert()
+      .into(employeeSchema)
+      .values(batch.map(toRow))
+      // The seeder has no use for the saved rows, so nothing is read back.
+      .updateEntity(false)
+      .execute();
+  }
+}
