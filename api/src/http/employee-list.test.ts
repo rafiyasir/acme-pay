@@ -120,4 +120,14 @@ describe('GET /api/employees', () => {
     expect(response.status).toBe(400);
     expect(fieldsOf(response)).toEqual(['salaryAbove']);
   });
+
+  it.each([
+    ['longer than 254 characters', 'a'.repeat(255)],
+    ['with a NUL character', 'a%00b'],
+  ])('returns 400 naming search for a search %s', async (_case, search) => {
+    const response = await request(buildTestApp()).get(`/api/employees?search=${search}`);
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual(['search']);
+  });
 });
