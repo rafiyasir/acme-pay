@@ -35,19 +35,28 @@ export class Money {
     return Money.of(this.amount + other.amount, this.currency);
   }
 
-  // Integer arithmetic keeps rounding exact: adding 50 before dividing by 100 rounds half up (D5).
   percentOf(percent: number) {
-    if (!Number.isInteger(percent) || percent < 0) {
-      throw new RangeError('Percent must be a whole number of 0 or more');
-    }
-    const rounded = Math.floor((this.amount * percent + 50) / 100);
-    return Money.of(rounded, this.currency);
+    return Money.of(this.roundedShare(percent), this.currency);
+  }
+
+  // Subtracts the rounded share, so this amount minus the share always adds up (D5).
+  // The share itself can be 0, which is why it is not built as Money first.
+  afterDeducting(percent: number) {
+    return Money.of(this.amount - this.roundedShare(percent), this.currency);
   }
 
   // Negative when this is smaller, zero when equal, positive when larger.
   compareTo(other: Money) {
     this.assertSameCurrency(other);
     return this.amount - other.amount;
+  }
+
+  // Integer arithmetic keeps rounding exact: adding 50 before dividing by 100 rounds half up (D5).
+  private roundedShare(percent: number) {
+    if (!Number.isInteger(percent) || percent < 0) {
+      throw new RangeError('Percent must be a whole number of 0 or more');
+    }
+    return Math.floor((this.amount * percent + 50) / 100);
   }
 
   private assertSameCurrency(other: Money) {

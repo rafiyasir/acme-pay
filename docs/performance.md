@@ -1,12 +1,25 @@
 # Performance notes
 
 ## Database
-- Indexes: (country), (job_title), (country, job_title), unique (lower(email)).
+- Indexes: (country, job_title), (job_title), unique (lower(email)). A filter on country alone can use the first, so country has no index of its own.
 - Aggregations in SQL with `percentile_cont`; never load all rows into Node.
 - Search is a case-insensitive "contains" on three columns. A scan of 10,000 rows is fast; add a `pg_trgm` index only if measured slow.
 
 ## API
 - Pagination: offset, max page size 100. Keyset pagination is the scaling path beyond ~1M rows.
+- The list and filter counts compute the group statistics on every request. A list request runs this twice (total and page), filter options three times. Postgres narrows the work to the filtered countries and job titles, which are the group columns, so no group's result changes; a search does not narrow it. Fine at 10,000 rows; the scaling path is to cache or materialise the statistics.
+
+## Measured (spec 04, 2026-12-01)
+Built API on a developer laptop, Neon `test` branch in Singapore, 10,000 seeded rows. Median of 5 requests, so network time to the database is included.
+
+| Request | Time |
+|---|---|
+| `GET /api/employees` | 255 ms |
+| `?search=emp-00412` | 234 ms |
+| `?country=IN&country=US&department=Engineering&pageSize=100` | 238 ms |
+| `?outliersOnly=true&sort=vsMedian&order=desc` | 236 ms |
+| `?sort=salary&order=desc&page=500` | 260 ms |
+| `GET /api/employees/filter-options` | 135 ms |
 
 ## Frontend
 - Server-side pagination and filters, debounced search, query caching.
