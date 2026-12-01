@@ -150,4 +150,11 @@ describe('GET /api/pay-bands/group', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.details).toMatchObject([{ field }]);
   });
+
+  it('returns 400 naming an unknown parameter', async () => {
+    const response = await request(buildTestApp()).get(`${softwareEngineers}&department=Data`);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toMatchObject([{ field: 'department' }]);
+  });
 });
