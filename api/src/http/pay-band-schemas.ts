@@ -69,35 +69,35 @@ function amountsIn(country: Country) {
 }
 
 function toCountryPay(pay: CountryPay): z.infer<typeof countryPayResponse> {
-  const money = amountsIn(pay.country);
+  const inCurrency = amountsIn(pay.country);
 
   return {
     country: pay.country,
     headcount: pay.headcount,
-    totalPayroll: money(pay.totalPayroll),
-    min: money(pay.min),
-    max: money(pay.max),
-    average: money(pay.average),
-    median: money(pay.median),
+    totalPayroll: inCurrency(pay.totalPayroll),
+    min: inCurrency(pay.min),
+    max: inCurrency(pay.max),
+    average: inCurrency(pay.average),
+    median: inCurrency(pay.median),
   };
 }
 
 function toPayGroup(group: PayGroup): z.infer<typeof payGroupResponse> {
-  const money = amountsIn(group.country);
-  const moneyOrNull = (amount: number | null) => (amount === null ? null : money(amount));
+  const inCurrency = amountsIn(group.country);
+  const amountOrNull = (amount: number | null) => (amount === null ? null : inCurrency(amount));
 
   return {
     country: group.country,
     jobTitle: group.jobTitle,
     headcount: group.headcount,
-    min: money(group.min),
-    max: money(group.max),
-    average: money(group.average),
-    median: money(group.median),
-    p25: moneyOrNull(group.p25),
-    p75: moneyOrNull(group.p75),
-    whiskerLow: moneyOrNull(group.whiskerLow),
-    whiskerHigh: moneyOrNull(group.whiskerHigh),
+    min: inCurrency(group.min),
+    max: inCurrency(group.max),
+    average: inCurrency(group.average),
+    median: inCurrency(group.median),
+    p25: amountOrNull(group.p25),
+    p75: amountOrNull(group.p75),
+    whiskerLow: amountOrNull(group.whiskerLow),
+    whiskerHigh: amountOrNull(group.whiskerHigh),
     outlierCount: group.outlierCount,
   };
 }
@@ -112,10 +112,10 @@ export function toPayBandsResponse(bands: PayBands): z.infer<typeof payBandsResp
 export function toPayGroupDetailResponse(
   group: PayGroupDetail,
 ): z.infer<typeof payGroupDetailResponse> {
-  const money = amountsIn(group.country);
+  const inCurrency = amountsIn(group.country);
 
   return {
     ...toPayGroup(group),
-    outliers: group.outliers.map((outlier) => ({ ...outlier, salary: money(outlier.salary) })),
+    outliers: group.outliers.map((outlier) => ({ ...outlier, salary: inCurrency(outlier.salary) })),
   };
 }
