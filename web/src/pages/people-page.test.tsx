@@ -334,4 +334,17 @@ describe('people filters', () => {
     expect(await screen.findByRole('checkbox', { name: /Germany/ })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: /India/ })).toBeChecked();
   });
+
+  it('removes only its own filter after "Clear" and applying', async () => {
+    const user = renderApp('/people?search=rao&country=IN&country=US&department=Sales');
+    await user.click(screen.getByRole('button', { name: /^Country/ }));
+    await screen.findByRole('checkbox', { name: /India/ });
+
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+
+    expect(screen.getByRole('checkbox', { name: /India/ })).not.toBeChecked();
+    expect(address()).toHaveTextContent('country=IN');
+    await user.click(screen.getByRole('button', { name: /^Show/ }));
+    expect(address()).toHaveTextContent(/\/people\?search=rao&department=Sales$/);
+  });
 });
