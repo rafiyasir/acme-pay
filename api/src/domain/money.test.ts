@@ -71,6 +71,14 @@ describe('Money', () => {
     expect(Money.of(1_000, 'USD').percentOf(12).currency).toBe('USD');
   });
 
+  it.each([
+    [50_010, 4_168],
+    [50_009, 4_167],
+    [5, 0],
+  ])('splits %i a year into %i a month, rounded half up', (annual, monthly) => {
+    expect(Money.of(annual, 'GBP').monthlyAmount()).toBe(monthly);
+  });
+
   it('rejects a negative or non-integer percent', () => {
     const salary = Money.of(100_000, 'USD');
 
