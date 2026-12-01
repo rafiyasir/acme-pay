@@ -40,7 +40,8 @@ export function readPeopleParams(query: URLSearchParams): PeopleParams {
   const allowed = (name: string, values: string[]) =>
     query.getAll(name).filter((value) => values.includes(value));
 
-  const search = query.get('search') ?? '';
+  // Trimmed as the API trims it, so the search box does not see a change to send.
+  const search = (query.get('search') ?? '').trim();
   const page = Number(query.get('page'));
 
   return {
