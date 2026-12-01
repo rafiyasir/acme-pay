@@ -1,10 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { csvHeader } from './employee-csv.js';
+import { directoryRow } from '../../test/in-memory-employee-directory.js';
+import type { DirectoryRow } from '../application/ports/employee-directory.js';
+import { netSalary } from '../domain/deductions.js';
+import type { EmployeeInput } from '../domain/employee.js';
+import { csvHeader, csvRow } from './employee-csv.js';
+
+function rowFor(changes: Partial<EmployeeInput> = {}, standing: Partial<DirectoryRow> = {}) {
+  const row = { ...directoryRow(changes), ...standing };
+  return csvRow({ ...row, netSalary: netSalary(row.employee.salary, row.employee.country) });
+}
 
 describe('employee CSV', () => {
   it('has the ten columns of the export in the header row', () => {
     expect(csvHeader).toBe(
       'Name,Email,Job title,Department,Country,Currency,Gross annual,Net annual,vs median (%),Hire date\r\n',
+    );
+  });
+
+  it('writes an employee as one row in the column order', () => {
+    expect(rowFor()).toBe(
+      'Asha Rao,asha.rao@acme.example,Software Engineer,Engineering,IN,INR,1840000,1656000,5.1,2024-03-14\r\n',
     );
   });
 });
