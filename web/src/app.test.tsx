@@ -1,13 +1,18 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { App } from './app';
+
+function CurrentPath() {
+  return <output aria-label="Current path">{useLocation().pathname}</output>;
+}
 
 function renderApp(path = '/people') {
   render(
     <MemoryRouter initialEntries={[path]}>
       <App />
+      <CurrentPath />
     </MemoryRouter>,
   );
 }
@@ -38,5 +43,11 @@ describe('app shell', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Pay bands' }));
 
     expect(screen.getByRole('heading', { level: 1, name: 'Pay bands' })).toBeInTheDocument();
+  });
+
+  it('redirects / to /people', () => {
+    renderApp('/');
+
+    expect(screen.getByLabelText('Current path')).toHaveTextContent('/people');
   });
 });
