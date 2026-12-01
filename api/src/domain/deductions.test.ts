@@ -38,4 +38,15 @@ describe('grossToNet', () => {
       netMonthly: 138_000,
     });
   });
+
+  it('breaks a United States salary into withholding of 12%, with a whole net monthly', () => {
+    const breakdown = grossToNet(Money.of(100_000, 'USD'), 'US');
+
+    expect(breakdown).toEqual({
+      rule: { name: 'Withholding', percent: 12 },
+      deductionAmount: 12_000,
+      netAnnual: Money.of(88_000, 'USD'),
+      netMonthly: 7_333,
+    });
+  });
 });
