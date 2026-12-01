@@ -162,4 +162,21 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(names).toEqual(['Data Person', 'Product Person']);
   });
+
+  it('returns only employees matching the search and every filter', async () => {
+    await store(
+      { fullName: 'Asha Match' },
+      { fullName: 'Asha Abroad', country: 'US' },
+      { fullName: 'Asha Tester', jobTitle: 'QA Engineer' },
+      { fullName: 'Ravi Other' },
+    );
+
+    const names = await namesFor({
+      search: 'asha',
+      countries: ['IN'],
+      jobTitles: ['Software Engineer'],
+    });
+
+    expect(names).toEqual(['Asha Match']);
+  });
 });
