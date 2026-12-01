@@ -52,7 +52,8 @@ Defaults are left out of the URL. Unknown parameters and values that are not all
 - Filter option counts are headcount under the other active filters. A filter pill with a selection turns ink and shows the number selected.
 - The headcount bar shows the whole organisation, whatever the search and filters.
 - Ticks in a menu apply only with its "Show N people" button ("Apply" in the Pay position menu). Closing the menu discards them. "Clear" unticks everything in the menu.
-- The search box waits 300 ms after the last key and does not add a history entry per search.
+- The search box waits 300 ms after the last key. A search replaces the history entry; a filter, sort or page change adds one.
+- While filter options load, a menu shows skeleton rows and its button reads "Apply". If they fail, the menu shows "Could not load the options." with "Try again", the headcount bar is hidden, and the table keeps working.
 - Failed requests are not retried automatically; "Try again" is the only retry.
 
 ## Test cases (red list)
@@ -99,6 +100,7 @@ Filters
 - [ ] the Pay position menu applies `position` with its "Apply" button, with options Above, At and Below median and no counts (P8)
 - [ ] the "Outliers only" checkbox in the Pay position menu sets and removes `outliersOnly`, and counts in the pill's number (P5)
 - [ ] a pill with a selection shows the number selected
+- [ ] failed filter options show "Could not load the options." with "Try again" in the menu, no headcount bar, and the table still lists employees
 
 Headcount bar
 - [ ] the bar shows each country's share of headcount, with an accessible label listing all of them
@@ -130,7 +132,7 @@ Mobile
 
 ## Manual test
 1. `pnpm dev` on the seeded `dev` branch, open `/people`: layout matches `people.html` without the detail card; "1–10 of 10,000".
-2. Search `emp-00412`: one row. Reload: same result. Back button: the full list.
+2. Search `emp-00412`: one row. Reload: same result. Clear the box: the full list.
 3. Country: India and United States, apply: the button's number equals the total shown. INR and USD grouping differ.
 4. Open Job title: counts reflect the two countries.
 5. Sort by vs median descending with outliers only: highest first, pills in lime and sky.
@@ -156,3 +158,5 @@ Mobile
 6. The add button and row click arrive with spec 10, so nothing on screen does nothing.
 7. The shortcut label is `Ctrl K` on non-Apple devices. Both key combinations work everywhere.
 8. A failed Export shows the API's JSON error. Accepted for v1.
+9. A search replaces the history entry, so Back never steps through half-typed searches.
+10. A failure of the filter options stays inside the menus and the headcount bar, as the table does not depend on them.
