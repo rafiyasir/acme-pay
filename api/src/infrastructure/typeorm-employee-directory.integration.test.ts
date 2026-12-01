@@ -628,6 +628,24 @@ describe('TypeormEmployeeDirectory', () => {
     }
   });
 
+  it('exports the data as it was at the start, whatever changes in between', async () => {
+    const [firstId, , , fourthId] = await store(
+      ...[1, 2, 3, 4, 5].map((n) => ({ fullName: `Person ${n}`, salary: 100_000 })),
+    );
+    const batches = exportRows()[Symbol.asyncIterator]();
+    const exported = [...(await batches.next()).value!];
+
+    await dataSource.query('DELETE FROM employees WHERE id = $1', [firstId]);
+    await dataSource.query('UPDATE employees SET salary = 900000 WHERE id = $1', [fourthId]);
+    for (let next = await batches.next(); !next.done; next = await batches.next()) {
+      exported.push(...next.value);
+    }
+
+    expect(exported.map((row) => [row.employee.fullName, row.employee.salary.amount])).toEqual(
+      [1, 2, 3, 4, 5].map((n) => [`Person ${n}`, 100_000]),
+    );
+  });
+
   it('reports why when the connection is lost between two batches', async () => {
     await store({}, {}, {});
     const batches = exportRows()[Symbol.asyncIterator]();
@@ -635,7 +653,9 @@ describe('TypeormEmployeeDirectory', () => {
 
     await endExportConnection('FETCH 2 FROM export_rows');
 
-    await expect(batches.next()).rejects.toThrow(/terminating connection due to administrator command/);
+    await expect(batches.next()).rejects.toThrow(
+      /terminating connection due to administrator command/,
+    );
   });
 
   it('reports why when the connection is lost during a query', async () => {
@@ -644,7 +664,9 @@ describe('TypeormEmployeeDirectory', () => {
     await locker.startTransaction();
     try {
       await locker.query('LOCK TABLE employees');
-      const failure = expect(exportBatches()).rejects.toThrow(/terminating connection due to administrator command/);
+      const failure = expect(exportBatches()).rejects.toThrow(
+        /terminating connection due to administrator command/,
+      );
 
       await endExportConnection('DECLARE export_rows');
 
