@@ -1,5 +1,15 @@
+import { Route, Routes } from 'react-router';
 import { AppFrame } from './components/app-frame';
+import { PayBandsPage } from './pages/pay-bands-page';
+import { PeoplePage } from './pages/people-page';
 
 export function App() {
-  return <AppFrame>{null}</AppFrame>;
+  return (
+    <AppFrame>
+      <Routes>
+        <Route path="/people" element={<PeoplePage />} />
+        <Route path="/pay-bands" element={<PayBandsPage />} />
+      </Routes>
+    </AppFrame>
+  );
 }
