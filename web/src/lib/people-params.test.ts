@@ -28,4 +28,26 @@ describe('people URL parameters', () => {
 
     expect(writePeopleParams(params).toString()).toBe('');
   });
+
+  it('ignores unknown parameters and values that are not allowed', () => {
+    const query =
+      'colour=red&country=FR&country=IN&jobTitle=Astronaut&department=Legal&position=top' +
+      '&outliersOnly=yes&sort=salary%3Bdrop&order=up&page=0';
+
+    const params = readPeopleParams(new URLSearchParams(query));
+
+    expect(writePeopleParams(params).toString()).toBe('country=IN');
+  });
+
+  it.each([
+    'page=-1',
+    'page=2.5',
+    'page=two',
+    `search=${'a'.repeat(255)}`,
+    'search=%00',
+  ])('ignores %s', (query) => {
+    const params = readPeopleParams(new URLSearchParams(query));
+
+    expect(writePeopleParams(params).toString()).toBe('');
+  });
 });
