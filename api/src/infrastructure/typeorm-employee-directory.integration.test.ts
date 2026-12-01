@@ -418,4 +418,25 @@ describe('TypeormEmployeeDirectory', () => {
     expect(nonZero(atMedian.countries)).toEqual({ IN: 4, US: 1 });
     expect(nonZero(outliers.countries)).toEqual({ IN: 1 });
   });
+
+  it('sorts filtered employees by salary and pages through them', async () => {
+    await store(
+      ...group([300_000, 100_000, 200_000]),
+      ...group([50_000], { country: 'US' }),
+      ...group([400_000], { jobTitle: 'QA Engineer' }),
+    );
+
+    const result = await list({
+      search: 'Paid',
+      countries: ['IN', 'US'],
+      jobTitles: ['Software Engineer'],
+      sort: 'salary',
+      page: 2,
+      pageSize: 2,
+    });
+
+    // INR 100,000, 200,000 and 300,000 come first, then USD.
+    expect(result.rows.map((row) => row.employee.salary.amount)).toEqual([300_000, 50_000]);
+    expect(result.total).toBe(4);
+  });
 });
