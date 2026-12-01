@@ -13,7 +13,8 @@
     "test": "pnpm --filter api test",
     "test:integration": "pnpm --filter api test:integration",
     "lint": "eslint . && prettier --check .",
-    "migrate": "pnpm --filter api migrate"
+    "migrate": "pnpm --filter api migrate",
+    "seed:reset": "pnpm --filter api seed:reset"
   },
   "devDependencies": {
     "eslint": "^10.15.0",

@@ -27,12 +27,16 @@ Needs Node 24 (`.nvmrc`) and pnpm 10 (`corepack enable` picks the right version)
    - `.env.development`: `DATABASE_URL`, `WEB_ORIGIN`, `PORT`
    - `.env.test`: `TEST_DATABASE_URL` only
    Use the direct connection string with `sslmode=require`.
-3. Install and start:
+3. Install, create the table, fill it with 10,000 employees and start:
 
 ```
 pnpm install
+pnpm migrate
+pnpm seed:reset
 pnpm dev
 ```
+
+If the table already has rows, `pnpm seed:reset` stops without changing them (see below).
 
 | Command | What it does |
 |---|---|
@@ -42,6 +46,9 @@ pnpm dev
 | `pnpm lint` | ESLint and Prettier check |
 | `pnpm build` / `pnpm start` | Compile and run the API (variables come from the environment) |
 | `pnpm migrate` | Run migrations on the branch in `DATABASE_URL`. Reads `api/.env.development` if it exists; a value set in the shell wins, so `DATABASE_URL=<branch url> pnpm migrate` targets any branch. Run it once per Neon branch |
+| `pnpm seed:reset` | Fill the branch in `DATABASE_URL` with the same 10,000 generated employees every time (run `pnpm migrate` first). Reads the URL like `pnpm migrate` does. If the table has rows it changes nothing and asks for `--force`, which **deletes every employee**: check the host it prints and your `DATABASE_URL` before forcing |
+
+The seed data is made up: salaries are illustrative, and part-time and contractor employees are paid like full-time ones, because the salary is gross annual.
 
 Check it works: `GET http://localhost:3000/api/health` returns `{ "status": "ok", "db": "ok" }`. Swagger UI is at `/api/docs`.
 

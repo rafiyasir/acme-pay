@@ -68,7 +68,7 @@ These are illustrative flat rates, not real tax calculations (ADR-005).
 | SD1 | Exactly 10,000 employees, generated with a fixed random seed (same data every run). |
 | SD2 | Realistic spread: base salary per country and role, with variation, plus a small share of outliers. |
 | SD3 | Names from per-country name lists; emails unique. |
-| SD4 | Re-runnable: `pnpm seed:reset` clears and reseeds. |
+| SD4 | Re-runnable: `pnpm seed:reset` clears and reseeds. A table that already has rows is only cleared with `--force`. |
 
 ## Display
 
