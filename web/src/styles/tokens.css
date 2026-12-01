@@ -1,0 +1,32 @@
+/* The colours of docs/design/design-system.md. Do not add colours that are not in the design. */
+:root {
+  --ink: #2b2b2b;
+  --lime: #d4f36b;
+  --lime-ink: #2e4a06;
+  --mint: #a8e6c9;
+  --sky: #d6ecff;
+  --sky-ink: #12406b;
+  --amber-soft: #ffe2b8;
+  --amber-ink: #6b3800;
+  --card: #f6f8f5;
+  --surface: #ffffff;
+  --muted: #6f7571;
+  --line: #c6cbc7;
+  --page: #d9e1dd;
+  --frame: linear-gradient(115deg, #e9ecea 0%, #eef1ee 42%, #e8f5dd 78%, #dcf3c8 100%);
+
+  /* On dark cards */
+  --on-dark: #f3f5f3;
+  --on-dark-muted: #aeb4b0;
+  --danger-on-dark: #ffb4a8;
+
+  /* Component colours: errors and confirmation */
+  --danger: #b3261e;
+  --danger-soft: #fde7e3;
+  --danger-ink: #7a1f12;
+
+  /* Taken from the mockups: logo outline, translucent pills, loading bars */
+  --outline: #9da39f;
+  --glass: rgb(255 255 255 / 0.72);
+  --skeleton: #eef1ee;
+}

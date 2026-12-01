@@ -120,3 +120,14 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - All tests passed with a gap left: a client that left before the first batch was still logged as an error. Claude found it with a throwaway probe while checking the route, and fixed it test first.
 - No test covers `container.ts`, so Claude reseeded the test branch, ran the built API, compared exports with the list, dropped eight downloads part way to check the connection pool, and timed it.
 - `/review` ended the export's database connection with a throwaway probe and found that the log would name the wrong error. The fix it suggested (skip the rollback) was not enough: writing the tests showed that between two batches the next statement itself fails, so the reason must be read from the connection. It also found a 5 minute database timeout the docs did not mention, a disconnect test that depended on timing, and no test for the reason a cursor was chosen. All were fixed. The snapshot test passed at once, so Claude swapped the cursor for `LIMIT`/`OFFSET` to see it fail.
+
+## Spec 08 notes
+
+- `/create-spec` stopped at its design gate, because no mockup shows the health check page. I chose to build it from existing components and to say so in the design README.
+- The draft listed five open questions with proposals, and all were accepted before building. One added a test: the line about the cold start.
+- The package setup (tooling, tokens, root scripts) is one `chore` commit before the first test, because the tests need it to run.
+- Tests that passed as soon as they were written: the current page link (the router marks it itself) and three of the four unexpected health answers. Claude broke the code on purpose to see them fail, then restored it. The first break for the link changed nothing, so a second one was needed. The link test has a test commit and no green commit.
+- In fast mode a long shell command failed to parse and ran nothing. The steps were redone in smaller pieces.
+- jsdom does not apply the styles, so Claude took headless Chrome screenshots of People and Status at desktop width and at 390px and compared them with the mockup header. The error banner was only checked by tests.
+- `/review` found that the status page could show an old "OK" on a second visit while asking again, that the cold start line was too faint on the frame, and that the offline and no retry options had no test. It also found a wrong count of failed commands in these notes. All were fixed, the behaviour changes test first. The new option tests passed at once, so Claude removed each option to see them fail. That showed the reconnect option did nothing the network mode did not already do, so it was removed.
+

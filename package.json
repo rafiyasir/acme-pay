@@ -7,10 +7,10 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "pnpm --filter api dev",
-    "build": "pnpm --filter api build",
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
     "start": "pnpm --filter api start",
-    "test": "pnpm --filter api test",
+    "test": "pnpm -r test",
     "test:integration": "pnpm --filter api test:integration",
     "lint": "eslint . && prettier --check .",
     "migrate": "pnpm --filter api migrate",
