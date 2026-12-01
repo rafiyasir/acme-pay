@@ -542,4 +542,30 @@ describe('TypeormEmployeeDirectory', () => {
       'EMP-00005',
     ]);
   });
+
+  it('exports the same rows as the list for a search and filters', async () => {
+    await store(
+      { fullName: 'Asha Match' },
+      { fullName: 'Asha Second', jobTitle: 'QA Engineer' },
+      { fullName: 'Asha Third' },
+      { fullName: 'Asha Abroad', country: 'US' },
+      { fullName: 'Asha Product', jobTitle: 'Product Manager' },
+      { fullName: 'Ravi Other' },
+    );
+    const filters: Partial<EmployeeFilters> = {
+      search: 'asha',
+      countries: ['IN'],
+      departments: ['Engineering'],
+    };
+
+    const exported = (await exportBatches(filters)).flat();
+    const listed = await list(filters);
+
+    expect(exported.map((row) => row.employee.fullName)).toEqual([
+      'Asha Match',
+      'Asha Second',
+      'Asha Third',
+    ]);
+    expect(exported).toEqual(listed.rows);
+  });
 });
