@@ -19,6 +19,11 @@ const EMPLOYEE_COLUMNS = `
   employment_type AS "employmentType", hire_date::text AS "hireDate", salary
 `;
 
+// In a LIKE pattern %, _ and \ have a special meaning. A backslash in front makes them ordinary.
+function escapeLike(text: string) {
+  return text.replace(/[\\%_]/g, '\\$&');
+}
+
 // Builds the WHERE clause. Values are always passed as parameters, never put into the SQL text.
 function filterClause({ search, departments, jobTitles }: EmployeeFilters) {
   const params: unknown[] = [];
@@ -26,7 +31,7 @@ function filterClause({ search, departments, jobTitles }: EmployeeFilters) {
   const param = (value: unknown) => `$${params.push(value)}`;
 
   if (search) {
-    const pattern = param(`%${search}%`);
+    const pattern = param(`%${escapeLike(search)}%`);
     conditions.push(
       `(full_name ILIKE ${pattern} OR email ILIKE ${pattern} OR code ILIKE ${pattern})`,
     );
