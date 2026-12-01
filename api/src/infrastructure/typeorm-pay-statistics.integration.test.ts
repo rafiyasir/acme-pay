@@ -140,4 +140,19 @@ describe('TypeormPayStatistics', () => {
       'SG Data Analyst',
     ]);
   });
+
+  it('gives headcount and total payroll per country, in lookup order', async () => {
+    await store(
+      ...group([90_000], { country: 'US' }),
+      ...group([100_000, 200_000]),
+      ...group([300_000], { jobTitle: 'QA Engineer' }),
+    );
+
+    const { countries } = await statistics.payBands();
+
+    expect(countries).toMatchObject([
+      { country: 'IN', headcount: 3, totalPayroll: 600_000 },
+      { country: 'US', headcount: 1, totalPayroll: 90_000 },
+    ]);
+  });
 });
