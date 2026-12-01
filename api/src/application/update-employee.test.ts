@@ -79,4 +79,17 @@ describe('UpdateEmployee', () => {
       salary: { amount: 1_840_000, currency: 'INR' },
     });
   });
+
+  it('saves a new country together with another field', async () => {
+    const { repository, updateEmployee, id } = await setUp();
+
+    await updateEmployee.execute(id, {
+      country: 'US',
+      salary: 120_000,
+      jobTitle: 'Data Analyst',
+    });
+
+    const saved = await repository.findById(id);
+    expect(saved?.employee).toMatchObject({ country: 'US', jobTitle: 'Data Analyst' });
+  });
 });
