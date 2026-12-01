@@ -121,4 +121,13 @@ describe('people table', () => {
     expect(address()).toHaveTextContent('/people?sort=vsMedian');
     expect(screen.queryByRole('button', { name: 'Net salary' })).not.toBeInTheDocument();
   });
+
+  it('goes back to page 1 when the sort changes', async () => {
+    api.list({ items: tenEmployees(), page: 3, total: 40 });
+    const user = renderApp('/people?country=IN&page=3');
+
+    await user.click(await screen.findByRole('button', { name: 'Gross salary' }));
+
+    expect(address()).toHaveTextContent(/\/people\?country=IN&sort=salary$/);
+  });
 });
