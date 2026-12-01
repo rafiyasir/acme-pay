@@ -12,7 +12,7 @@ Backend first: specs 00 to 07b finish the API (deployed, with Swagger), then 08 
 | 03 | Seed 10,000 employees | data | done |
 | 04 | List employees: search, filters, sort, pagination | api | done |
 | 05 | Update and delete employee | api | done |
-| 06 | Gross to net | domain, api | todo |
+| 06 | Gross to net | domain, api | approved |
 | 07 | Pay band statistics | api, sql | todo |
 | 07b | CSV export of the filtered employee list (streamed, same filters as spec 04) | api | todo |
 | 08 | Frontend shell, design tokens, health check page, Vercel deploy | web | todo |
@@ -33,4 +33,5 @@ Every spec lists a "Read first" set of files. Nice to have (after 12): saved vie
 - **Spec 06** adds net salary and group median to `GET /api/employees/:id`, plus the deduction breakdown and monthly net (spec 04 builds annual net only).
 - **Spec 07b** exports the rows matching the same filters as spec 04 (L3, L4), streamed from SQL.
 - **Spec 09** wires the Export button to spec 07b, and makes the ⌘K pill and shortcut focus the People search box.
+- **Spec 10** decides what the detail card's min to max bar shows for a very small group (spec 06, decision 5).
 - **Specs 09 to 11** implement the mockups listed in `docs/design/README.md`.
