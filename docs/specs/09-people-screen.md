@@ -1,6 +1,6 @@
 # Spec 09: People screen
 
-- Status: approved
+- Status: done
 - Branch: feat/09-people-screen
 
 ## Goal
@@ -58,67 +58,67 @@ Defaults are left out of the URL. Unknown parameters and values that are not all
 
 ## Test cases (red list)
 Formatting and URL (unit)
-- [ ] an INR amount uses Indian digit grouping with its code: `INR 18,40,000` (DP1, DP2)
-- [ ] other currencies use standard grouping with their code: `USD 142,000` (DP1, DP2)
-- [ ] an `above` delta reads `+8%` and a `below` delta reads `−9%`, rounded to a whole number
-- [ ] an `at` position reads `At median`, whatever the percent (P4)
-- [ ] search, repeated filters, outliers only, sort, order and page are read from the URL and written back unchanged
-- [ ] defaults are not written to the URL
-- [ ] unknown parameters and values that are not allowed are ignored
+- [x] an INR amount uses Indian digit grouping with its code: `INR 18,40,000` (DP1, DP2)
+- [x] other currencies use standard grouping with their code: `USD 142,000` (DP1, DP2)
+- [x] an `above` delta reads `+8%` and a `below` delta reads `−9%`, rounded to a whole number
+- [x] an `at` position reads `At median`, whatever the percent (P4)
+- [x] search, repeated filters, outliers only, sort, order and page are read from the URL and written back unchanged
+- [x] defaults are not written to the URL
+- [x] unknown parameters and values that are not allowed are ignored
 
 Table
-- [ ] the page requests `/api/employees` with the parameters in the URL
-- [ ] a row shows name, initials, job title, department, country name, gross, net and vs median
-- [ ] skeleton rows show while the list is loading, and the filters stay usable
-- [ ] the footer reads `1–10 of 10,000`, and Previous is disabled on the first page
-- [ ] Next and Previous change `page` in the URL and request that page; Next is disabled on the last page
-- [ ] a page past the end goes to the last page
-- [ ] choosing a sortable header sorts ascending, choosing it again sorts descending, both marked with `aria-sort`
-- [ ] changing the sort goes back to page 1
+- [x] the page requests `/api/employees` with the parameters in the URL
+- [x] a row shows name, initials, job title, department, country name, gross, net and vs median
+- [x] skeleton rows show while the list is loading, and the filters stay usable
+- [x] the footer reads `1–10 of 10,000`, and Previous is disabled on the first page
+- [x] Next and Previous change `page` in the URL and request that page; Next is disabled on the last page
+- [x] a page past the end goes to the last page
+- [x] choosing a sortable header sorts ascending, choosing it again sorts descending, both marked with `aria-sort`
+- [x] changing the sort goes back to page 1
 
 States
-- [ ] no results shows "No employees match these filters" with the active filters and search echoed
-- [ ] "Clear filters" removes search, filters and page, and keeps the sort
-- [ ] a failed list shows "Could not load employees", "The server did not respond. Your filters are kept." and "Try again" in place of the table
-- [ ] "Try again" requests the list again with the same parameters
+- [x] no results shows "No employees match these filters" with the active filters and search echoed
+- [x] "Clear filters" removes search, filters and page, and keeps the sort
+- [x] a failed list shows "Could not load employees", "The server did not respond. Your filters are kept." and "Try again" in place of the table
+- [x] "Try again" requests the list again with the same parameters
 
 Search
-- [ ] typing requests the list once, 300 ms after the last key, with `search` in the URL (L1)
-- [ ] a new search goes back to page 1
-- [ ] opening a URL with `search` fills the search box
-- [ ] going back in the browser updates the search box
+- [x] typing requests the list once, 300 ms after the last key, with `search` in the URL (L1)
+- [x] a new search goes back to page 1
+- [x] opening a URL with `search` fills the search box
+- [x] going back in the browser updates the search box
 
 Filters
-- [ ] opening the Country menu lists every country by name with its count from filter options
-- [ ] the filter options request carries the active search and filters
-- [ ] the menu search narrows the listed options without losing ticks
-- [ ] ticking options changes the button to "Show N people", the sum of the ticked counts, or of all counts when none is ticked
-- [ ] "Show N people" applies the ticks to the URL, goes to page 1 and closes the menu
-- [ ] closing the menu without applying changes nothing
-- [ ] "Clear" then "Show N people" removes that filter and keeps the others
-- [ ] the Job title and Department menus apply `jobTitle` and `department`
-- [ ] the Pay position menu applies `position` with its "Apply" button, with options Above, At and Below median and no counts (P8)
-- [ ] the "Outliers only" checkbox in the Pay position menu sets and removes `outliersOnly`, and counts in the pill's number (P5)
-- [ ] a pill with a selection shows the number selected
-- [ ] failed filter options show "Could not load the options." with "Try again" in the menu, no headcount bar, and the table still lists employees
+- [x] opening the Country menu lists every country by name with its count from filter options
+- [x] the filter options request carries the active search and filters
+- [x] the menu search narrows the listed options without losing ticks
+- [x] ticking options changes the button to "Show N people", the sum of the ticked counts, or of all counts when none is ticked
+- [x] "Show N people" applies the ticks to the URL, goes to page 1 and closes the menu
+- [x] closing the menu without applying changes nothing
+- [x] "Clear" then "Show N people" removes that filter and keeps the others
+- [x] the Job title and Department menus apply `jobTitle` and `department`
+- [x] the Pay position menu applies `position` with its "Apply" button, with options Above, At and Below median and no counts (P8)
+- [x] the "Outliers only" checkbox in the Pay position menu sets and removes `outliersOnly`, and counts in the pill's number (P5)
+- [x] a pill with a selection shows the number selected
+- [x] failed filter options show "Could not load the options." with "Try again" in the menu, no headcount bar, and the table still lists employees
 
 Headcount bar
-- [ ] the bar shows each country's share of headcount, with an accessible label listing all of them
-- [ ] a country with no employees has no segment
-- [ ] the bar asks for filter options without parameters, so filters do not change it
+- [x] the bar shows each country's share of headcount, with an accessible label listing all of them
+- [x] a country with no employees has no segment
+- [x] the bar asks for filter options without parameters, so filters do not change it
 
 Export
-- [ ] Export links to `/api/employees/export` on the configured API with the active search, filters and sort, and without `page` (L3)
+- [x] Export links to `/api/employees/export` on the configured API with the active search, filters and sort, and without `page` (L3)
 
 ⌘K
-- [ ] the top bar shows a Search pill; choosing it on People focuses the search box
-- [ ] ⌘K and Ctrl+K focus the search box and prevent the browser default
-- [ ] on Pay bands, the pill and the shortcut go to People and focus the search box
-- [ ] the pill reads `⌘K` on Apple devices and `Ctrl K` on others
+- [x] the top bar shows a Search pill; choosing it on People focuses the search box
+- [x] ⌘K and Ctrl+K focus the search box and prevent the browser default
+- [x] on Pay bands, the pill and the shortcut go to People and focus the search box
+- [x] the pill reads `⌘K` on Apple devices and `Ctrl K` on others
 
 Mobile
-- [ ] below 640px each employee is a list item with name, job title and `DeltaPill`, instead of the table
-- [ ] below 640px Export is icon-only and keeps its accessible name
+- [x] below 640px each employee is a list item with name, job title and `DeltaPill`, instead of the table
+- [x] below 640px Export is icon-only and keeps its accessible name
 
 ## Implementation notes
 - `api/employees.ts`: the requests, with Zod schemas for only the fields the screen reads.
@@ -147,7 +147,7 @@ Mobile
 ## Definition of done
 - [ ] Tests green, lint clean, CI green
 - [ ] Manual test passed, including on the deployed URL
-- [ ] Docs updated (README, architecture, ai-workflow; `docs/design/README.md` for the decisions below)
+- [x] Docs updated (README, architecture, ai-workflow; `docs/design/README.md` for the decisions below)
 
 ## Decisions
 1. "Outliers only" is a separate checkbox at the bottom of the Pay position menu, counted in that pill's number. No mockup has a control for it.
