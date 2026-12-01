@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { CreateEmployee } from '../application/create-employee.js';
+import type { DeleteEmployee } from '../application/delete-employee.js';
 import type { GetEmployee } from '../application/get-employee.js';
 import type { GetFilterOptions } from '../application/get-filter-options.js';
 import type { ListEmployees } from '../application/list-employees.js';
@@ -24,10 +25,12 @@ export interface EmployeeUseCases {
   listEmployees: ListEmployees;
   getFilterOptions: GetFilterOptions;
   updateEmployee: UpdateEmployee;
+  deleteEmployee: DeleteEmployee;
 }
 
 export function employeeRoutes(useCases: EmployeeUseCases) {
-  const { createEmployee, getEmployee, listEmployees, getFilterOptions, updateEmployee } = useCases;
+  const { createEmployee, getEmployee, updateEmployee, deleteEmployee } = useCases;
+  const { listEmployees, getFilterOptions } = useCases;
   const router = Router();
 
   router.get('/', async (req, res) => {
@@ -66,6 +69,13 @@ export function employeeRoutes(useCases: EmployeeUseCases) {
     const updated = await updateEmployee.execute(id, updateEmployeeBody.parse(req.body));
 
     res.json(toEmployeeResponse(updated));
+  });
+
+  router.delete('/:id', async (req, res) => {
+    const { id } = employeeParams.parse(req.params);
+    await deleteEmployee.execute(id);
+
+    res.status(204).end();
   });
 
   return router;

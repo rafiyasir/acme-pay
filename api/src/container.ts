@@ -1,5 +1,6 @@
 import type { DataSource } from 'typeorm';
 import { CreateEmployee } from './application/create-employee.js';
+import { DeleteEmployee } from './application/delete-employee.js';
 import { GetEmployee } from './application/get-employee.js';
 import { GetFilterOptions } from './application/get-filter-options.js';
 import { ListEmployees } from './application/list-employees.js';
@@ -17,6 +18,7 @@ export function buildApp(dataSource: DataSource, webOrigin: string) {
   const clock = new SystemClock();
   const createEmployee = new CreateEmployee(employees, clock);
   const updateEmployee = new UpdateEmployee(employees, clock);
+  const deleteEmployee = new DeleteEmployee(employees);
   const getEmployee = new GetEmployee(employees);
 
   const directory = new TypeormEmployeeDirectory(dataSource);
@@ -31,5 +33,6 @@ export function buildApp(dataSource: DataSource, webOrigin: string) {
     listEmployees,
     getFilterOptions,
     updateEmployee,
+    deleteEmployee,
   });
 }
