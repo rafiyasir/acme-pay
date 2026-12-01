@@ -280,4 +280,19 @@ describe('people filters', () => {
       ),
     );
   });
+
+  it('narrows the options with the menu search without losing ticks', async () => {
+    const user = renderApp();
+    await user.click(screen.getByRole('button', { name: /^Country/ }));
+    await user.click(await screen.findByRole('checkbox', { name: /India/ }));
+    const search = screen.getByRole('searchbox', { name: 'Search country' });
+
+    await user.type(search, 'united');
+
+    expect(optionNames()).toEqual(['United States2,310', 'United Kingdom1,180']);
+
+    await user.clear(search);
+
+    expect(screen.getByRole('checkbox', { name: /India/ })).toBeChecked();
+  });
 });
