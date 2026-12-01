@@ -14,6 +14,8 @@ interface FilterMenuProps {
   label: string;
   searchLabel: string;
   options: FilterOption[];
+  // The values the URL holds.
+  selected: string[];
   onApply: (values: string[]) => void;
 }
 
@@ -39,9 +41,9 @@ export function FilterMenu({ label, onApply, ...menu }: FilterMenuProps) {
 }
 
 // Mounted only while the menu is open, so its search and ticks start afresh each time.
-function MenuBody({ searchLabel, options, onApply }: Omit<FilterMenuProps, 'label'>) {
+function MenuBody({ searchLabel, options, selected, onApply }: Omit<FilterMenuProps, 'label'>) {
   const [search, setSearch] = useState('');
-  const [ticked, setTicked] = useState<string[]>([]);
+  const [ticked, setTicked] = useState(selected);
 
   const matching = options.filter((option) =>
     option.label.toLowerCase().includes(search.toLowerCase()),

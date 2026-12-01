@@ -19,6 +19,7 @@ export function PeopleFilters() {
       label="Country"
       searchLabel="Search countries"
       options={countries ?? []}
+      selected={params.country}
       onApply={(country) => change({ country })}
     />
   );
