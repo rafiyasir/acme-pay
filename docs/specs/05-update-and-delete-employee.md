@@ -103,7 +103,7 @@ API (Supertest, in-memory fake)
 ## Definition of done
 - [x] Tests green (unit and integration), lint clean
 - [x] Swagger updated
-- [ ] Manual test passed
+- [x] Manual test passed
 - [x] Docs updated (ADR / architecture / ai-workflow)
 
 ## Decisions
