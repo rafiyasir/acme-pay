@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
-import { setTimeout } from 'node:timers/promises';
+import { setImmediate } from 'node:timers/promises';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildTestApp } from '../../test/build-test-app.js';
@@ -16,22 +16,32 @@ function appWith(directory: InMemoryEmployeeDirectory) {
   return buildTestApp({ exportEmployees: new ExportEmployees(directory) });
 }
 
-// Keeps sending batches until the reader stops.
-class EndlessDirectory extends InMemoryEmployeeDirectory {
-  stopped = false;
+// A promise that a test, or the fake below, resolves when something has happened.
+function signal() {
+  let done!: () => void;
+  const happened = new Promise<void>((resolve) => (done = resolve));
+  return { happened, done };
+}
 
-  constructor(private readonly millisecondsPerBatch = 5) {
+// Keeps sending batches until the reader stops. A test can hold the first batch back.
+class EndlessDirectory extends InMemoryEmployeeDirectory {
+  readonly started = signal();
+  readonly stopped = signal();
+
+  constructor(private readonly firstBatchAllowed = Promise.resolve()) {
     super();
   }
 
   override async *exportRows() {
     try {
+      this.started.done();
+      await this.firstBatchAllowed;
       while (true) {
-        await setTimeout(this.millisecondsPerBatch);
         yield [directoryRow()];
+        await setImmediate();
       }
     } finally {
-      this.stopped = true;
+      this.stopped.done();
     }
   }
 }
@@ -178,31 +188,36 @@ describe('GET /api/employees/export', () => {
     await response.body!.getReader().read();
     client.abort();
 
-    await vi.waitFor(() => expect(directory.stopped).toBe(true));
-    // The error handler runs just after the reading has stopped.
-    await setTimeout(20);
+    await directory.stopped.happened;
+    // The error handler runs just after the reading has stopped, before this resolves.
+    await setImmediate();
     server.close();
     expect(log).not.toHaveBeenCalled();
   });
 
   it('stops reading, and logs no error, when the client leaves before the first batch', async () => {
     const log = vi.spyOn(logger, 'error');
-    const directory = new EndlessDirectory(100);
+    const firstBatch = signal();
+    const directory = new EndlessDirectory(firstBatch.happened);
     const server = appWith(directory).listen(0);
     await once(server, 'listening');
+    const requested = once(server, 'request');
     const { port } = server.address() as AddressInfo;
     const client = new AbortController();
 
     const download = fetch(`http://localhost:${port}/api/employees/export`, {
       signal: client.signal,
     });
-    // Long enough for the request to arrive, well before the first batch.
-    await setTimeout(30);
+    const [, serverResponse] = await requested;
+    const serverSawClientLeave = once(serverResponse, 'close');
+    await directory.started.happened;
     client.abort();
-
     await expect(download).rejects.toThrow();
-    await vi.waitFor(() => expect(directory.stopped).toBe(true));
-    await setTimeout(20);
+    await serverSawClientLeave;
+    firstBatch.done();
+
+    await directory.stopped.happened;
+    await setImmediate();
     server.close();
     expect(log).not.toHaveBeenCalled();
   });
