@@ -16,6 +16,9 @@ Designed before implementation. Rules for building the UI: [design-system.md](de
 
 The mockups use a template runtime (`support.js`) that is not included, so they do not open on their own. Use them as a visual and markup reference only (see `design-system.md`). Numbers and logic inside them are illustrative: `docs/business-rules.md` is the source of truth (for example P4 includes exactly ±2%).
 
+## Screens without a mockup
+- Status page (spec 08): a developer-facing health check, left without a mockup on purpose. It uses `AppFrame`, `TopBar`, a title, one white card, `Skeleton` and `ErrorBanner`.
+
 ## Shown in mockups but not in v1
 - Row checkboxes and select all (no bulk action in scope).
 - Columns picker and Group by.
