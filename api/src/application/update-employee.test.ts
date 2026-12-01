@@ -112,4 +112,12 @@ describe('UpdateEmployee', () => {
     await expect(updating).rejects.toThrow(ConflictError);
     await expect(updating).rejects.toMatchObject({ field: 'email' });
   });
+
+  it('accepts their own email in another letter case', async () => {
+    const { updateEmployee, id } = await setUp();
+
+    const updated = await updateEmployee.execute(id, { email: 'Asha.Rao@ACME.example' });
+
+    expect(updated.employee.email).toBe('asha.rao@acme.example');
+  });
 });
