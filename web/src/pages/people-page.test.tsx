@@ -478,3 +478,14 @@ describe('headcount bar', () => {
     );
   });
 });
+
+describe('export', () => {
+  it('links to the CSV of the current search, filters and sort, without a page', () => {
+    renderApp('/people?search=rao&country=IN&outliersOnly=true&sort=salary&order=desc&page=2');
+
+    expect(screen.getByRole('link', { name: 'Export' })).toHaveAttribute(
+      'href',
+      'http://api.test/api/employees/export?search=rao&country=IN&outliersOnly=true&sort=salary&order=desc',
+    );
+  });
+});
