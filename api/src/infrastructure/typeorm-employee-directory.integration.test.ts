@@ -299,4 +299,23 @@ describe('TypeormEmployeeDirectory', () => {
       'Oldest',
     ]);
   });
+
+  it('sorts by salary within each currency, keeping currencies apart', async () => {
+    await store(
+      ...group([900_000, 1_500_000]),
+      ...group([100_000, 50_000], { country: 'US' }),
+      ...group([80_000], { country: 'CA' }),
+    );
+
+    const ascending = await list({ sort: 'salary', order: 'asc' });
+    const descending = await list({ sort: 'salary', order: 'desc' });
+
+    // CAD, then INR, then USD.
+    expect(ascending.rows.map((row) => row.employee.salary.amount)).toEqual([
+      80_000, 900_000, 1_500_000, 50_000, 100_000,
+    ]);
+    expect(descending.rows.map((row) => row.employee.salary.amount)).toEqual([
+      80_000, 1_500_000, 900_000, 100_000, 50_000,
+    ]);
+  });
 });
