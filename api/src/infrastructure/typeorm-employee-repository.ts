@@ -48,6 +48,11 @@ export class TypeormEmployeeRepository implements EmployeeRepository {
     }
   }
 
+  async delete(id: string) {
+    const result = await this.dataSource.getRepository(employeeSchema).delete({ id });
+    return result.affected === 1;
+  }
+
   async findById(id: string) {
     const row = await this.dataSource.getRepository(employeeSchema).findOneBy({ id });
     return row ? toStoredEmployee(row) : null;
