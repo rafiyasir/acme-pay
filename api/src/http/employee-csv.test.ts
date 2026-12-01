@@ -40,4 +40,13 @@ describe('employee CSV', () => {
 
     expect(row).toContain(`'${start}Name,'${start}mail@acme.example,`);
   });
+
+  it.each([
+    ['a comma', 'Rao, Asha', '"Rao, Asha",'],
+    ['a double quote', 'Asha "Ash" Rao', '"Asha ""Ash"" Rao",'],
+    ['a line feed', 'Asha\nRao', '"Asha\nRao",'],
+    ['a carriage return', 'Asha\rRao', '"Asha\rRao",'],
+  ])('quotes a value with %s', (_case, fullName, written) => {
+    expect(rowFor({ fullName }).startsWith(written)).toBe(true);
+  });
 });
