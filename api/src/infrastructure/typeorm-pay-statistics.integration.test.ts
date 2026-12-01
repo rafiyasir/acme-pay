@@ -82,4 +82,16 @@ describe('TypeormPayStatistics', () => {
 
     expect(await onlyGroup()).toMatchObject({ whiskerLow: 85_000, whiskerHigh: 125_000 });
   });
+
+  it('counts the outliers on both sides of a group', async () => {
+    await store(
+      ...group([84_999, 85_000, 100_000, 100_000, 105_000, 110_000, 110_000, 125_000, 125_001]),
+      ...group([100_000, 101_000, 102_000, 103_000, 104_000], { jobTitle: 'QA Engineer' }),
+    );
+
+    const { groups } = await statistics.payBands();
+
+    const counted = Object.fromEntries(groups.map((one) => [one.jobTitle, one.outlierCount]));
+    expect(counted).toEqual({ 'Software Engineer': 2, 'QA Engineer': 0 });
+  });
 });
