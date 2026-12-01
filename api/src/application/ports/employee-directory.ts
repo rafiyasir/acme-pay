@@ -1,0 +1,46 @@
+import type { Country } from '../../domain/countries.js';
+import type { Department, JobTitle } from '../../domain/job-titles.js';
+import type { PayPosition } from '../../domain/pay-position.js';
+import type { StoredEmployee } from './employee-repository.js';
+
+export const SORT_FIELDS = ['name', 'hireDate', 'salary', 'vsMedian'] as const;
+export const SORT_ORDERS = ['asc', 'desc'] as const;
+
+// An empty list means that filter is not used.
+export type EmployeeFilters = {
+  search?: string;
+  countries: Country[];
+  jobTitles: JobTitle[];
+  departments: Department[];
+  positions: PayPosition[];
+  outliersOnly: boolean;
+};
+
+export type EmployeeListQuery = EmployeeFilters & {
+  sort: (typeof SORT_FIELDS)[number];
+  order: (typeof SORT_ORDERS)[number];
+  page: number;
+  pageSize: number;
+};
+
+// An employee with their standing in their group: everyone with the same job title and country.
+export type DirectoryRow = StoredEmployee & {
+  // Not rounded: an even group can have a median ending in .5.
+  groupMedian: number;
+  vsMedianPercent: number;
+  payPosition: PayPosition;
+};
+
+export type OptionCount<Value> = { value: Value; count: number };
+
+export type FilterOptionCounts = {
+  countries: OptionCount<Country>[];
+  jobTitles: OptionCount<JobTitle>[];
+  departments: OptionCount<Department>[];
+};
+
+// Read side of the employee data. Writing and single lookups stay in EmployeeRepository.
+export interface EmployeeDirectory {
+  list(query: EmployeeListQuery): Promise<{ rows: DirectoryRow[]; total: number }>;
+  countByFilterOption(filters: EmployeeFilters): Promise<FilterOptionCounts>;
+}
