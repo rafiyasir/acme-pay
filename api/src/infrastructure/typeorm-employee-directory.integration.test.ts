@@ -30,6 +30,7 @@ async function store(...people: Partial<EmployeeInput>[]) {
     return toRow(Employee.create(input, '2026-11-30'));
   });
   await dataSource.getRepository(employeeSchema).insert(rows);
+  return rows.map((row) => row.id);
 }
 
 function list(changes: Partial<EmployeeListQuery> = {}) {
@@ -460,5 +461,21 @@ describe('TypeormEmployeeDirectory', () => {
     const names = await namesFor({ search: 'Paid 600000', outliersOnly: true });
 
     expect(names).toEqual(['Paid 600000']);
+  });
+
+  it('finds one employee with the median of their job title and country only', async () => {
+    const [ashaId] = await store(
+      { salary: 100_000 },
+      { salary: 200_000, employmentType: 'part-time' },
+      { salary: 600_000, employmentType: 'contractor' },
+      ...group([900_000, 900_000], { country: 'US' }),
+      ...group([900_000, 900_000], { jobTitle: 'QA Engineer' }),
+    );
+
+    const found = await directory.findById(ashaId);
+
+    expect(found?.employee).toMatchObject({ id: ashaId, fullName: 'Asha Rao' });
+    expect(found?.code).toBe('EMP-00001');
+    expect(found?.groupMedian).toBe(200_000);
   });
 });
