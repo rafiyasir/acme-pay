@@ -1,36 +1,19 @@
 import type { DataSource } from 'typeorm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { group, storeEmployees } from '../../test/store-employees.js';
 import { connectTestDatabase, emptyTables } from '../../test/test-database.js';
 import type {
   EmployeeFilters,
   EmployeeListQuery,
 } from '../application/ports/employee-directory.js';
-import { Employee, type EmployeeInput } from '../domain/employee.js';
-import { employeeSchema, toRow } from './employee-schema.js';
+import type { EmployeeInput } from '../domain/employee.js';
 import { TypeormEmployeeDirectory } from './typeorm-employee-directory.js';
-
-const validInput: Omit<EmployeeInput, 'email'> = {
-  fullName: 'Asha Rao',
-  jobTitle: 'Software Engineer',
-  country: 'IN',
-  employmentType: 'full-time',
-  hireDate: '2024-03-14',
-  salary: 100_000,
-};
 
 let dataSource: DataSource;
 let directory: TypeormEmployeeDirectory;
-let emailNumber = 0;
 
-// One insert for all rows keeps the round trips to the database low. Codes follow the given order.
-async function store(...people: Partial<EmployeeInput>[]) {
-  const rows = people.map((changes) => {
-    emailNumber += 1;
-    const input = { ...validInput, email: `person${emailNumber}@acme.example`, ...changes };
-    return toRow(Employee.create(input, '2026-11-30'));
-  });
-  await dataSource.getRepository(employeeSchema).insert(rows);
-  return rows.map((row) => row.id);
+function store(...people: Partial<EmployeeInput>[]) {
+  return storeEmployees(dataSource, people);
 }
 
 function list(changes: Partial<EmployeeListQuery> = {}) {
@@ -69,11 +52,6 @@ function nonZero(options: { value: string; count: number }[]) {
 async function namesFor(changes: Partial<EmployeeListQuery>) {
   const { rows } = await list(changes);
   return rows.map((row) => row.employee.fullName).sort();
-}
-
-// One person per salary, named after it.
-function group(salaries: number[], changes: Partial<EmployeeInput> = {}) {
-  return salaries.map((salary) => ({ fullName: `Paid ${salary}`, salary, ...changes }));
 }
 
 beforeAll(async () => {
