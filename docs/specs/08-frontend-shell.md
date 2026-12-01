@@ -82,6 +82,6 @@ No change. The page reads `GET /api/health` (spec 00): 200 `{ "status": "ok", "d
 7. On the Vercel URL: open `/status` directly, expect both "OK" (the first load can take about a minute) and no CORS error in the console.
 
 ## Definition of done
-- [ ] Tests green, lint clean, CI green
-- [ ] Manual test passed, including on the deployed URL
+- [x] Tests green, lint clean, CI green
+- [x] Manual test passed, including on the deployed URL
 - [x] Docs updated (README, architecture, ai-workflow)
