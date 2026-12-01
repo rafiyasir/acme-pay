@@ -10,7 +10,13 @@ export class UpdateEmployee {
 
   async execute(id: string, changes: Partial<EmployeeInput>) {
     const found = (await this.employees.findById(id))!;
-    const employee = found.employee.update(changes, this.clock.today());
+    const { country, ...otherChanges } = changes;
+
+    let employee = found.employee;
+    if (country) {
+      employee = employee.changeCountry(country, otherChanges.salary);
+    }
+    employee = employee.update(otherChanges, this.clock.today());
 
     await this.employees.update(employee);
     return { employee, code: found.code };

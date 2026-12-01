@@ -150,7 +150,7 @@ export class Employee {
   }
 
   // The salary comes with the country because a new currency needs a new amount (S5).
-  changeCountry(country: Country, salary: number) {
+  changeCountry(country: Country, salary?: number) {
     if (salary === undefined) {
       throw new ValidationError('salary', 'A new salary is required when the country changes');
     }
