@@ -1,0 +1,77 @@
+import type { DataSource } from 'typeorm';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { connectTestDatabase, emptyTables } from '../../test/test-database.js';
+import type { EmployeeListQuery } from '../application/ports/employee-directory.js';
+import { Employee, type EmployeeInput } from '../domain/employee.js';
+import { employeeSchema, toRow } from './employee-schema.js';
+import { TypeormEmployeeDirectory } from './typeorm-employee-directory.js';
+
+const validInput: Omit<EmployeeInput, 'email'> = {
+  fullName: 'Asha Rao',
+  jobTitle: 'Software Engineer',
+  country: 'IN',
+  employmentType: 'full-time',
+  hireDate: '2024-03-14',
+  salary: 100_000,
+};
+
+let dataSource: DataSource;
+let directory: TypeormEmployeeDirectory;
+let emailNumber = 0;
+
+// One insert for all rows keeps the round trips to the database low. Codes follow the given order.
+async function store(...people: Partial<EmployeeInput>[]) {
+  const rows = people.map((changes) => {
+    emailNumber += 1;
+    const input = { ...validInput, email: `person${emailNumber}@acme.example`, ...changes };
+    return toRow(Employee.create(input, '2026-11-30'));
+  });
+  await dataSource.getRepository(employeeSchema).insert(rows);
+}
+
+function list(changes: Partial<EmployeeListQuery> = {}) {
+  return directory.list({
+    countries: [],
+    jobTitles: [],
+    departments: [],
+    positions: [],
+    outliersOnly: false,
+    sort: 'name',
+    order: 'asc',
+    page: 1,
+    pageSize: 100,
+    ...changes,
+  });
+}
+
+async function namesFor(changes: Partial<EmployeeListQuery>) {
+  const { rows } = await list(changes);
+  return rows.map((row) => row.employee.fullName).sort();
+}
+
+beforeAll(async () => {
+  dataSource = await connectTestDatabase();
+  directory = new TypeormEmployeeDirectory(dataSource);
+});
+
+beforeEach(async () => {
+  await emptyTables(dataSource);
+});
+
+afterAll(async () => {
+  await dataSource?.destroy();
+});
+
+describe('TypeormEmployeeDirectory', () => {
+  it('matches the job titles of a filtered department', async () => {
+    await store(
+      { fullName: 'Software Person', jobTitle: 'Software Engineer' },
+      { fullName: 'Testing Person', jobTitle: 'QA Engineer' },
+      { fullName: 'Product Person', jobTitle: 'Product Manager' },
+    );
+
+    const names = await namesFor({ departments: ['Engineering'] });
+
+    expect(names).toEqual(['Software Person', 'Testing Person']);
+  });
+});
