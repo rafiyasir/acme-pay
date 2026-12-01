@@ -92,4 +92,33 @@ describe('people table', () => {
     expect(await screen.findByText('21–30 of 30')).toBeInTheDocument();
     expect(address()).toHaveTextContent('/people?country=IN&page=3');
   });
+
+  it('sorts ascending on a sortable header, then descending, and marks the header', async () => {
+    const user = renderApp();
+    const header = (name: string) => screen.getByRole('columnheader', { name });
+    await screen.findByRole('table');
+    expect(header('Name')).toHaveAttribute('aria-sort', 'ascending');
+
+    await user.click(screen.getByRole('button', { name: 'Gross salary' }));
+
+    expect(address()).toHaveTextContent('/people?sort=salary');
+    expect(await screen.findByRole('columnheader', { name: 'Gross salary' })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    );
+    expect(header('Name')).not.toHaveAttribute('aria-sort');
+
+    await user.click(screen.getByRole('button', { name: 'Gross salary' }));
+
+    expect(address()).toHaveTextContent('/people?sort=salary&order=desc');
+    expect(await screen.findByRole('columnheader', { name: 'Gross salary' })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'vs median' }));
+
+    expect(address()).toHaveTextContent('/people?sort=vsMedian');
+    expect(screen.queryByRole('button', { name: 'Net salary' })).not.toBeInTheDocument();
+  });
 });
