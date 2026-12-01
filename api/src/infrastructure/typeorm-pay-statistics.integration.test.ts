@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { group, storeEmployees } from '../../test/store-employees.js';
 import { connectTestDatabase, emptyTables } from '../../test/test-database.js';
 import type { EmployeeInput } from '../domain/employee.js';
+import { TypeormEmployeeDirectory } from './typeorm-employee-directory.js';
 import { TypeormPayStatistics } from './typeorm-pay-statistics.js';
 
 let dataSource: DataSource;
@@ -213,5 +214,28 @@ describe('TypeormPayStatistics', () => {
       ['Paid 10000', 10_000, -90, 'below'],
     ]);
     expect(found?.outliers[0]).toMatchObject({ code: 'EMP-00009', id: expect.any(String) });
+  });
+
+  it('names as outliers the employees the list returns with outliers only', async () => {
+    await store(
+      ...group([84_999, 85_000, 100_000, 100_000, 105_000, 110_000, 110_000, 125_000, 125_001]),
+      ...group([100_000, 100_000, 100_000, 100_000, 600_000], { jobTitle: 'QA Engineer' }),
+    );
+    const listed = await new TypeormEmployeeDirectory(dataSource).list({
+      countries: ['IN'],
+      jobTitles: ['Software Engineer'],
+      departments: [],
+      positions: [],
+      outliersOnly: true,
+      sort: 'salary',
+      order: 'desc',
+      page: 1,
+      pageSize: 100,
+    });
+
+    const found = await statistics.findGroup('IN', 'Software Engineer');
+
+    expect(found?.outliers.map((one) => one.id)).toEqual(listed.rows.map((row) => row.employee.id));
+    expect(listed.total).toBe(2);
   });
 });
