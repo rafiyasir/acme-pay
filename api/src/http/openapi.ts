@@ -119,7 +119,16 @@ registry.registerPath({
     'Send only the fields to change, at least one. A new country needs a new salary in its currency.',
   request: {
     params: employeeParams,
-    body: { required: true, content: { 'application/json': { schema: updateEmployeeBody } } },
+    body: {
+      required: true,
+      content: {
+        'application/json': {
+          schema: updateEmployeeBody,
+          // Without this, Swagger prefills every field and "Execute" would overwrite them all.
+          example: { jobTitle: 'Product Manager' },
+        },
+      },
+    },
   },
   responses: {
     200: jsonResponse('The updated employee', employeeResponse),
