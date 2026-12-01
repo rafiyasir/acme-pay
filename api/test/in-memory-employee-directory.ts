@@ -34,6 +34,15 @@ const noCounts: FilterOptionCounts = { countries: [], jobTitles: [], departments
 
 type Standing = Omit<DirectoryDetail, 'employee' | 'code'>;
 
+// What a test can set up. Everything left out is empty.
+type Setup = {
+  rows?: DirectoryRow[];
+  total?: number;
+  counts?: FilterOptionCounts;
+  // Where findById looks employees up.
+  employees?: InMemoryEmployeeRepository;
+};
+
 // Does no filtering: search, filters and statistics are SQL, proven by the integration tests.
 // It returns what the test set up and remembers what it was asked.
 export class InMemoryEmployeeDirectory implements EmployeeDirectory {
@@ -49,24 +58,21 @@ export class InMemoryEmployeeDirectory implements EmployeeDirectory {
     groupMax: 3_100_000,
   };
 
-  constructor(
-    private readonly page: { rows: DirectoryRow[]; total: number } = { rows: [], total: 0 },
-    private readonly counts: FilterOptionCounts = noCounts,
-    private readonly employees = new InMemoryEmployeeRepository(),
-  ) {}
+  constructor(private readonly setup: Setup = {}) {}
 
   async findById(id: string) {
-    const found = await this.employees.findById(id);
+    const found = await this.setup.employees?.findById(id);
     return found ? { ...found, ...this.standing } : null;
   }
 
   async list(query: EmployeeListQuery) {
     this.listQuery = query;
-    return this.page;
+    const { rows = [], total = 0 } = this.setup;
+    return { rows, total };
   }
 
   async countByFilterOption(filters: EmployeeFilters) {
     this.countFilters = filters;
-    return this.counts;
+    return this.setup.counts ?? noCounts;
   }
 }

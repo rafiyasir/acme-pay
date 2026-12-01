@@ -21,7 +21,7 @@ const asha = Employee.create(
 
 function setUp() {
   const repository = new InMemoryEmployeeRepository();
-  const directory = new InMemoryEmployeeDirectory(undefined, undefined, repository);
+  const directory = new InMemoryEmployeeDirectory({ employees: repository });
   const getEmployee = new GetEmployee(directory);
   return { repository, directory, getEmployee };
 }

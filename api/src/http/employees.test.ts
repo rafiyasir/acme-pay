@@ -214,7 +214,7 @@ describe('GET /api/employees/:id', () => {
 
   it('rounds a group median ending in .5 half up', async () => {
     const employees = new InMemoryEmployeeRepository();
-    const directory = new InMemoryEmployeeDirectory(undefined, undefined, employees);
+    const directory = new InMemoryEmployeeDirectory({ employees });
     directory.standing = { ...directory.standing, groupMedian: 1_750_000.5 };
     const app = buildTestApp({
       createEmployee: new CreateEmployee(employees, { today: () => '2026-11-30' }),
