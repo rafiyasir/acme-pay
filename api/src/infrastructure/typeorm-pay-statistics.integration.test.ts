@@ -1,0 +1,60 @@
+import type { DataSource } from 'typeorm';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { group, storeEmployees } from '../../test/store-employees.js';
+import { connectTestDatabase, emptyTables } from '../../test/test-database.js';
+import type { EmployeeInput } from '../domain/employee.js';
+import { TypeormPayStatistics } from './typeorm-pay-statistics.js';
+
+let dataSource: DataSource;
+let statistics: TypeormPayStatistics;
+
+function store(...people: Partial<EmployeeInput>[]) {
+  return storeEmployees(dataSource, people);
+}
+
+// The only group of the stored employees.
+async function onlyGroup() {
+  const { groups } = await statistics.payBands();
+  expect(groups).toHaveLength(1);
+  return groups[0];
+}
+
+beforeAll(async () => {
+  dataSource = await connectTestDatabase();
+  statistics = new TypeormPayStatistics(dataSource);
+});
+
+beforeEach(async () => {
+  await emptyTables(dataSource);
+});
+
+afterAll(async () => {
+  await dataSource?.destroy();
+});
+
+describe('TypeormPayStatistics', () => {
+  it('gives headcount, min, max and average per job title and country', async () => {
+    await store(
+      ...group([100_000]),
+      ...group([200_000], { employmentType: 'part-time' }),
+      ...group([600_000], { employmentType: 'contractor' }),
+      ...group([80_000], { jobTitle: 'QA Engineer' }),
+      ...group([90_000, 90_001], { country: 'US' }),
+    );
+
+    const { groups } = await statistics.payBands();
+
+    expect(groups).toHaveLength(3);
+    expect(groups).toEqual(
+      expect.arrayContaining(
+        [
+          ['IN', 'Software Engineer', 3, 100_000, 600_000, 300_000],
+          ['IN', 'QA Engineer', 1, 80_000, 80_000, 80_000],
+          ['US', 'Software Engineer', 2, 90_000, 90_001, 90_000.5],
+        ].map(([country, jobTitle, headcount, min, max, average]) =>
+          expect.objectContaining({ country, jobTitle, headcount, min, max, average }),
+        ),
+      ),
+    );
+  });
+});
