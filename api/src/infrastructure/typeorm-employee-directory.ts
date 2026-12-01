@@ -1,5 +1,8 @@
 import type { DataSource } from 'typeorm';
-import type { EmployeeListQuery } from '../application/ports/employee-directory.js';
+import type {
+  EmployeeFilters,
+  EmployeeListQuery,
+} from '../application/ports/employee-directory.js';
 import { TITLE_DEPARTMENT, type Department, type JobTitle } from '../domain/job-titles.js';
 import { toStoredEmployee, type EmployeeRow } from './employee-schema.js';
 
@@ -16,13 +19,31 @@ const EMPLOYEE_COLUMNS = `
   employment_type AS "employmentType", hire_date::text AS "hireDate", salary
 `;
 
+// Builds the WHERE clause. Values are always passed as parameters, never put into the SQL text.
+function filterClause({ departments, jobTitles }: EmployeeFilters) {
+  const params: unknown[] = [];
+  const conditions: string[] = [];
+  const param = (value: unknown) => `$${params.push(value)}`;
+
+  if (departments.length > 0) {
+    conditions.push(`job_title = ANY(${param(titlesIn(departments))})`);
+  }
+  if (jobTitles.length > 0) {
+    conditions.push(`job_title = ANY(${param(jobTitles)})`);
+  }
+
+  const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  return { where, params };
+}
+
 export class TypeormEmployeeDirectory {
   constructor(private readonly dataSource: DataSource) {}
 
-  async list({ departments }: EmployeeListQuery) {
+  async list(query: EmployeeListQuery) {
+    const { where, params } = filterClause(query);
     const rows: EmployeeRow[] = await this.dataSource.query(
-      `SELECT ${EMPLOYEE_COLUMNS} FROM employees WHERE job_title = ANY($1)`,
-      [titlesIn(departments)],
+      `SELECT ${EMPLOYEE_COLUMNS} FROM employees ${where}`,
+      params,
     );
 
     return { rows: rows.map(toStoredEmployee) };
