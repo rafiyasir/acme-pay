@@ -24,7 +24,9 @@ export const createEmployeeBody = z.strictObject(
 );
 
 // A field left out is not changed.
-export const updateEmployeeBody = createEmployeeBody.partial();
+export const updateEmployeeBody = createEmployeeBody
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0, 'Send at least one field to change');
 
 // Checked here so that Postgres never receives text it cannot read as a UUID.
 export const employeeParams = z.object({ id: z.uuid() });
