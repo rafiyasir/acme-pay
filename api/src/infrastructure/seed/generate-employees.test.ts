@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Employee } from '../../domain/employee.js';
 import { generateEmployees } from './generate-employees.js';
+import { NAMES } from './seed-data.js';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -35,5 +36,15 @@ describe('generateEmployees', () => {
     const emails = employees.map((employee) => employee.email.toLowerCase());
 
     expect(new Set(emails).size).toBe(emails.length);
+  });
+
+  it('takes every name from the name lists of the country', () => {
+    const strangers = employees.filter(({ fullName, country }) => {
+      const [firstName, lastName] = fullName.split(' ');
+      const { first, last } = NAMES[country];
+      return !first.includes(firstName) || !last.includes(lastName);
+    });
+
+    expect(strangers).toEqual([]);
   });
 });
