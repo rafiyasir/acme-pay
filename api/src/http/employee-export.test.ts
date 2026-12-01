@@ -1,11 +1,12 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildTestApp } from '../../test/build-test-app.js';
 import {
   directoryRow,
   InMemoryEmployeeDirectory,
 } from '../../test/in-memory-employee-directory.js';
 import { ExportEmployees } from '../application/export-employees.js';
+import { logger } from '../logger.js';
 import { csvHeader } from './employee-csv.js';
 
 function appWith(directory: InMemoryEmployeeDirectory) {
@@ -13,6 +14,10 @@ function appWith(directory: InMemoryEmployeeDirectory) {
 }
 
 describe('GET /api/employees/export', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('returns 200 with a CSV file to download, and is not read as an id', async () => {
     const app = appWith(new InMemoryEmployeeDirectory());
 
@@ -118,5 +123,21 @@ describe('GET /api/employees/export', () => {
     expect(response.body).toEqual({
       error: { code: 'INTERNAL_ERROR', message: 'Something went wrong', details: [] },
     });
+  });
+
+  it('cuts the connection and logs the error when reading fails after the first batch', async () => {
+    const log = vi.spyOn(logger, 'error');
+    const failure = new Error('db is gone');
+    const directory = new InMemoryEmployeeDirectory({
+      batches: [[directoryRow()]],
+      exportFailure: failure,
+    });
+
+    const download = request(appWith(directory)).get('/api/employees/export');
+
+    await expect(download).rejects.toThrow();
+    await vi.waitFor(() =>
+      expect(log).toHaveBeenCalledExactlyOnceWith({ err: failure }, 'unexpected error'),
+    );
   });
 });
