@@ -50,7 +50,7 @@ Same setup as spec 04. Times are for the whole download.
 | `GET /api/employees/export` | 10,000 | 1,031 KB | 402 ms | 2.0 s |
 | `?country=IN&department=Engineering&sort=salary&order=desc` | 2,554 | 275 KB | 390 ms | 0.85 s |
 
-The statistics and the sort run once, for the first batch. Each batch of 1,000 rows is then one more round trip to the database, which is probably most of the rest (not measured separately); a larger batch is the first thing to try if it matters. An export holds one of the 5 pooled connections until the client has the file or leaves (spec 07b, decision 2).
+The statistics and the sort run once, for the first batch. Each batch of 1,000 rows is then one more round trip to the database, which is probably most of the rest (not measured separately); a larger batch is the first thing to try if it matters. An export holds one of the 5 pooled connections until the client has the file or leaves (spec 07b, decision 2), or until the database ends it: its transaction is idle while the client is not reading, and the Neon `test` branch has `idle_in_transaction_session_timeout` at 5 minutes (other branches not checked). The download then fails and the reason is logged.
 
 ## Frontend
 - Server-side pagination and filters, debounced search, query caching.

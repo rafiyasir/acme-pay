@@ -82,6 +82,11 @@ Added while building
 - [x] a client that leaves during a download is not logged as an error
 - [x] a client that leaves before the first batch is not logged as an error
 
+Added after review
+- [x] an export keeps the data as it was when it started, whatever changes in between
+- [x] a connection lost between two batches reports the database's reason
+- [x] a connection lost during a query reports the database's reason
+
 ## Implementation notes
 - `application/export-employees.ts`: takes batches from the read port and adds net salary, as `ListEmployees` does.
 - Port: `EmployeeDirectory.exportRows(query)` returns an `AsyncIterable` of row batches. The query is the list query without paging.
@@ -109,7 +114,7 @@ Added while building
 
 ## Decisions
 1. Rows are read through a SQL cursor in batches: no new dependency and one consistent snapshot. TypeORM `stream()` would need `pg-query-stream`, and `LIMIT`/`OFFSET` batches can skip or repeat rows if data changes meanwhile.
-2. No time limit on a slow download, although it holds one of the 5 pooled connections. There is a single HR user.
+2. The API sets no time limit on a slow download, although it holds one of the 5 pooled connections. There is a single HR user. The database does set one: a download that stalls for longer than `idle_in_transaction_session_timeout` (5 minutes on the Neon `test` branch) is cut. It is kept, because it frees the connection.
 3. The path is `/api/employees/export` and the file name `employees.csv`, with no date.
 4. Column headers are the words of L3, capitalised. Country is its code, since display names live in the web app (spec 04, decision 9).
 5. No employee code column, as L3 says.
