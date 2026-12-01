@@ -1,5 +1,7 @@
 import type { DataSource } from 'typeorm';
 import type { PayGroup } from '../application/ports/pay-statistics.js';
+import { COUNTRIES } from '../domain/countries.js';
+import { JOB_TITLES } from '../domain/job-titles.js';
 import { MIN_BAND_HEADCOUNT, scoredEmployees } from './scored-employees.js';
 
 // Leaves the value null for a group too small to show a band (P6).
@@ -26,7 +28,11 @@ export class TypeormPayStatistics {
   constructor(private readonly dataSource: DataSource) {}
 
   async payBands() {
-    const groups: PayGroup[] = await this.dataSource.query(GROUPS);
+    const groups: PayGroup[] = await this.dataSource.query(
+      `${GROUPS}
+       ORDER BY array_position($1::text[], country), array_position($2::text[], job_title)`,
+      [COUNTRIES, JOB_TITLES],
+    );
     return { countries: [], groups };
   }
 }
