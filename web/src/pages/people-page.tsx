@@ -30,7 +30,12 @@ export function PeoplePage() {
         {list.isPending && <TableSkeleton />}
         {list.isSuccess && (
           <>
-            <EmployeeTable employees={list.data.items} />
+            <EmployeeTable
+              employees={list.data.items}
+              sort={params.sort}
+              order={params.order}
+              onSort={(sort, order) => change({ sort, order })}
+            />
             <Pager
               page={list.data.page}
               pageSize={list.data.pageSize}

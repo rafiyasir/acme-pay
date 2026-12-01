@@ -1,35 +1,46 @@
 import type { ListedEmployee } from '@/api/employees';
 import { formatAmount } from '@/lib/format';
 import { COUNTRY_NAMES } from '@/lib/options';
+import type { SortField, SortOrder } from '@/lib/people-params';
 import { Avatar } from './avatar';
 import { DeltaPill } from './delta-pill';
 
-const columns = [
-  { label: 'Name' },
+interface Column {
+  label: string;
+  // Set only where the API can sort.
+  sort?: SortField;
+  isNumber?: boolean;
+}
+
+const columns: Column[] = [
+  { label: 'Name', sort: 'name' },
   { label: 'Job title' },
   { label: 'Department' },
   { label: 'Country' },
-  { label: 'Gross salary', isNumber: true },
+  { label: 'Gross salary', sort: 'salary', isNumber: true },
   { label: 'Net salary', isNumber: true },
-  { label: 'vs median', isNumber: true },
+  { label: 'vs median', sort: 'vsMedian', isNumber: true },
 ];
 
 const cell = 'border-b border-row-line px-2.5 py-2';
 
-export function EmployeeTable({ employees }: { employees: ListedEmployee[] }) {
+interface Sorting {
+  sort: SortField;
+  order: SortOrder;
+  onSort: (sort: SortField, order: SortOrder) => void;
+}
+
+export function EmployeeTable({
+  employees,
+  ...sorting
+}: { employees: ListedEmployee[] } & Sorting) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[860px] border-separate border-spacing-x-0 border-spacing-y-0.5">
         <thead>
           <tr>
             {columns.map((column) => (
-              <th
-                key={column.label}
-                scope="col"
-                className={`border-b-[1.5px] border-dotted border-line px-2.5 pt-[18px] pb-4 font-normal ${column.isNumber ? 'text-right' : 'text-left'}`}
-              >
-                {column.label}
-              </th>
+              <ColumnHeader key={column.label} column={column} {...sorting} />
             ))}
           </tr>
         </thead>
@@ -59,5 +70,34 @@ export function EmployeeTable({ employees }: { employees: ListedEmployee[] }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+function ColumnHeader({ column, sort, order, onSort }: { column: Column } & Sorting) {
+  const isSorted = column.sort === sort;
+  const nextOrder = isSorted && order === 'asc' ? 'desc' : 'asc';
+  const arrow = !isSorted ? '⇅' : order === 'asc' ? '↑' : '↓';
+
+  return (
+    <th
+      scope="col"
+      aria-sort={isSorted ? (order === 'asc' ? 'ascending' : 'descending') : undefined}
+      className={`border-b-[1.5px] border-dotted border-line px-2.5 py-2 font-normal whitespace-nowrap ${column.isNumber ? 'text-right' : 'text-left'}`}
+    >
+      {column.sort ? (
+        <button
+          type="button"
+          className="min-h-11"
+          onClick={() => onSort(column.sort!, nextOrder)}
+        >
+          <span aria-hidden="true" className="mr-1.5 text-sort-arrow">
+            {arrow}
+          </span>
+          {column.label}
+        </button>
+      ) : (
+        column.label
+      )}
+    </th>
   );
 }
