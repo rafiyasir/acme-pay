@@ -1,7 +1,11 @@
 import type { Country } from '../../domain/countries.js';
 import type { EmploymentType, JobTitle } from '../../domain/job-titles.js';
 
+export const EMPLOYEE_COUNT = 10_000;
+export const RANDOM_SEED = 20261130;
 export const FIRST_HIRE_DATE = '2015-01-01';
+// A fixed "today", so the same hire dates are generated and valid on every run.
+export const REFERENCE_DATE = '2026-11-30';
 
 // Percent of all employees in each country.
 export const COUNTRY_SHARES: Record<Country, number> = {

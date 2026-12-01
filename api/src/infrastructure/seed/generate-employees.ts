@@ -3,16 +3,14 @@ import { createRandom } from './random.js';
 import {
   BASE_SALARY,
   COUNTRY_SHARES,
+  EMPLOYEE_COUNT,
   EMPLOYMENT_TYPE_SHARES,
   FIRST_HIRE_DATE,
   JOB_TITLE_SHARES,
   NAMES,
+  RANDOM_SEED,
+  REFERENCE_DATE,
 } from './seed-data.js';
-
-const EMPLOYEE_COUNT = 10_000;
-const RANDOM_SEED = 20261130;
-// A fixed "today", so the same hire dates are valid on every run.
-const REFERENCE_DATE = '2026-11-30';
 
 // A version 4 UUID built from the seeded generator. The API rejects ids in any other shape.
 function randomUuid(random: () => number) {
