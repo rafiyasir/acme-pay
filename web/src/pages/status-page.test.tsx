@@ -34,4 +34,12 @@ describe('status page', () => {
 
     expect(screen.getByRole('status', { name: 'Loading status' })).toBeInTheDocument();
   });
+
+  it('says the server can take about a minute to wake up while loading', () => {
+    requestStaysPending();
+
+    renderStatusPage();
+
+    expect(screen.getByText('The server can take about a minute to wake up.')).toBeInTheDocument();
+  });
 });
