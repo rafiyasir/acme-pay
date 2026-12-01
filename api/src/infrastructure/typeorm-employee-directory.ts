@@ -71,14 +71,17 @@ function filterClause(filters: EmployeeFilters) {
   return { where, params };
 }
 
-// Group statistics cover the whole table, so search and filters never change a median (P3).
-const SCORED_EMPLOYEES = `
+// Group statistics cover every employee of a group, so search and filters never change a median (P3).
+// `groupCondition` may only leave out whole groups, never members of one.
+function scoredEmployees(groupCondition = '') {
+  return `
   WITH group_stats AS (
     SELECT job_title, country, count(*) AS headcount,
       percentile_cont(0.25) WITHIN GROUP (ORDER BY salary) AS p25,
       percentile_cont(0.5) WITHIN GROUP (ORDER BY salary) AS median,
       percentile_cont(0.75) WITHIN GROUP (ORDER BY salary) AS p75
     FROM employees
+    ${groupCondition}
     GROUP BY job_title, country
   ),
   scored AS (
@@ -97,6 +100,14 @@ const SCORED_EMPLOYEES = `
     JOIN group_stats USING (job_title, country)
   )
 `;
+}
+
+const SCORED_EMPLOYEES = scoredEmployees();
+
+// Postgres cannot tell the group from an id, so it is looked up to avoid computing every group.
+const SCORED_GROUP_OF_ID = scoredEmployees(
+  'WHERE (country, job_title) = (SELECT country, job_title FROM employees WHERE id = $1)',
+);
 
 type ScoredRow = EmployeeRow & Omit<DirectoryRow, keyof StoredEmployee>;
 
@@ -152,6 +163,14 @@ export class TypeormEmployeeDirectory implements EmployeeDirectory {
       jobTitles: JOB_TITLES.map((value) => ({ value, count: byTitle.get(value) ?? 0 })),
       departments: DEPARTMENTS.map((value) => ({ value, count: departmentCount(value) })),
     };
+  }
+
+  async findById(id: string) {
+    const rows: ScoredRow[] = await this.dataSource.query(
+      `${SCORED_GROUP_OF_ID} SELECT ${EMPLOYEE_COLUMNS} FROM scored WHERE id = $1`,
+      [id],
+    );
+    return toDirectoryRow(rows[0]);
   }
 
   async list(query: EmployeeListQuery) {
