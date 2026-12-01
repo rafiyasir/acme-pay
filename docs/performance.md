@@ -38,7 +38,7 @@ Same setup as spec 04.
 | `GET /api/pay-bands` | 134 ms |
 | `GET /api/pay-bands/group` (India, Software Engineer, 1,134 people) | 209 ms |
 
-The matrix computes the statistics of every group and of every country in two queries that run at the same time. A group request computes only its own group, in two queries that run one after the other, so that an empty group costs one. That is two round trips to the database, which explains why it is slower than the matrix; running them together is the first thing to change if it matters.
+The matrix computes the statistics of every group and of every country in two queries that run at the same time. A group request computes only its own group, in two queries that run one after the other, so that an empty group costs one. That is two round trips to the database, which is probably why it is slower than the matrix (not measured separately); running them together is the first thing to change if it matters.
 
 The seeded data has 172 outliers, at most 23 in one group, so a group's outliers are not paginated (spec 07, decision 4).
 
