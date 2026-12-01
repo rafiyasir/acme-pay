@@ -145,4 +145,12 @@ describe('TypeormEmployeeRepository', () => {
     expect(await repository.findById(asha.id)).toBeNull();
     expect(await repository.findById(ravi.id)).not.toBeNull();
   });
+
+  it('reports that there was nothing to delete for an unknown id', async () => {
+    await repository.add(newEmployee());
+
+    const deleted = await repository.delete('0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11');
+
+    expect(deleted).toBe(false);
+  });
 });
