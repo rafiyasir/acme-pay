@@ -134,6 +134,31 @@ describe('people table', () => {
 
     expect(address()).toHaveTextContent(/\/people\?country=IN&sort=salary$/);
   });
+
+  it.each(['Next page', 'Gross salary'])(
+    'keeps the headers, the pager and the focus on "%s" while the new view loads',
+    async (name) => {
+      // The first view answers, any other stays loading.
+      api.answer('/api/employees', (query) =>
+        query.size === 0
+          ? Response.json(employeePage({ items: tenEmployees(), total: 40 }))
+          : new Promise(() => {}),
+      );
+      const user = renderApp();
+      await screen.findByText('1–10 of 40');
+      const button = screen.getByRole('button', { name });
+
+      await user.click(button);
+
+      expect(screen.getByRole('status', { name: 'Loading employees' })).toBeInTheDocument();
+      expect(screen.queryByText('Employee 0')).not.toBeInTheDocument();
+      expect(screen.getByRole('columnheader', { name: 'Name' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Next page' })).toBeInTheDocument();
+      // The range of the old view would be wrong for the new one.
+      expect(screen.queryByText('1–10 of 40')).not.toBeInTheDocument();
+      expect(button).toHaveFocus();
+    },
+  );
 });
 
 describe('people states', () => {
@@ -168,7 +193,7 @@ describe('people states', () => {
     await user.click(await screen.findByRole('button', { name: 'Clear filters' }));
 
     expect(address()).toHaveTextContent(/\/people\?sort=salary&order=desc$/);
-    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(await screen.findByText('Employee 0')).toBeInTheDocument();
   });
 
   it('says the employees could not be loaded, in place of the table', async () => {
@@ -192,7 +217,7 @@ describe('people states', () => {
 
     await user.click(tryAgain);
 
-    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(await screen.findByText('Asha Rao')).toBeInTheDocument();
     expect(api.requestsTo('/api/employees')).toEqual([
       '/api/employees?country=IN&sort=salary',
       '/api/employees?country=IN&sort=salary',
