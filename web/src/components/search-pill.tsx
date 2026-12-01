@@ -26,6 +26,10 @@ export function SearchPill() {
   // The shortcut lives with the pill that announces it, so it works on every page.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      // With Shift or Alt it is another shortcut, or a typed character (AltGr).
+      if (event.shiftKey || event.altKey) {
+        return;
+      }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         onShortcut();
