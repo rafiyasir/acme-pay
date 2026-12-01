@@ -1,6 +1,6 @@
 # Spec 06: Gross to net
 
-- Status: approved
+- Status: done
 - Branch: feat/06-gross-to-net
 
 ## Goal
@@ -55,29 +55,29 @@ Out: any change to the list, `POST` or `PATCH` responses; the other group statis
 
 ## Test cases (red list)
 Domain (unit)
-- [ ] India: gross 1,840,000 INR gives TDS 10%, deduction 184,000, net 1,656,000 and monthly 138,000 (D1, D4)
-- [ ] United States: gross 100,000 USD gives withholding 12%, deduction 12,000, net 88,000 and monthly 7,333 (D2, D4, D5)
-- [ ] GB, DE, CA and SG have no rule: deduction 0, net equals gross (D3)
-- [ ] net monthly is rounded half up: 50,010 GBP gives 4,168 and 50,009 GBP gives 4,167 (D4, D5)
-- [ ] a very small salary gives a deduction and a monthly figure of 0 without an error: 4 INR (S4, D5)
+- [x] India: gross 1,840,000 INR gives TDS 10%, deduction 184,000, net 1,656,000 and monthly 138,000 (D1, D4)
+- [x] United States: gross 100,000 USD gives withholding 12%, deduction 12,000, net 88,000 and monthly 7,333 (D2, D4, D5)
+- [x] GB, DE, CA and SG have no rule: deduction 0, net equals gross (D3)
+- [x] net monthly is rounded half up: 50,010 GBP gives 4,168 and 50,009 GBP gives 4,167 (D4, D5)
+- [x] a very small salary gives a deduction and a monthly figure of 0 without an error: 4 INR (S4, D5)
 
 Use cases (unit, in-memory fake)
-- [ ] getting an employee returns the breakdown of their country with their standing and their group's headcount, min and max
-- [ ] getting an unknown id raises not found
+- [x] getting an employee returns the breakdown of their country with their standing and their group's headcount, min and max
+- [x] getting an unknown id raises not found
 
 Repository (integration)
-- [ ] finds one employee by id with the median of their job title and country only, whatever the employment type (P1, P3)
-- [ ] gives that employee the same median, vs median and position as their row in the list (P4, P8)
-- [ ] counts the group including the employee and gives its lowest and highest salary, ignoring other titles and countries (P1, P2)
-- [ ] a group of one has a headcount of 1, its own salary as median, min and max, and is `at` (P6)
-- [ ] returns nothing for an unknown id
+- [x] finds one employee by id with the median of their job title and country only, whatever the employment type (P1, P3)
+- [x] gives that employee the same median, vs median and position as their row in the list (P4, P8)
+- [x] counts the group including the employee and gives its lowest and highest salary, ignoring other titles and countries (P1, P2)
+- [x] a group of one has a headcount of 1, its own salary as median, min and max, and is `at` (P6)
+- [x] returns nothing for an unknown id
 
 API (Supertest, in-memory fake)
-- [ ] `GET /api/employees/:id` returns 200 with the employee fields, net salary, net monthly, deduction, group median, vs median, pay position and group headcount, min and max, with currencies (S2, DP2)
-- [ ] an employee in a country with no rule has `deduction` `null` and net equal to gross (D3)
-- [ ] a group median ending in .5 is rounded half up in the response
-- [ ] `POST` and `PATCH` responses do not have the new fields
-- [ ] `/api/docs.json` shows the new fields on `GET /api/employees/{id}`, with `deduction` nullable
+- [x] `GET /api/employees/:id` returns 200 with the employee fields, net salary, net monthly, deduction, group median, vs median, pay position and group headcount, min and max, with currencies (S2, DP2)
+- [x] an employee in a country with no rule has `deduction` `null` and net equal to gross (D3)
+- [x] a group median ending in .5 is rounded half up in the response
+- [x] `POST` and `PATCH` responses do not have the new fields
+- [x] `/api/docs.json` shows the new fields on `GET /api/employees/{id}`, with `deduction` nullable
 
 The existing 400 and 404 tests of `GET /api/employees/:id` must stay green.
 
@@ -98,10 +98,10 @@ The existing 400 and 404 tests of `GET /api/employees/:id` must stay green.
 6. After the merge: repeat step 2 on the deployed URL.
 
 ## Definition of done
-- [ ] Tests green, lint clean
-- [ ] Swagger updated
+- [x] Tests green, lint clean
+- [x] Swagger updated
 - [ ] Manual test passed
-- [ ] Docs updated (performance, architecture, ai-workflow; ADR if a decision needs one)
+- [x] Docs updated (performance, architecture, ai-workflow; ADR if a decision needs one)
 
 ## Decisions
 1. The breakdown is `{ name, percent, amount }`, `null` when there is no rule. The web app writes the labels.
