@@ -1,3 +1,6 @@
+import { once } from 'node:events';
+import type { AddressInfo } from 'node:net';
+import { setTimeout } from 'node:timers/promises';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildTestApp } from '../../test/build-test-app.js';
@@ -11,6 +14,22 @@ import { csvHeader } from './employee-csv.js';
 
 function appWith(directory: InMemoryEmployeeDirectory) {
   return buildTestApp({ exportEmployees: new ExportEmployees(directory) });
+}
+
+// Keeps sending batches until the reader stops.
+class EndlessDirectory extends InMemoryEmployeeDirectory {
+  stopped = false;
+
+  override async *exportRows() {
+    try {
+      while (true) {
+        await setTimeout(5);
+        yield [directoryRow()];
+      }
+    } finally {
+      this.stopped = true;
+    }
+  }
 }
 
 describe('GET /api/employees/export', () => {
@@ -139,5 +158,26 @@ describe('GET /api/employees/export', () => {
     await vi.waitFor(() =>
       expect(log).toHaveBeenCalledExactlyOnceWith({ err: failure }, 'unexpected error'),
     );
+  });
+
+  it('stops reading, and logs no error, when the client leaves during a download', async () => {
+    const log = vi.spyOn(logger, 'error');
+    const directory = new EndlessDirectory();
+    const server = appWith(directory).listen(0);
+    await once(server, 'listening');
+    const { port } = server.address() as AddressInfo;
+    const client = new AbortController();
+
+    const response = await fetch(`http://localhost:${port}/api/employees/export`, {
+      signal: client.signal,
+    });
+    await response.body!.getReader().read();
+    client.abort();
+
+    await vi.waitFor(() => expect(directory.stopped).toBe(true));
+    // The error handler runs just after the reading has stopped.
+    await setTimeout(20);
+    server.close();
+    expect(log).not.toHaveBeenCalled();
   });
 });
