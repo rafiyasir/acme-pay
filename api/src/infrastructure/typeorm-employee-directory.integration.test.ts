@@ -451,4 +451,12 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(rows.map((row) => row.groupMedian)).toEqual([200_000, 200_000, 200_000]);
   });
+
+  it('keeps the outlier limits when a search hides members of the group', async () => {
+    await store(...group([100_000, 100_000, 100_000, 100_000, 600_000]));
+
+    const names = await namesFor({ search: 'Paid 600000', outliersOnly: true });
+
+    expect(names).toEqual(['Paid 600000']);
+  });
 });
