@@ -39,4 +39,12 @@ describe('people table', () => {
       '+8%',
     ]);
   });
+
+  it('shows skeleton rows while the list is loading', () => {
+    api.answer('/api/employees', () => new Promise(() => {}));
+
+    renderApp();
+
+    expect(screen.getByRole('status', { name: 'Loading employees' })).toBeInTheDocument();
+  });
 });
