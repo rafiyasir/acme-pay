@@ -1,5 +1,6 @@
 import { CreateEmployee } from '../src/application/create-employee.js';
 import { GetEmployee } from '../src/application/get-employee.js';
+import { GetFilterOptions } from '../src/application/get-filter-options.js';
 import { ListEmployees } from '../src/application/list-employees.js';
 import { createApp, type AppDependencies } from '../src/http/app.js';
 import { InMemoryEmployeeDirectory } from './in-memory-employee-directory.js';
@@ -18,6 +19,7 @@ export function buildTestApp(overrides: Partial<AppDependencies> = {}) {
     createEmployee: new CreateEmployee(employees, clock),
     getEmployee: new GetEmployee(employees),
     listEmployees: new ListEmployees(new InMemoryEmployeeDirectory()),
+    getFilterOptions: new GetFilterOptions(new InMemoryEmployeeDirectory()),
     ...overrides,
   });
 }

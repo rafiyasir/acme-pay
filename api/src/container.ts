@@ -1,6 +1,7 @@
 import type { DataSource } from 'typeorm';
 import { CreateEmployee } from './application/create-employee.js';
 import { GetEmployee } from './application/get-employee.js';
+import { GetFilterOptions } from './application/get-filter-options.js';
 import { ListEmployees } from './application/list-employees.js';
 import { createApp } from './http/app.js';
 import { SystemClock } from './infrastructure/system-clock.js';
@@ -15,7 +16,16 @@ export function buildApp(dataSource: DataSource, webOrigin: string) {
   const createEmployee = new CreateEmployee(employees, new SystemClock());
   const getEmployee = new GetEmployee(employees);
 
-  const listEmployees = new ListEmployees(new TypeormEmployeeDirectory(dataSource));
+  const directory = new TypeormEmployeeDirectory(dataSource);
+  const listEmployees = new ListEmployees(directory);
+  const getFilterOptions = new GetFilterOptions(directory);
 
-  return createApp({ databaseHealth, webOrigin, createEmployee, getEmployee, listEmployees });
+  return createApp({
+    databaseHealth,
+    webOrigin,
+    createEmployee,
+    getEmployee,
+    listEmployees,
+    getFilterOptions,
+  });
 }

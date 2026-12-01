@@ -66,6 +66,20 @@ export const employeeListQuery = employeeListParams.transform((params) => ({
   pageSize: params.pageSize,
 }));
 
+export const filterOptionsQuery = z.object(filterParams).transform(toFilters);
+
+function optionCounts<Value extends string>(values: readonly Value[]) {
+  return z.array(z.object({ value: z.enum(values as Value[]), count: z.int() }));
+}
+
+export const filterOptionsResponse = z.object({
+  countries: optionCounts(countries),
+  jobTitles: optionCounts(jobTitles),
+  departments: optionCounts(DEPARTMENTS),
+});
+
+export type FilterOptionsResponse = z.infer<typeof filterOptionsResponse>;
+
 export const employeeListItem = employeeResponse.extend({
   netSalary: money,
   groupMedian: money,

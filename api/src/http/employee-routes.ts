@@ -1,11 +1,14 @@
 import { Router } from 'express';
 import type { CreateEmployee } from '../application/create-employee.js';
 import type { GetEmployee } from '../application/get-employee.js';
+import type { GetFilterOptions } from '../application/get-filter-options.js';
 import type { ListEmployees } from '../application/list-employees.js';
 import {
   employeeListQuery,
+  filterOptionsQuery,
   toListItem,
   type EmployeeListResponse,
+  type FilterOptionsResponse,
 } from './employee-list-schemas.js';
 import { createEmployeeBody, employeeParams, toEmployeeResponse } from './employee-schemas.js';
 
@@ -13,10 +16,11 @@ export interface EmployeeUseCases {
   createEmployee: CreateEmployee;
   getEmployee: GetEmployee;
   listEmployees: ListEmployees;
+  getFilterOptions: GetFilterOptions;
 }
 
 export function employeeRoutes(useCases: EmployeeUseCases) {
-  const { createEmployee, getEmployee, listEmployees } = useCases;
+  const { createEmployee, getEmployee, listEmployees, getFilterOptions } = useCases;
   const router = Router();
 
   router.get('/', async (req, res) => {
@@ -33,6 +37,14 @@ export function employeeRoutes(useCases: EmployeeUseCases) {
       .status(201)
       .location(`${req.baseUrl}/${created.employee.id}`)
       .json(toEmployeeResponse(created));
+  });
+
+  // Registered before /:id, which would otherwise read "filter-options" as an id.
+  router.get('/filter-options', async (req, res) => {
+    const body: FilterOptionsResponse = await getFilterOptions.execute(
+      filterOptionsQuery.parse(req.query),
+    );
+    res.json(body);
   });
 
   router.get('/:id', async (req, res) => {
