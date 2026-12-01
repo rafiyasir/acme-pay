@@ -125,6 +125,14 @@ function orderClause({ sort, order }: EmployeeListQuery) {
 export class TypeormEmployeeDirectory {
   constructor(private readonly dataSource: DataSource) {}
 
+  async countByFilterOption(filters: EmployeeFilters) {
+    const byCountry = await this.countBy('country', { ...filters, countries: [] });
+
+    return {
+      countries: COUNTRIES.map((value) => ({ value, count: byCountry.get(value) ?? 0 })),
+    };
+  }
+
   async list(query: EmployeeListQuery) {
     const { where, params } = filterClause(query);
     const [{ total }] = await this.dataSource.query(
@@ -140,5 +148,16 @@ export class TypeormEmployeeDirectory {
     );
 
     return { rows: rows.map(toDirectoryRow), total: total as number };
+  }
+
+  private async countBy(column: 'country' | 'job_title', filters: EmployeeFilters) {
+    const { where, params } = filterClause(filters);
+    const rows: { value: string; count: number }[] = await this.dataSource.query(
+      `${SCORED_EMPLOYEES}
+       SELECT ${column} AS value, count(*)::int AS count FROM scored ${where}
+       GROUP BY ${column}`,
+      params,
+    );
+    return new Map(rows.map(({ value, count }) => [value, count]));
   }
 }
