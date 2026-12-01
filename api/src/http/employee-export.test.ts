@@ -83,4 +83,11 @@ describe('GET /api/employees/export', () => {
     expect(response.status).toBe(200);
     expect(response.text).toBe(`${String.fromCharCode(0xfeff)}${csvHeader}`);
   });
+
+  it.each(['page', 'pageSize'])('returns 400 naming %s, which it does not accept', async (name) => {
+    const response = await request(buildTestApp()).get(`/api/employees/export?${name}=2`);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toMatchObject([{ field: name }]);
+  });
 });
