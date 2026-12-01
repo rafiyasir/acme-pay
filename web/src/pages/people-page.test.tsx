@@ -223,4 +223,14 @@ describe('people search', () => {
 
     await waitFor(() => expect(address()).toHaveTextContent(/search=rao&country=IN$/));
   });
+
+  it('fills the search box from the URL, also while the list is loading', () => {
+    api.answer('/api/employees', () => new Promise(() => {}));
+
+    renderApp('/people?search=rao');
+
+    const box = screen.getByRole('searchbox', { name: 'Search employees' });
+    expect(box).toHaveValue('rao');
+    expect(box).toBeEnabled();
+  });
 });
