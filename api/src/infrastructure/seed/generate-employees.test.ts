@@ -42,6 +42,17 @@ describe('generateEmployees', () => {
     expect(generateEmployees()).toEqual(employees);
   });
 
+  // Pinned values, so a change in the data between two days or two versions is noticed (SD1).
+  it('starts with the same known employee', () => {
+    expect(employees[0]).toMatchObject({
+      id: 'a5cd463c-19cb-4562-94b2-abdf0a1236b3',
+      fullName: 'Grace Hall',
+      email: 'grace.hall@acme.example',
+      hireDate: '2021-06-14',
+      salary: { amount: 157000 },
+    });
+  });
+
   it('gives every employee a different UUID', () => {
     const ids = employees.map((employee) => employee.id);
 
