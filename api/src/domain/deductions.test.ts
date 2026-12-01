@@ -21,4 +21,8 @@ describe('netSalary', () => {
 
     expect(netSalary(gross, country)).toEqual(gross);
   });
+
+  it('rounds the deduction half up, so net is gross minus a whole deduction', () => {
+    expect(netSalary(Money.of(1_005, 'INR'), 'IN')).toEqual(Money.of(904, 'INR'));
+  });
 });
