@@ -219,4 +219,19 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(rows.map((row) => row.groupMedian)).toEqual([200_000]);
   });
+
+  // Large INR salaries, so that multiplying them in SQL cannot overflow an integer unnoticed.
+  it('counts a salary within 2% of the median as at it, boundaries included', async () => {
+    await store(...group([29_399_999, 29_400_000, 30_000_000, 30_600_000, 30_600_001]));
+
+    const { rows } = await list();
+
+    expect(rows.map((row) => [row.employee.salary.amount, row.payPosition])).toEqual([
+      [29_399_999, 'below'],
+      [29_400_000, 'at'],
+      [30_000_000, 'at'],
+      [30_600_000, 'at'],
+      [30_600_001, 'above'],
+    ]);
+  });
 });
