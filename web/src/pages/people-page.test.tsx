@@ -150,4 +150,20 @@ describe('people states', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
+
+  it('removes search, filters and page on "Clear filters", and keeps the sort', async () => {
+    api.answer('/api/employees', (query) =>
+      Response.json(
+        employeePage(query.has('search') ? { items: [], total: 0 } : { items: tenEmployees() }),
+      ),
+    );
+    const user = renderApp(
+      '/people?search=smith&country=DE&outliersOnly=true&sort=salary&order=desc',
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Clear filters' }));
+
+    expect(address()).toHaveTextContent(/\/people\?sort=salary&order=desc$/);
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+  });
 });
