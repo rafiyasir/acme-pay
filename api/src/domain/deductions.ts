@@ -18,6 +18,7 @@ export function grossToNet(gross: Money, country: Country) {
     rule: DEDUCTION_RULES[country] ?? null,
     deductionAmount: gross.amount - netAnnual.amount,
     netAnnual,
-    netMonthly: Math.floor(netAnnual.amount / 12),
+    // D5: half up, which is what Math.round does for a positive number.
+    netMonthly: Math.round(netAnnual.amount / 12),
   };
 }
