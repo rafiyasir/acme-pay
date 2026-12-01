@@ -258,6 +258,20 @@ describe('GET /api/employees/:id', () => {
   });
 });
 
+describe('Responses to creating and updating', () => {
+  it('do not have the net pay or group fields of a single employee', async () => {
+    const app = buildTestApp();
+    const created = await request(app).post('/api/employees').send(validBody);
+    const updated = await request(app)
+      .patch(`/api/employees/${created.body.id}`)
+      .send({ fullName: 'Asha Iyer' });
+
+    const spec02Fields = ['id', 'code', 'department', ...Object.keys(validBody)].sort();
+    expect(Object.keys(created.body).sort()).toEqual(spec02Fields);
+    expect(Object.keys(updated.body).sort()).toEqual(spec02Fields);
+  });
+});
+
 // Creates an employee and returns the app together with that employee's path.
 async function appWithAsha(changes: Partial<typeof validBody> = {}) {
   const app = buildTestApp();
