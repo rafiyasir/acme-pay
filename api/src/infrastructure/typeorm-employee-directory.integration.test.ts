@@ -256,4 +256,15 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(names).toEqual(['Paid 125001', 'Paid 84999']);
   });
+
+  it('reports no outliers in a group of 4, and finds one in a group of 5', async () => {
+    await store(
+      ...group([100_000, 100_000, 100_000, 500_000], { jobTitle: 'QA Engineer' }),
+      ...group([100_000, 100_000, 100_000, 100_000, 600_000]),
+    );
+
+    const names = await namesFor({ outliersOnly: true });
+
+    expect(names).toEqual(['Paid 600000']);
+  });
 });
