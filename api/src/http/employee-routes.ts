@@ -72,6 +72,9 @@ export function employeeRoutes(useCases: EmployeeUseCases) {
     // Read before anything is sent, so that a failing database still gets a proper error response.
     const first = await pieces.next();
     try {
+      // The client may have left during that first read.
+      if (res.destroyed) return;
+
       res.set({
         'Content-Type': 'text/csv; charset=utf-8',
         'Content-Disposition': 'attachment; filename="employees.csv"',
