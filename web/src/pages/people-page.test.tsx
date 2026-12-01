@@ -435,3 +435,18 @@ describe('people filters', () => {
     expect(screen.getByRole('button', { name: 'Apply' })).toBeInTheDocument();
   });
 });
+
+describe('headcount bar', () => {
+  const bar = () => screen.findByRole('img', { name: /^Headcount by country/ });
+
+  it('shows the share of each country, all of them in its label, beside a Pay bands link', async () => {
+    renderApp();
+
+    expect(await bar()).toHaveAccessibleName(
+      'Headcount by country: India 41%, United States 23%, United Kingdom 12%, Germany 10%, ' +
+        'Canada 8%, Singapore 6%',
+    );
+    expect((await bar()).textContent).toBe('India41%United States23%UK12%Germany10%Canada8%SG6%');
+    expect(screen.getByRole('link', { name: 'Pay bands ↗' })).toHaveAttribute('href', '/pay-bands');
+  });
+});
