@@ -57,4 +57,10 @@ describe('TypeormPayStatistics', () => {
       ),
     );
   });
+
+  it('interpolates P25, median and P75', async () => {
+    await store(...group([100_000, 200_000, 300_000, 400_000, 500_000, 600_000]));
+
+    expect(await onlyGroup()).toMatchObject({ p25: 225_000, median: 350_000, p75: 475_000 });
+  });
 });
