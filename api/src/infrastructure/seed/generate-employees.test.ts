@@ -94,4 +94,21 @@ describe('generateEmployees', () => {
       expect(spread, `${jobTitle} in ${country}`).toBeGreaterThan(0);
     }
   });
+
+  it('makes between 0.5% and 3% of employees outliers, both high and low', () => {
+    let high = 0;
+    let low = 0;
+    for (const { salaries } of pairs) {
+      const p25 = percentile(salaries, 0.25);
+      const p75 = percentile(salaries, 0.75);
+      const reach = 1.5 * (p75 - p25);
+      high += salaries.filter((salary) => salary > p75 + reach).length;
+      low += salaries.filter((salary) => salary < p25 - reach).length;
+    }
+
+    expect(high).toBeGreaterThan(0);
+    expect(low).toBeGreaterThan(0);
+    expect((high + low) / employees.length).toBeGreaterThanOrEqual(0.005);
+    expect((high + low) / employees.length).toBeLessThanOrEqual(0.03);
+  });
 });
