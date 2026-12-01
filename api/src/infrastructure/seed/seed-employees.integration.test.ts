@@ -1,6 +1,7 @@
 import type { DataSource } from 'typeorm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { connectTestDatabase, emptyTables } from '../../../test/test-database.js';
+import { TypeormEmployeeRepository } from '../typeorm-employee-repository.js';
 import { generateEmployees } from './generate-employees.js';
 import { seedEmployees } from './seed-employees.js';
 
@@ -30,5 +31,17 @@ describe('seedEmployees', () => {
       FROM employees
     `);
     expect(stored).toEqual({ count: 10_000, codes: 10_000, first: 'EMP-00001', last: 'EMP-10000' });
+  });
+
+  it('stores employees that read back equal to the generated ones', async () => {
+    const some = employees.slice(0, 3);
+
+    await seedEmployees(dataSource, some);
+
+    const repository = new TypeormEmployeeRepository(dataSource);
+    for (const employee of some) {
+      const found = await repository.findById(employee.id);
+      expect(found?.employee).toEqual(employee);
+    }
   });
 });
