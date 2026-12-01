@@ -14,6 +14,10 @@ Salary management for ACME's HR manager: manage 10,000 employees across 6 countr
 | [Specs](docs/specs/) | How the work was sliced and built |
 | [AI workflow](docs/ai-workflow.md) | How AI was used, and where it was corrected |
 
+## Following the history
+
+Each finished spec is tagged `spec-NN` on its merge commit, so you can browse the project as it stood then or compare two specs. Merged branches are deleted. Their commits stay in `main` (merge commits, never squash) and in the closed pull requests.
+
 ## Run it locally
 
 Needs Node 24 (`.nvmrc`) and pnpm 10 (`corepack enable` picks the right version).
