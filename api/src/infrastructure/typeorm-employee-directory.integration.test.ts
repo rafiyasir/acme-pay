@@ -586,4 +586,12 @@ describe('TypeormEmployeeDirectory', () => {
       'EMP-00005',
     ]);
   });
+
+  it('exports the median of the whole group when filters hide members', async () => {
+    await store(...group([100_000, 200_000, 600_000]));
+
+    const exported = (await exportBatches({ search: 'Paid 600000' })).flat();
+
+    expect(exported.map((row) => row.groupMedian)).toEqual([200_000]);
+  });
 });
