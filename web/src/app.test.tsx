@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 import { fakeApi } from './test/fake-api';
 
@@ -113,5 +113,18 @@ describe('search shortcut', () => {
 
     expect(await screen.findByRole('searchbox', { name: 'Search employees' })).toHaveFocus();
     expect(screen.getByLabelText('Current path')).toHaveTextContent('/people');
+  });
+
+  it.each([
+    ['MacIntel', '⌘K'],
+    ['iPad', '⌘K'],
+    ['Win32', 'Ctrl K'],
+    ['Linux x86_64', 'Ctrl K'],
+  ])('labels the pill on %s as %s', (platform, label) => {
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
+
+    renderApp('/people');
+
+    expect(screen.getByRole('button', { name: /^Search/ })).toHaveTextContent(`Search ${label}`);
   });
 });
