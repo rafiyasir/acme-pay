@@ -11,6 +11,11 @@ function appWith(directory: InMemoryEmployeeDirectory) {
   return buildTestApp({ listEmployees: new ListEmployees(directory) });
 }
 
+function fieldsOf(response: request.Response) {
+  const details: { field: string }[] = response.body.error.details;
+  return details.map((detail) => detail.field);
+}
+
 describe('GET /api/employees', () => {
   it('returns 200 with the items, page 1, page size 10 and the total', async () => {
     const directory = new InMemoryEmployeeDirectory({ rows: [directoryRow()], total: 42 });
@@ -71,5 +76,19 @@ describe('GET /api/employees', () => {
       page: 2,
       pageSize: 25,
     });
+  });
+
+  it('accepts a page size of 100', async () => {
+    const response = await request(buildTestApp()).get('/api/employees?pageSize=100');
+
+    expect(response.status).toBe(200);
+    expect(response.body.pageSize).toBe(100);
+  });
+
+  it.each(['101', '0', 'ten', ''])('returns 400 naming pageSize for "%s"', async (pageSize) => {
+    const response = await request(buildTestApp()).get(`/api/employees?pageSize=${pageSize}`);
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual(['pageSize']);
   });
 });
