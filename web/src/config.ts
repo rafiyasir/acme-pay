@@ -12,3 +12,6 @@ export function readConfig(env: Record<string, unknown>) {
   // Request paths start with a slash, so a trailing one here would double it.
   return { apiUrl: result.data.VITE_API_URL.replace(/\/+$/, '') };
 }
+
+// Read when the app loads, so a wrong setting fails at startup and not on the first request.
+export const config = readConfig(import.meta.env);

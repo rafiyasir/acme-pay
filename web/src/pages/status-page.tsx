@@ -1,9 +1,13 @@
+import { useQuery } from '@tanstack/react-query';
+import { fetchHealth } from '@/api/health';
 import { PageTitle } from '@/components/page-title';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const rows = ['API', 'Database'];
 
 export function StatusPage() {
+  useQuery({ queryKey: ['health'], queryFn: fetchHealth });
+
   return (
     <>
       <PageTitle>Status</PageTitle>
