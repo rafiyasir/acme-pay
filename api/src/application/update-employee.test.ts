@@ -39,4 +39,12 @@ describe('UpdateEmployee', () => {
     });
     expect(await repository.findById(id)).toEqual(updated);
   });
+
+  it('changes the department with the job title', async () => {
+    const { updateEmployee, id } = await setUp();
+
+    const updated = await updateEmployee.execute(id, { jobTitle: 'Product Manager' });
+
+    expect(updated.employee.department).toBe('Product');
+  });
 });
