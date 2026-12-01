@@ -4,6 +4,7 @@ import { fetchEmployees } from '@/api/employees';
 import { EmployeeTable } from '@/components/employee-table';
 import { EmptyResults } from '@/components/empty-results';
 import { ErrorBanner } from '@/components/error-banner';
+import { HeadcountBar } from '@/components/headcount-bar';
 import { NotchedPanel } from '@/components/notched-panel';
 import { PageTitle } from '@/components/page-title';
 import { Pager } from '@/components/pager';
@@ -33,6 +34,7 @@ export function PeoplePage() {
   return (
     <>
       <PageTitle>People</PageTitle>
+      <HeadcountBar />
       <NotchedPanel
         label="Employees"
         tab={
