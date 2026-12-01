@@ -284,4 +284,14 @@ describe('PATCH /api/employees/:id', () => {
     expect(response.status).toBe(400);
     expect(fieldsOf(response)).toEqual(['salary']);
   });
+
+  it("returns 400 naming salary above the cap of the employee's currency", async () => {
+    const { app, path } = await appWithAsha({ country: 'US', salary: 120_000 });
+
+    // Far below the INR cap, so only the USD cap can reject it.
+    const response = await request(app).patch(path).send({ salary: 2_000_001 });
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual(['salary']);
+  });
 });
