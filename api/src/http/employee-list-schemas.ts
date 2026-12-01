@@ -57,8 +57,20 @@ export const employeeListParams = z.strictObject({
   ...filterParams,
   sort: z.enum(SORT_FIELDS).default('name'),
   order: z.enum(SORT_ORDERS).default('asc'),
-  page: z.coerce.number().int().min(1).default(1).openapi({ type: 'integer' }),
-  pageSize: z.coerce.number().int().min(1).max(100).default(10).openapi({ type: 'integer' }),
+  // The docs do not take the limits from a coerced number, so they are repeated for them.
+  page: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(1)
+    .openapi({ type: 'integer', minimum: 1, default: 1 }),
+  pageSize: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .default(10)
+    .openapi({ type: 'integer', minimum: 1, maximum: 100, default: 10 }),
 });
 
 export const employeeListQuery = employeeListParams.transform((params) => ({
