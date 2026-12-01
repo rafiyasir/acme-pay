@@ -47,4 +47,10 @@ describe('people URL parameters', () => {
       expect(writePeopleParams(params).toString()).toBe('');
     },
   );
+
+  it('trims the search, as the API does', () => {
+    const params = readPeopleParams(new URLSearchParams('search=+rao+&page=3'));
+
+    expect(writePeopleParams(params).toString()).toBe('search=rao&page=3');
+  });
 });

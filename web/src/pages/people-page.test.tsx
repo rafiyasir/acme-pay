@@ -290,6 +290,16 @@ describe('people search', () => {
 
     expect(address()).toHaveTextContent('/people?search=rao&outliersOnly=true');
   });
+
+  it('keeps the page of a link with spaces around its search', async () => {
+    api.list({ items: tenEmployees(), page: 3, total: 40 });
+    renderApp('/people?search=rao%20&page=3');
+
+    await wait(1000);
+
+    expect(address()).toHaveTextContent('page=3');
+    expect(searches()).toEqual(['/api/employees?search=rao&page=3']);
+  });
 });
 
 describe('people filters', () => {
