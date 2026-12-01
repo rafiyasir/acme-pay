@@ -47,7 +47,9 @@ describe('status page', () => {
 
     renderStatusPage();
 
-    expect(screen.getByText('The server can take about a minute to wake up.')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading status' })).toHaveTextContent(
+      'The server can take about a minute to wake up.',
+    );
   });
 
   it('requests /api/health on the configured API address', () => {
