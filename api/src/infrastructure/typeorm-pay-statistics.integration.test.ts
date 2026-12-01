@@ -155,4 +155,19 @@ describe('TypeormPayStatistics', () => {
       { country: 'US', headcount: 1, totalPayroll: 90_000 },
     ]);
   });
+
+  it('gives min, max, average and median per country across its job titles', async () => {
+    await store(
+      ...group([100_000, 200_000]),
+      ...group([600_000], { jobTitle: 'QA Engineer' }),
+      ...group([90_000, 90_001], { country: 'US' }),
+    );
+
+    const { countries } = await statistics.payBands();
+
+    expect(countries).toMatchObject([
+      { country: 'IN', min: 100_000, max: 600_000, average: 300_000, median: 200_000 },
+      { country: 'US', min: 90_000, max: 90_001, average: 90_000.5, median: 90_000.5 },
+    ]);
+  });
 });
