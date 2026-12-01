@@ -22,4 +22,10 @@ describe('people URL parameters', () => {
     });
     expect(writePeopleParams(params).toString()).toBe(query);
   });
+
+  it('writes no defaults to the URL', () => {
+    const params = readPeopleParams(new URLSearchParams());
+
+    expect(writePeopleParams(params).toString()).toBe('');
+  });
 });
