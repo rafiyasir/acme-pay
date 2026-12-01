@@ -211,4 +211,12 @@ describe('TypeormEmployeeDirectory', () => {
       [2_000_000, 1_300_000, 53.8],
     ]);
   });
+
+  it('keeps the group median when search or filters hide members of the group', async () => {
+    await store(...group([100_000, 200_000, 600_000]));
+
+    const { rows } = await list({ search: 'Paid 600000' });
+
+    expect(rows.map((row) => row.groupMedian)).toEqual([200_000]);
+  });
 });
