@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { fetchEmployees } from '@/api/employees';
 import { EmployeeTable } from '@/components/employee-table';
 import { PageTitle } from '@/components/page-title';
+import { TableSkeleton } from '@/components/table-skeleton';
 import { readPeopleParams } from '@/lib/people-params';
 
 export function PeoplePage() {
@@ -17,11 +18,10 @@ export function PeoplePage() {
   return (
     <>
       <PageTitle>People</PageTitle>
-      {list.isSuccess && (
-        <div className="rounded-[26px] bg-surface px-[18px] pt-2.5 pb-3.5">
-          <EmployeeTable employees={list.data.items} />
-        </div>
-      )}
+      <div className="rounded-[26px] bg-surface px-[18px] pt-2.5 pb-3.5">
+        {list.isPending && <TableSkeleton />}
+        {list.isSuccess && <EmployeeTable employees={list.data.items} />}
+      </div>
     </>
   );
 }
