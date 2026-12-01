@@ -30,15 +30,25 @@ export function readPeopleParams(query: URLSearchParams): PeopleParams {
 export function writePeopleParams(params: PeopleParams) {
   const query = new URLSearchParams();
 
-  query.set('search', params.search);
+  if (params.search) {
+    query.set('search', params.search);
+  }
   for (const filter of LIST_FILTERS) {
     for (const value of params[filter]) {
       query.append(filter, value);
     }
   }
-  query.set('outliersOnly', String(params.outliersOnly));
-  query.set('sort', params.sort);
-  query.set('order', params.order);
-  query.set('page', String(params.page));
+  if (params.outliersOnly) {
+    query.set('outliersOnly', 'true');
+  }
+  if (params.sort !== 'name') {
+    query.set('sort', params.sort);
+  }
+  if (params.order !== 'asc') {
+    query.set('order', params.order);
+  }
+  if (params.page !== 1) {
+    query.set('page', String(params.page));
+  }
   return query;
 }
