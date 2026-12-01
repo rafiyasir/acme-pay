@@ -100,7 +100,7 @@ function toDirectoryDetail(row: DetailRow): DirectoryDetail {
   return { ...toDirectoryRow(scoredRow), groupHeadcount, groupMin, groupMax };
 }
 
-const SORT_COLUMNS: Record<EmployeeListQuery['sort'], string> = {
+const SORT_COLUMNS: Record<EmployeeExportQuery['sort'], string> = {
   name: 'lower(full_name)',
   hireDate: 'hire_date',
   salary: 'salary',
@@ -112,7 +112,7 @@ const COUNTRIES_BY_CURRENCY = COUNTRIES.toSorted((a, b) =>
 );
 
 function orderClause(
-  { sort, order }: EmployeeListQuery,
+  { sort, order }: EmployeeExportQuery,
   param: ReturnType<typeof placeholdersFor>,
 ) {
   const direction = order === 'desc' ? 'DESC' : 'ASC';
@@ -183,13 +183,14 @@ export class TypeormEmployeeDirectory implements EmployeeDirectory {
   // A cursor reads one result bit by bit: all batches see the same data, and only one is in memory.
   async *exportRows(query: EmployeeExportQuery) {
     const { where, params } = filterClause(query);
+    const orderBy = orderClause(query, placeholdersFor(params));
     const runner = this.dataSource.createQueryRunner();
     try {
       // A cursor only lives inside a transaction.
       await runner.startTransaction();
       await runner.query(
         `DECLARE export_rows NO SCROLL CURSOR FOR
-         ${SCORED_EMPLOYEES} SELECT ${EMPLOYEE_COLUMNS} FROM scored ${where} ORDER BY code`,
+         ${SCORED_EMPLOYEES} SELECT ${EMPLOYEE_COLUMNS} FROM scored ${where} ${orderBy}`,
         params,
       );
       while (true) {
