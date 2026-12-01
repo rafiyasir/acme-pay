@@ -8,9 +8,15 @@ function asText(value: string) {
   return FORMULA_START.test(value) ? `'${value}` : value;
 }
 
+// A value that could be read as a separator or a line end is quoted, with its quotes doubled.
+function quoted(value: string | number) {
+  const written = String(value);
+  return /[",\r\n]/.test(written) ? `"${written.replaceAll('"', '""')}"` : written;
+}
+
 // Every row ends with CRLF, the line ending of CSV (RFC 4180).
 function csvLine(values: (string | number)[]) {
-  return `${values.join(',')}\r\n`;
+  return `${values.map(quoted).join(',')}\r\n`;
 }
 
 export const csvHeader = csvLine([
