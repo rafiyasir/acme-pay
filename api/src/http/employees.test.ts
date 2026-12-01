@@ -205,3 +205,30 @@ describe('GET /api/employees/:id', () => {
     expect(fieldsOf(response)).toEqual(['id']);
   });
 });
+
+// Creates an employee and returns the app together with that employee's path.
+async function appWithAsha(changes: Partial<typeof validBody> = {}) {
+  const app = buildTestApp();
+  const created = await request(app)
+    .post('/api/employees')
+    .send({ ...validBody, ...changes });
+  return { app, path: `/api/employees/${created.body.id}` };
+}
+
+describe('PATCH /api/employees/:id', () => {
+  it('returns 200 with the updated employee, which a following GET returns too', async () => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app).patch(path).send({ jobTitle: 'Product Manager' });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      fullName: 'Asha Rao',
+      jobTitle: 'Product Manager',
+      department: 'Product',
+      salary: { amount: 1_840_000, currency: 'INR' },
+    });
+    const found = await request(app).get(path);
+    expect(found.body).toEqual(response.body);
+  });
+});
