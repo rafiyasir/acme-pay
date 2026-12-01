@@ -1,6 +1,6 @@
 # Spec 07b: CSV export of the filtered employee list
 
-- Status: approved
+- Status: done
 - Branch: feat/07b-csv-export
 
 ## Goal
@@ -48,38 +48,39 @@ Asha Rao,asha.rao@acme.example,Software Engineer,Engineering,IN,INR,1840000,1656
 
 ## Test cases (red list)
 CSV formatting (unit)
-- [ ] the header row has the ten columns of L3 in order
-- [ ] an employee becomes one row with department, country code, currency, gross, net, vs median and hire date (L3)
-- [ ] amounts are plain integers, with no digit grouping or currency symbol, for an INR salary in lakhs (L4)
-- [ ] a negative vs median is written as a number, without a `'`
-- [ ] a text value starting with `=`, `+`, `-` or `@` is prefixed with `'` (L4)
-- [ ] a value with a comma, a double quote or a line break is quoted, with quotes doubled
-- [ ] a prefixed value that also needs quoting gets the `'` inside the quotes
+- [x] the header row has the ten columns of L3 in order
+- [x] an employee becomes one row with department, country code, currency, gross, net, vs median and hire date (L3)
+- [x] amounts are plain integers, with no digit grouping or currency symbol, for an INR salary in lakhs (L4)
+- [x] a negative vs median is written as a number, without a `'`
+- [x] a text value starting with `=`, `+`, `-` or `@` is prefixed with `'` (L4)
+- [x] a value with a comma, a double quote or a line break is quoted, with quotes doubled
+- [x] a prefixed value that also needs quoting gets the `'` inside the quotes
 
 Use case (unit, in-memory fake)
-- [ ] exporting yields every row of every batch, in order, each with the net salary of its country
+- [x] exporting yields every row of every batch, in order, each with the net salary of its country
 
 Repository (integration)
-- [ ] export returns every matching employee across more than one batch, with none repeated or missing (L3)
-- [ ] export applies search and filters together, and returns the same rows as the list (L1, L3)
-- [ ] export returns the rows in the requested sort order, ties by code, also across batches
-- [ ] an exported row has the median of its whole group when filters hide members (P3)
-- [ ] export of a filter that matches nobody returns no rows
-- [ ] a reader that stops after the first batch releases the database connection
+- [x] export returns every matching employee across more than one batch, with none repeated or missing (L3)
+- [x] export applies search and filters together, and returns the same rows as the list (L1, L3)
+- [x] export returns the rows in the requested sort order, ties by code, also across batches
+- [x] an exported row has the median of its whole group when filters hide members (P3)
+- [x] export of a filter that matches nobody returns no rows
+- [x] a reader that stops after the first batch releases the database connection
 
 API (Supertest, in-memory fake)
-- [ ] `GET /api/employees/export` returns 200 with the CSV content type and attachment file name, and is not read as an id
-- [ ] the body starts with a byte order mark, then the header and one CRLF-ended row per employee, non-ASCII names intact
-- [ ] search, filters and sort are passed on, with the defaults of the list when absent
-- [ ] no matching employee gives the header row only
-- [ ] `page` and `pageSize` return 400 naming them
-- [ ] a value outside the allowed list returns 400 naming the parameter
-- [ ] a failure before the first row returns 500 `INTERNAL_ERROR` in the standard shape
-- [ ] a failure after the first batch cuts the connection and is logged
-- [ ] `/api/docs.json` lists the endpoint with its parameters, a `text/csv` response and the error responses
+- [x] `GET /api/employees/export` returns 200 with the CSV content type and attachment file name, and is not read as an id
+- [x] the body starts with a byte order mark, then the header and one CRLF-ended row per employee, non-ASCII names intact
+- [x] search, filters and sort are passed on, with the defaults of the list when absent
+- [x] no matching employee gives the header row only
+- [x] `page` and `pageSize` return 400 naming them
+- [x] a value outside the allowed list returns 400 naming the parameter
+- [x] a failure before the first row returns 500 `INTERNAL_ERROR` in the standard shape
+- [x] a failure after the first batch cuts the connection and is logged
+- [x] `/api/docs.json` lists the endpoint with its parameters, a `text/csv` response and the error responses
 
 Added while building
-- [ ] a client that leaves during a download is not logged as an error
+- [x] a client that leaves during a download is not logged as an error
+- [x] a client that leaves before the first batch is not logged as an error
 
 ## Implementation notes
 - `application/export-employees.ts`: takes batches from the read port and adds net salary, as `ListEmployees` does.
@@ -101,10 +102,10 @@ Added while building
 8. After the merge: repeat step 2 on the deployed URL.
 
 ## Definition of done
-- [ ] Tests green (unit and integration), lint clean
-- [ ] Swagger updated
+- [x] Tests green (unit and integration), lint clean
+- [x] Swagger updated
 - [ ] Manual test passed
-- [ ] Docs updated (performance, architecture, ai-workflow; ADR if a decision needs one)
+- [x] Docs updated (performance, architecture, ai-workflow; ADR if a decision needs one)
 
 ## Decisions
 1. Rows are read through a SQL cursor in batches: no new dependency and one consistent snapshot. TypeORM `stream()` would need `pg-query-stream`, and `LIMIT`/`OFFSET` batches can skip or repeat rows if data changes meanwhile.
