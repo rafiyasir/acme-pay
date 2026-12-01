@@ -479,7 +479,6 @@ describe('TypeormEmployeeDirectory', () => {
     expect(found?.groupMedian).toBe(200_000);
   });
 
-
   it('gives one employee the same median, vs median and position as the list', async () => {
     await store(
       ...group([100_000, 203_000, 200_000, 300_001]),
@@ -491,7 +490,6 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(found).toMatchObject(rows);
   });
-
 
   it('counts the whole group and gives its lowest and highest salary', async () => {
     const [, secondId] = await store(
@@ -505,7 +503,6 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(found).toMatchObject({ groupHeadcount: 3, groupMin: 100_000, groupMax: 600_000 });
   });
-
 
   it('treats a group of one as its own median, min and max', async () => {
     const [id] = await store({ salary: 150_000 });
@@ -521,7 +518,6 @@ describe('TypeormEmployeeDirectory', () => {
       payPosition: 'at',
     });
   });
-
 
   it('finds nothing for an unknown id', async () => {
     await store({});
