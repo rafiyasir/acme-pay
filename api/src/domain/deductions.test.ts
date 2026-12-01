@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { netSalary } from './deductions.js';
+import { grossToNet, netSalary } from './deductions.js';
 import { Money } from './money.js';
 
 describe('netSalary', () => {
@@ -24,5 +24,18 @@ describe('netSalary', () => {
 
   it('rounds the deduction half up, so net is gross minus a whole deduction', () => {
     expect(netSalary(Money.of(1_005, 'INR'), 'IN')).toEqual(Money.of(904, 'INR'));
+  });
+});
+
+describe('grossToNet', () => {
+  it('breaks an Indian salary into TDS of 10%, net annual and net monthly', () => {
+    const breakdown = grossToNet(Money.of(1_840_000, 'INR'), 'IN');
+
+    expect(breakdown).toEqual({
+      rule: { name: 'TDS', percent: 10 },
+      deductionAmount: 184_000,
+      netAnnual: Money.of(1_656_000, 'INR'),
+      netMonthly: 138_000,
+    });
   });
 });
