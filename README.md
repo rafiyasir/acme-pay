@@ -27,12 +27,16 @@ Needs Node 24 (`.nvmrc`) and pnpm 10 (`corepack enable` picks the right version)
    - `.env.development`: `DATABASE_URL`, `WEB_ORIGIN`, `PORT`
    - `.env.test`: `TEST_DATABASE_URL` only
    Use the direct connection string with `sslmode=require`.
-3. Install and start:
+3. Install, create the table, fill it with 10,000 employees and start:
 
 ```
 pnpm install
+pnpm migrate
+pnpm seed:reset
 pnpm dev
 ```
+
+If the table already has rows, `pnpm seed:reset` stops without changing them (see below).
 
 | Command | What it does |
 |---|---|
