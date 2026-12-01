@@ -6,6 +6,7 @@ import { employeeRoutes, type EmployeeUseCases } from './employee-routes.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
 import { buildOpenApiDocument, type HealthDegraded, type HealthOk } from './openapi.js';
+import { referenceData } from './reference-data.js';
 
 export interface AppDependencies extends EmployeeUseCases {
   databaseHealth: DatabaseHealth;
@@ -38,6 +39,9 @@ export function createApp(dependencies: AppDependencies) {
   });
 
   app.use('/api/employees', employeeRoutes(dependencies));
+  app.get('/api/reference-data', (_req, res) => {
+    res.json(referenceData);
+  });
 
   app.use(notFound);
   app.use(errorHandler);
