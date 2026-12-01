@@ -34,4 +34,10 @@ describe('employee CSV', () => {
 
     expect(row).toContain(',-23.1,');
   });
+
+  it.each(['=', '+', '-', '@'])('prefixes a text value starting with %s', (start) => {
+    const row = rowFor({ fullName: `${start}Name`, email: `${start}mail@acme.example` });
+
+    expect(row).toContain(`'${start}Name,'${start}mail@acme.example,`);
+  });
 });
