@@ -1,0 +1,26 @@
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { App } from './app';
+
+function renderApp(path = '/people') {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+describe('app shell', () => {
+  it('shows "acme pay" and a primary navigation with People and Pay bands', () => {
+    renderApp();
+
+    expect(screen.getByRole('banner')).toHaveTextContent('acme pay');
+    const nav = screen.getByRole('navigation', { name: 'Primary' });
+    expect(within(nav).getByRole('link', { name: 'People' })).toHaveAttribute('href', '/people');
+    expect(within(nav).getByRole('link', { name: 'Pay bands' })).toHaveAttribute(
+      'href',
+      '/pay-bands',
+    );
+  });
+});
