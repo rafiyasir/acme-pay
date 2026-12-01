@@ -21,6 +21,13 @@ export class InMemoryEmployeeRepository implements EmployeeRepository {
   }
 
   async update(employee: Employee) {
+    const emailTaken = this.stored.some(
+      (other) => other.employee.id !== employee.id && other.employee.email === employee.email,
+    );
+    if (emailTaken) {
+      throw new ConflictError('email', 'Work email is already used');
+    }
+
     const index = this.stored.findIndex((other) => other.employee.id === employee.id);
     if (index === -1) return false;
 
