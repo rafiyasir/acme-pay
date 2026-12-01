@@ -1,3 +1,4 @@
+import type { EventEmitter } from 'node:events';
 import type { DataSource } from 'typeorm';
 import type {
   DirectoryDetail,
@@ -185,6 +186,13 @@ export class TypeormEmployeeDirectory implements EmployeeDirectory {
     const { where, params } = filterClause(query);
     const orderBy = orderClause(query, placeholdersFor(params));
     const runner = this.dataSource.createQueryRunner();
+    const connection: EventEmitter = await runner.connect();
+    // A connection lost between two batches says why only here. The next statement just fails.
+    let lostBecause: Error | undefined;
+    const rememberLoss = (error: Error) => {
+      lostBecause ??= error;
+    };
+    connection.on('error', rememberLoss);
     try {
       // A cursor only lives inside a transaction.
       await runner.startTransaction();
@@ -200,14 +208,14 @@ export class TypeormEmployeeDirectory implements EmployeeDirectory {
         if (rows.length === 0) return;
         yield rows.map(toDirectoryRow);
       }
+    } catch (error) {
+      throw lostBecause ?? error;
     } finally {
-      // Nothing was changed, so rolling back only closes the cursor. It also runs when the
-      // reader stops early.
-      try {
-        if (runner.isTransactionActive) await runner.rollbackTransaction();
-      } finally {
-        await runner.release();
-      }
+      connection.off('error', rememberLoss);
+      // Nothing was changed, so rolling back only closes the cursor. It also runs when the reader
+      // stops early. It fails only on a lost connection, and that must not replace the reason.
+      if (runner.isTransactionActive) await runner.rollbackTransaction().catch(() => {});
+      await runner.release();
     }
   }
 
