@@ -1,4 +1,4 @@
-import { COUNTRY_NAMES } from '@/lib/options';
+import { COUNTRY_NAMES, POSITION_NAMES, POSITIONS } from '@/lib/options';
 import { filtersOf } from '@/lib/people-params';
 import { useFilterOptions } from '@/lib/use-filter-options';
 import { usePeopleParams } from '@/lib/use-people-params';

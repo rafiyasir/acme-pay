@@ -12,7 +12,8 @@ export interface FilterOption {
 
 interface FilterMenuProps {
   label: string;
-  searchLabel: string;
+  // Left out for a list too short to search.
+  searchLabel?: string;
   options: FilterOption[];
   // The values the URL holds.
   selected: string[];
@@ -53,6 +54,7 @@ function MenuBody({ searchLabel, options, selected, onApply }: Omit<FilterMenuPr
   // With nothing ticked the filter lets everyone through.
   const counted = ticked.length > 0 ? options.filter((o) => ticked.includes(o.value)) : options;
   const people = counted.reduce((sum, option) => sum + (option.count ?? 0), 0);
+  const hasCounts = options.every((option) => option.count !== undefined);
 
   function toggle(value: string) {
     setTicked(
@@ -62,17 +64,19 @@ function MenuBody({ searchLabel, options, selected, onApply }: Omit<FilterMenuPr
 
   return (
     <>
-      <label className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-card px-3">
-        <Search aria-hidden="true" size={15} strokeWidth={2} className="text-muted" />
-        <span className="sr-only">{searchLabel}</span>
-        <input
-          type="search"
-          placeholder={searchLabel}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent"
-        />
-      </label>
+      {searchLabel && (
+        <label className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-card px-3">
+          <Search aria-hidden="true" size={15} strokeWidth={2} className="text-muted" />
+          <span className="sr-only">{searchLabel}</span>
+          <input
+            type="search"
+            placeholder={searchLabel}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="min-w-0 flex-1 bg-transparent"
+          />
+        </label>
+      )}
       {matching.map((option) => (
         <Option
           key={option.value}
@@ -93,7 +97,7 @@ function MenuBody({ searchLabel, options, selected, onApply }: Omit<FilterMenuPr
           }
           className="min-h-11 rounded-full bg-lime px-[22px] font-medium"
         >
-          Show {formatCount(people)} people
+          {hasCounts ? `Show ${formatCount(people)} people` : 'Apply'}
         </button>
       </div>
     </>
