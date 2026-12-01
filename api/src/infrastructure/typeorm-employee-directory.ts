@@ -48,8 +48,8 @@ export class TypeormEmployeeDirectory {
     const rows: EmployeeRow[] = await this.dataSource.query(
       `SELECT ${EMPLOYEE_COLUMNS} FROM employees ${where}
        ORDER BY full_name, code
-       LIMIT $${params.length + 1}`,
-      [...params, query.pageSize],
+       LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, query.pageSize, (query.page - 1) * query.pageSize],
     );
 
     return { rows: rows.map(toStoredEmployee), total: total as number };
