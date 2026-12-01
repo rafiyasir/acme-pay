@@ -120,6 +120,14 @@ Mobile
 - [x] below 640px each employee is a list item with name, job title and `DeltaPill`, instead of the table
 - [x] below 640px Export is icon-only and keeps its accessible name
 
+Added after review
+- [x] a typed space stays in the box after the search is applied without it
+- [x] a filter applied while a search is still waiting is kept
+- [x] Ctrl+Shift+K and Ctrl+Alt+K are left to the browser
+- [x] a search read from the URL is trimmed, so a link keeps its page
+- [x] while another view loads, the headers, the pager and the keyboard focus stay, and the old range is not shown
+- [x] a pager button on the first or last page is disabled but keeps the focus
+
 ## Implementation notes
 - `api/employees.ts`: the requests, with Zod schemas for only the fields the screen reads.
 - `lib/`: `people-params.ts` (URL to query and back), `format.ts` (amounts, delta, country names).
