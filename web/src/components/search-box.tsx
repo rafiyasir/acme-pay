@@ -11,9 +11,22 @@ interface SearchBoxProps {
 
 export function SearchBox({ value, onSearch }: SearchBoxProps) {
   const [text, setText] = useState(value);
+  const [seenValue, setSeenValue] = useState(value);
+  const [sent, setSent] = useState<string>();
+
+  // The URL also changes without typing: the back button, a link or "Clear filters".
+  // The box then follows it, but never overwrites typing with the echo of its own search.
+  if (value !== seenValue) {
+    setSeenValue(value);
+    setSent(undefined);
+    if (value !== sent) {
+      setText(value);
+    }
+  }
 
   const send = useEffectEvent(() => {
     if (text.trim() !== value) {
+      setSent(text.trim());
       onSearch(text.trim());
     }
   });
