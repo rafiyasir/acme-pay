@@ -50,6 +50,26 @@ describe('API docs', () => {
   });
 });
 
+describe('API docs for the export', () => {
+  it('lists the export with its parameters, a CSV response and the error responses', async () => {
+    const response = await request(buildTestApp()).get('/api/docs.json');
+    const { get } = response.body.paths['/api/employees/export'];
+
+    expect(get.parameters.map((parameter: { name: string }) => parameter.name)).toEqual([
+      'search',
+      'country',
+      'jobTitle',
+      'department',
+      'position',
+      'outliersOnly',
+      'sort',
+      'order',
+    ]);
+    expect(Object.keys(get.responses)).toEqual(['200', '400', '500']);
+    expect(Object.keys(get.responses['200'].content)).toEqual(['text/csv']);
+  });
+});
+
 describe('API docs for changing employees', () => {
   it('lists updating and deleting an employee with their responses', async () => {
     const response = await request(buildTestApp()).get('/api/docs.json');
