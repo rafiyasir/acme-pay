@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { InMemoryEmployeeDirectory } from '../../test/in-memory-employee-directory.js';
 import { InMemoryEmployeeRepository } from '../../test/in-memory-employee-repository.js';
 import { Employee } from '../domain/employee.js';
 import { NotFoundError } from '../domain/errors.js';
+import { Money } from '../domain/money.js';
 import { GetEmployee } from './get-employee.js';
 
 const asha = Employee.create(
@@ -19,18 +21,27 @@ const asha = Employee.create(
 
 function setUp() {
   const repository = new InMemoryEmployeeRepository();
-  const getEmployee = new GetEmployee(repository);
-  return { repository, getEmployee };
+  const directory = new InMemoryEmployeeDirectory(undefined, undefined, repository);
+  const getEmployee = new GetEmployee(directory);
+  return { repository, directory, getEmployee };
 }
 
 describe('GetEmployee', () => {
-  it('returns the employee with its code', async () => {
-    const { repository, getEmployee } = setUp();
+  it('returns the employee with the breakdown of their country and their standing', async () => {
+    const { repository, directory, getEmployee } = setUp();
     await repository.add(asha);
 
     const found = await getEmployee.execute(asha.id);
 
-    expect(found).toEqual({ employee: asha, code: 'EMP-00001' });
+    expect(found).toEqual({
+      employee: asha,
+      code: 'EMP-00001',
+      ...directory.standing,
+      rule: { name: 'TDS', percent: 10 },
+      deductionAmount: 184_000,
+      netSalary: Money.of(1_656_000, 'INR'),
+      netMonthly: 138_000,
+    });
   });
 
   it('raises not found for an unknown id', async () => {

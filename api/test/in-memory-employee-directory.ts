@@ -1,4 +1,5 @@
 import type {
+  DirectoryDetail,
   DirectoryRow,
   EmployeeDirectory,
   EmployeeFilters,
@@ -6,6 +7,7 @@ import type {
   FilterOptionCounts,
 } from '../src/application/ports/employee-directory.js';
 import { Employee, type EmployeeInput } from '../src/domain/employee.js';
+import { InMemoryEmployeeRepository } from './in-memory-employee-repository.js';
 
 export function directoryRow(changes: Partial<EmployeeInput> = {}): DirectoryRow {
   const employee = Employee.restore('0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11', {
@@ -30,16 +32,33 @@ export function directoryRow(changes: Partial<EmployeeInput> = {}): DirectoryRow
 
 const noCounts: FilterOptionCounts = { countries: [], jobTitles: [], departments: [] };
 
+type Standing = Omit<DirectoryDetail, 'employee' | 'code'>;
+
 // Does no filtering: search, filters and statistics are SQL, proven by the integration tests.
 // It returns what the test set up and remembers what it was asked.
 export class InMemoryEmployeeDirectory implements EmployeeDirectory {
   listQuery?: EmployeeListQuery;
   countFilters?: EmployeeFilters;
+  // What findById says about the group of any employee. A test can replace it.
+  standing: Standing = {
+    groupMedian: 1_750_000,
+    vsMedianPercent: 5.1,
+    payPosition: 'above',
+    groupHeadcount: 3,
+    groupMin: 910_000,
+    groupMax: 3_100_000,
+  };
 
   constructor(
     private readonly page: { rows: DirectoryRow[]; total: number } = { rows: [], total: 0 },
     private readonly counts: FilterOptionCounts = noCounts,
+    private readonly employees = new InMemoryEmployeeRepository(),
   ) {}
+
+  async findById(id: string) {
+    const found = await this.employees.findById(id);
+    return found ? { ...found, ...this.standing } : null;
+  }
 
   async list(query: EmployeeListQuery) {
     this.listQuery = query;
