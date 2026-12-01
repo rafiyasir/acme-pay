@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { employeePage, fakeApi, tenEmployees } from '../test/fake-api';
+import { employeePage, fakeApi, filterOptions, tenEmployees } from '../test/fake-api';
 import { renderApp } from '../test/render-app';
 
 let api: ReturnType<typeof fakeApi>;
@@ -405,5 +405,33 @@ describe('people filters', () => {
       'Department 1 selected',
     );
     expect(screen.getByRole('button', { name: /^Job title/ })).toHaveAccessibleName('Job title');
+  });
+
+  it('says in the menu that the options could not be loaded, and keeps the table', async () => {
+    api.answer('/api/employees/filter-options', () => new Response('Boom', { status: 500 }));
+    const user = renderApp();
+
+    await user.click(screen.getByRole('button', { name: /^Country/ }));
+
+    const menu = screen.getByRole('dialog', { name: 'Filter by country' });
+    const banner = await within(menu).findByRole('alert');
+    expect(banner).toHaveTextContent('Could not load the options.');
+    expect(screen.getByRole('table', { hidden: true })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /^Headcount by country/ })).not.toBeInTheDocument();
+
+    api.answer('/api/employees/filter-options', () => Response.json(filterOptions));
+    await user.click(within(banner).getByRole('button', { name: 'Try again' }));
+
+    expect(await within(menu).findByRole('checkbox', { name: /India/ })).toBeInTheDocument();
+  });
+
+  it('shows skeleton rows in the menu while the options are loading', async () => {
+    api.answer('/api/employees/filter-options', () => new Promise(() => {}));
+    const user = renderApp();
+
+    await user.click(screen.getByRole('button', { name: /^Country/ }));
+
+    expect(screen.getByRole('status', { name: 'Loading options' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apply' })).toBeInTheDocument();
   });
 });
