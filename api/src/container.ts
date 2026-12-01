@@ -3,6 +3,7 @@ import { CreateEmployee } from './application/create-employee.js';
 import { GetEmployee } from './application/get-employee.js';
 import { GetFilterOptions } from './application/get-filter-options.js';
 import { ListEmployees } from './application/list-employees.js';
+import { UpdateEmployee } from './application/update-employee.js';
 import { createApp } from './http/app.js';
 import { SystemClock } from './infrastructure/system-clock.js';
 import { TypeormDatabaseHealth } from './infrastructure/typeorm-database-health.js';
@@ -13,7 +14,9 @@ import { TypeormEmployeeRepository } from './infrastructure/typeorm-employee-rep
 export function buildApp(dataSource: DataSource, webOrigin: string) {
   const databaseHealth = new TypeormDatabaseHealth(dataSource);
   const employees = new TypeormEmployeeRepository(dataSource);
-  const createEmployee = new CreateEmployee(employees, new SystemClock());
+  const clock = new SystemClock();
+  const createEmployee = new CreateEmployee(employees, clock);
+  const updateEmployee = new UpdateEmployee(employees, clock);
   const getEmployee = new GetEmployee(employees);
 
   const directory = new TypeormEmployeeDirectory(dataSource);
@@ -27,5 +30,6 @@ export function buildApp(dataSource: DataSource, webOrigin: string) {
     getEmployee,
     listEmployees,
     getFilterOptions,
+    updateEmployee,
   });
 }
