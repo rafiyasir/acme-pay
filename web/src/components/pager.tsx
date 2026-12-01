@@ -10,11 +10,13 @@ interface PagerProps {
 }
 
 const button =
-  'h-11 w-11 rounded-full bg-ink text-surface disabled:border disabled:border-pager-line disabled:bg-transparent disabled:text-pager-disabled';
+  'h-11 w-11 rounded-full bg-ink text-surface aria-disabled:border aria-disabled:border-pager-line aria-disabled:bg-transparent aria-disabled:text-pager-disabled';
 
 export function Pager({ page, pageSize, total, isLoading, onPageChange }: PagerProps) {
   const first = (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, total);
+  const isFirst = page === 1;
+  const isLast = last >= total;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2.5 px-2 pt-3 text-muted">
@@ -25,18 +27,19 @@ export function Pager({ page, pageSize, total, isLoading, onPageChange }: PagerP
         <button
           type="button"
           aria-label="Previous page"
-          disabled={page === 1}
+          // Not `disabled`, which would drop the focus of someone who just paged to the end.
+          aria-disabled={isFirst}
           className={button}
-          onClick={() => onPageChange(page - 1)}
+          onClick={() => !isFirst && onPageChange(page - 1)}
         >
           ←
         </button>
         <button
           type="button"
           aria-label="Next page"
-          disabled={last >= total}
+          aria-disabled={isLast}
           className={button}
-          onClick={() => onPageChange(page + 1)}
+          onClick={() => !isLast && onPageChange(page + 1)}
         >
           →
         </button>
