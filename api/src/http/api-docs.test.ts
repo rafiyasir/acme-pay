@@ -118,3 +118,27 @@ describe('API docs for the reference data', () => {
     expect(schema.properties.jobTitles.items.properties.name.enum).toHaveLength(8);
   });
 });
+
+describe('API docs for the pay bands', () => {
+  it('lists both endpoints with their parameters, nullable fields and error responses', async () => {
+    const response = await request(buildTestApp()).get('/api/docs.json');
+    const bands = response.body.paths['/api/pay-bands'].get;
+    const group = response.body.paths['/api/pay-bands/group'].get;
+    const schemaOf = (endpoint: typeof bands) =>
+      endpoint.responses['200'].content['application/json'].schema;
+
+    expect(Object.keys(bands.responses)).toEqual(['200', '400']);
+    expect(Object.keys(group.responses)).toEqual(['200', '400', '404']);
+    expect(bands.parameters ?? []).toEqual([]);
+    expect(group.parameters).toMatchObject([
+      { name: 'country', required: true },
+      { name: 'jobTitle', required: true },
+    ]);
+    const { properties } = schemaOf(bands).properties.groups.items;
+    for (const field of ['p25', 'p75', 'whiskerLow', 'whiskerHigh']) {
+      expect(properties[field].type).toEqual(['object', 'null']);
+    }
+    expect(properties.outlierCount.type).toEqual(['integer', 'null']);
+    expect(Object.keys(schemaOf(group).properties)).toContain('outliers');
+  });
+});

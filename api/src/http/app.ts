@@ -5,10 +5,11 @@ import type { DatabaseHealth } from '../application/ports/database-health.js';
 import { employeeRoutes, type EmployeeUseCases } from './employee-routes.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
+import { payBandRoutes, type PayBandUseCases } from './pay-band-routes.js';
 import { buildOpenApiDocument, type HealthDegraded, type HealthOk } from './openapi.js';
 import { referenceData } from './reference-data.js';
 
-export interface AppDependencies extends EmployeeUseCases {
+export interface AppDependencies extends EmployeeUseCases, PayBandUseCases {
   databaseHealth: DatabaseHealth;
   webOrigin: string;
 }
@@ -39,6 +40,7 @@ export function createApp(dependencies: AppDependencies) {
   });
 
   app.use('/api/employees', employeeRoutes(dependencies));
+  app.use('/api/pay-bands', payBandRoutes(dependencies));
   app.get('/api/reference-data', (_req, res) => {
     res.json(referenceData);
   });

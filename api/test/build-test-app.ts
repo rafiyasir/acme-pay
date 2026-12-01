@@ -2,11 +2,14 @@ import { CreateEmployee } from '../src/application/create-employee.js';
 import { DeleteEmployee } from '../src/application/delete-employee.js';
 import { GetEmployee } from '../src/application/get-employee.js';
 import { GetFilterOptions } from '../src/application/get-filter-options.js';
+import { GetPayBands } from '../src/application/get-pay-bands.js';
+import { GetPayGroup } from '../src/application/get-pay-group.js';
 import { ListEmployees } from '../src/application/list-employees.js';
 import { UpdateEmployee } from '../src/application/update-employee.js';
 import { createApp, type AppDependencies } from '../src/http/app.js';
 import { InMemoryEmployeeDirectory } from './in-memory-employee-directory.js';
 import { InMemoryEmployeeRepository } from './in-memory-employee-repository.js';
+import { InMemoryPayStatistics } from './in-memory-pay-statistics.js';
 
 export const webOrigin = 'http://localhost:5173';
 
@@ -24,6 +27,8 @@ export function buildTestApp(overrides: Partial<AppDependencies> = {}) {
     getFilterOptions: new GetFilterOptions(new InMemoryEmployeeDirectory()),
     updateEmployee: new UpdateEmployee(employees, clock),
     deleteEmployee: new DeleteEmployee(employees),
+    getPayBands: new GetPayBands(new InMemoryPayStatistics()),
+    getPayGroup: new GetPayGroup(new InMemoryPayStatistics()),
     ...overrides,
   });
 }
