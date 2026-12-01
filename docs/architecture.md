@@ -25,6 +25,19 @@ The web stack is in ADR-010.
 The web app and the API are deployed separately (ADR-009): web on Vercel, API on Render. The API allows only the web origin through CORS.
 Build order: the API is built and deployed first (specs 00 to 07b); the web app and its Vercel deploy arrive in spec 08.
 
+## Web app
+
+| Folder in `web/src` | Contains |
+|---|---|
+| `pages` | One component per route |
+| `components` | Our shared components (frame, top bar, error banner) |
+| `components/ui` | shadcn/ui components copied into the repo (ADR-010) |
+| `api` | One function per API request. It checks the answer with Zod and throws if it is not what the API documents |
+| `styles` | `tokens.css` (design colours) and its mapping into the Tailwind theme |
+| `lib` | The class name helper shadcn/ui needs |
+
+`config.ts` reads `VITE_API_URL` when the app loads and stops there if it is wrong. Server data goes through TanStack Query; there is no other shared state. The web app declares the shapes of the answers it reads and does not import from `api/`.
+
 ## Layers and rules
 
 | Layer | Contains | May import |
