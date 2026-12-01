@@ -9,4 +9,6 @@ export type StoredEmployee = {
 export interface EmployeeRepository {
   add(employee: Employee): Promise<StoredEmployee>;
   findById(id: string): Promise<StoredEmployee | null>;
+  // False when no employee has that id.
+  update(employee: Employee): Promise<boolean>;
 }

@@ -20,6 +20,14 @@ export class InMemoryEmployeeRepository implements EmployeeRepository {
     return added;
   }
 
+  async update(employee: Employee) {
+    const index = this.stored.findIndex((other) => other.employee.id === employee.id);
+    if (index === -1) return false;
+
+    this.stored[index] = { ...this.stored[index], employee };
+    return true;
+  }
+
   async findById(id: string) {
     return this.stored.find(({ employee }) => employee.id === id) ?? null;
   }
