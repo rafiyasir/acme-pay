@@ -132,4 +132,17 @@ describe('TypeormEmployeeRepository', () => {
 
     expect(saved).toBe(false);
   });
+
+  it('deletes only the given employee', async () => {
+    const asha = newEmployee();
+    const ravi = newEmployee({ email: 'ravi.iyer@acme.example' });
+    await repository.add(asha);
+    await repository.add(ravi);
+
+    const deleted = await repository.delete(asha.id);
+
+    expect(deleted).toBe(true);
+    expect(await repository.findById(asha.id)).toBeNull();
+    expect(await repository.findById(ravi.id)).not.toBeNull();
+  });
 });
