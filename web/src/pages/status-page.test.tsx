@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { Link, MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../app';
 
@@ -12,6 +12,8 @@ function renderStatusPage() {
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={['/status']}>
         <App />
+        {/* The status page is not in the navigation, so the tests need their own way back. */}
+        <Link to="/status">Back to status</Link>
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -109,5 +111,18 @@ describe('status page', () => {
     expect(await screen.findByText('Database')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(fakeFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks again on a new visit instead of showing the last answer', async () => {
+    respondWith(200, { status: 'ok', db: 'ok' });
+    renderStatusPage();
+    await screen.findByText('Database');
+    await userEvent.click(screen.getByRole('link', { name: 'People' }));
+    requestStaysPending();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Back to status' }));
+
+    expect(screen.getByRole('status', { name: 'Loading status' })).toBeInTheDocument();
+    expect(screen.queryByText('Database')).not.toBeInTheDocument();
   });
 });
