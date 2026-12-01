@@ -1,5 +1,5 @@
 import type { DataSource } from 'typeorm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { group, storeEmployees } from '../../test/store-employees.js';
 import { connectTestDatabase, emptyTables } from '../../test/test-database.js';
 import type {
@@ -75,6 +75,21 @@ async function exportBatches(changes: Partial<EmployeeExportQuery> = {}) {
     batches.push(batch);
   }
   return batches;
+}
+
+// Ends the database connection of a running export, found by the start of its latest statement.
+async function endExportConnection(statement: string) {
+  await vi.waitFor(
+    async () => {
+      const ended = await dataSource.query(
+        `SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+         WHERE datname = current_database() AND pid <> pg_backend_pid() AND query LIKE $1`,
+        [`${statement}%`],
+      );
+      expect(ended).toHaveLength(1);
+    },
+    { timeout: 10_000, interval: 100 },
+  );
 }
 
 beforeAll(async () => {
@@ -610,6 +625,33 @@ describe('TypeormEmployeeDirectory', () => {
         expect(batch).toHaveLength(2);
         break;
       }
+    }
+  });
+
+  it('reports why when the connection is lost between two batches', async () => {
+    await store({}, {}, {});
+    const batches = exportRows()[Symbol.asyncIterator]();
+    await batches.next();
+
+    await endExportConnection('FETCH 2 FROM export_rows');
+
+    await expect(batches.next()).rejects.toThrow(/terminat/i);
+  });
+
+  it('reports why when the connection is lost during a query', async () => {
+    // A lock on the table keeps the export waiting inside its first statement.
+    const locker = dataSource.createQueryRunner();
+    await locker.startTransaction();
+    try {
+      await locker.query('LOCK TABLE employees');
+      const failure = expect(exportBatches()).rejects.toThrow(/terminat/i);
+
+      await endExportConnection('DECLARE export_rows');
+
+      await failure;
+    } finally {
+      await locker.rollbackTransaction();
+      await locker.release();
     }
   });
 });
