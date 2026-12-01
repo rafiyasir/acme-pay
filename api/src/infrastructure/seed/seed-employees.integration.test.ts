@@ -80,4 +80,16 @@ describe('seedEmployees', () => {
 
     expect(await storedRows()).toEqual(firstRun);
   });
+
+  it('keeps the earlier rows when a later batch fails', async () => {
+    await seedEmployees(dataSource, employees.slice(0, 3));
+    const before = await storedRows();
+    // The repeated employee sits in the second batch, after 1,000 rows were inserted.
+    const withRepeat = [...employees.slice(0, 1_500), employees[0]];
+
+    const seeding = seedEmployees(dataSource, withRepeat, { force: true });
+
+    await expect(seeding).rejects.toThrow(/duplicate key/);
+    expect(await storedRows()).toEqual(before);
+  });
 });
