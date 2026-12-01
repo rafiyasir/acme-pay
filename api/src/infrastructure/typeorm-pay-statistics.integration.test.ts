@@ -129,12 +129,16 @@ describe('TypeormPayStatistics', () => {
       { country: 'IN', jobTitle: 'Sales Executive' },
       { country: 'US', jobTitle: 'Engineering Manager' },
       { country: 'IN', jobTitle: 'Product Manager' },
+      { country: 'IN', jobTitle: 'Data Analyst' },
+      { country: 'IN', jobTitle: 'QA Engineer' },
     );
 
     const { groups } = await statistics.payBands();
 
     expect(groups.map(({ country, jobTitle }) => `${country} ${jobTitle}`)).toEqual([
+      'IN QA Engineer',
       'IN Product Manager',
+      'IN Data Analyst',
       'IN Sales Executive',
       'US Engineering Manager',
       'US QA Engineer',
