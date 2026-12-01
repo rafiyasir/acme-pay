@@ -74,4 +74,15 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(names).toEqual(['Software Person', 'Testing Person']);
   });
+
+  it('matches nobody for a department and a job title from another department', async () => {
+    await store({ jobTitle: 'Software Engineer' }, { jobTitle: 'Product Manager' });
+
+    const names = await namesFor({
+      departments: ['Engineering'],
+      jobTitles: ['Product Manager'],
+    });
+
+    expect(names).toEqual([]);
+  });
 });
