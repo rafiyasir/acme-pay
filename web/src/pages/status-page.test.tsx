@@ -84,4 +84,17 @@ describe('status page', () => {
     expect(banner).toHaveTextContent('The server did not respond.');
     expect(within(banner).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
+
+  it.each([
+    ['another status', new Response('Bad gateway', { status: 502 })],
+    ['a body that is not JSON', new Response('<html></html>')],
+    ['an unexpected JSON body', Response.json({ status: 'up' })],
+    ['a 503 that is not from the health check', new Response('Unavailable', { status: 503 })],
+  ])('says the server did not respond for %s', async (_case, response) => {
+    fakeFetch.mockResolvedValue(response);
+
+    renderStatusPage();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The server did not respond.');
+  });
 });
