@@ -57,11 +57,9 @@ function filterClause(filters: EmployeeFilters) {
   if (jobTitles.length > 0) {
     conditions.push(`job_title = ANY(${param(jobTitles)})`);
   }
-
   if (positions.length > 0) {
     conditions.push(`pay_position = ANY(${param(positions)})`);
   }
-
   if (outliersOnly) {
     conditions.push('is_outlier');
   }
@@ -116,16 +114,19 @@ const COUNTRIES_BY_CURRENCY = COUNTRIES.toSorted((a, b) =>
   COUNTRY_CURRENCY[a].localeCompare(COUNTRY_CURRENCY[b]),
 );
 
-function orderClause({ sort, order }: EmployeeListQuery) {
+// Returns its own parameters, numbered after the ones the WHERE clause already uses.
+function orderClause({ sort, order }: EmployeeListQuery, firstParam: number) {
+  const params: unknown[] = [];
   const direction = order === 'desc' ? 'DESC' : 'ASC';
   // The code breaks ties, so a row never appears on two pages.
   const columns = [`${SORT_COLUMNS[sort]} ${direction}`, 'code'];
 
   // Amounts in different currencies are not comparable (S6), so each currency stays together.
   if (sort === 'salary') {
-    columns.unshift(`array_position('{${COUNTRIES_BY_CURRENCY.join(',')}}'::text[], country)`);
+    columns.unshift(`array_position($${firstParam}::text[], country)`);
+    params.push(COUNTRIES_BY_CURRENCY);
   }
-  return `ORDER BY ${columns.join(', ')}`;
+  return { orderBy: `ORDER BY ${columns.join(', ')}`, params };
 }
 
 export class TypeormEmployeeDirectory implements EmployeeDirectory {
@@ -157,12 +158,14 @@ export class TypeormEmployeeDirectory implements EmployeeDirectory {
       `${SCORED_EMPLOYEES} SELECT count(*)::int AS total FROM scored ${where}`,
       params,
     );
+    const order = orderClause(query, params.length + 1);
+    const pageParams = [...params, ...order.params];
     const rows: ScoredRow[] = await this.dataSource.query(
       `${SCORED_EMPLOYEES}
        SELECT ${EMPLOYEE_COLUMNS} FROM scored ${where}
-       ${orderClause(query)}
-       LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      [...params, query.pageSize, (query.page - 1) * query.pageSize],
+       ${order.orderBy}
+       LIMIT $${pageParams.length + 1} OFFSET $${pageParams.length + 2}`,
+      [...pageParams, query.pageSize, (query.page - 1) * query.pageSize],
     );
 
     return { rows: rows.map(toDirectoryRow), total: total as number };
