@@ -42,6 +42,9 @@ pnpm dev
 | `pnpm lint` | ESLint and Prettier check |
 | `pnpm build` / `pnpm start` | Compile and run the API (variables come from the environment) |
 | `pnpm migrate` | Run migrations on the branch in `DATABASE_URL`. Reads `api/.env.development` if it exists; a value set in the shell wins, so `DATABASE_URL=<branch url> pnpm migrate` targets any branch. Run it once per Neon branch |
+| `pnpm seed:reset` | Fill the branch in `DATABASE_URL` with the same 10,000 generated employees every time (run `pnpm migrate` first). Reads the URL like `pnpm migrate` does. If the table has rows it changes nothing and asks for `--force`, which **deletes every employee**: check the host it prints and your `DATABASE_URL` before forcing |
+
+The seed data is made up: salaries are illustrative, and part-time and contractor employees are paid like full-time ones, because the salary is gross annual.
 
 Check it works: `GET http://localhost:3000/api/health` returns `{ "status": "ok", "db": "ok" }`. Swagger UI is at `/api/docs`.
 

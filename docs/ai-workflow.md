@@ -57,3 +57,12 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - The database now has a unique index on `lower(email)`, added as a new migration because the first one had already run.
 - The UTC clock test passed as soon as it was written, so Claude briefly changed the clock to local time to confirm the test fails, then restored it.
 - I ran the manual test after the first build. The later fixes were checked by tests and by requests against the test branch.
+
+## Spec 03 notes
+
+- The draft listed nine open questions with proposals. For the production safety question Claude proposed no guard, then recommended a `--force` flag when asked what to consider, and that was chosen.
+- Claude wrote the seed values (shares, 48 base salaries, name lists). The salaries are illustrative, not market data.
+- Tests that passed as soon as they were written: the domain checks, reading a stored employee back, and identical rows on two runs. Claude broke the code on purpose to see each one fail, then restored it. They have a test commit and no green commit; the domain check in the generator followed as a refactor commit.
+- The country, job title and employment type shares and the hire date range have no direct test, because the spec lists none.
+- In fast mode Claude ran the red and green steps from throwaway scripts that stop if a new test passes or a green step fails. One long shell command failed to parse and ran nothing; it was moved into a script file.
+- `seed:reset` itself has no test, so Claude ran it against the test branch: refusal, then `--force`.
