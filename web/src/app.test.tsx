@@ -50,4 +50,10 @@ describe('app shell', () => {
 
     expect(screen.getByLabelText('Current path')).toHaveTextContent('/people');
   });
+
+  it('redirects an unknown path to /people', () => {
+    renderApp('/payroll/2025');
+
+    expect(screen.getByLabelText('Current path')).toHaveTextContent('/people');
+  });
 });
