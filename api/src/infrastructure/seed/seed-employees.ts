@@ -13,11 +13,18 @@ export class TableNotEmptyError extends Error {
 }
 
 // Inserted in the given order, so the database hands out the same codes on every run.
-export async function seedEmployees(dataSource: DataSource, employees: Employee[]) {
+export async function seedEmployees(
+  dataSource: DataSource,
+  employees: Employee[],
+  { force = false } = {},
+) {
   const rowCount = await dataSource.getRepository(employeeSchema).count();
-  if (rowCount > 0) {
+  if (rowCount > 0 && !force) {
     throw new TableNotEmptyError(rowCount);
   }
+
+  // RESTART IDENTITY restarts the code sequence, so the first code is EMP-00001 again (SD4).
+  await dataSource.query('TRUNCATE TABLE employees RESTART IDENTITY');
 
   for (let start = 0; start < employees.length; start += BATCH_SIZE) {
     const batch = employees.slice(start, start + BATCH_SIZE);
