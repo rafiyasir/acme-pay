@@ -39,6 +39,11 @@ function MenuBody({ searchLabel, options }: Omit<FilterMenuProps, 'label'>) {
     option.label.toLowerCase().includes(search.toLowerCase()),
   );
 
+  // Each employee has one value per filter, so the counts of the ticked options add up.
+  // With nothing ticked the filter lets everyone through.
+  const counted = ticked.length > 0 ? options.filter((o) => ticked.includes(o.value)) : options;
+  const people = counted.reduce((sum, option) => sum + (option.count ?? 0), 0);
+
   function toggle(value: string) {
     setTicked(
       ticked.includes(value) ? ticked.filter((other) => other !== value) : [...ticked, value],
@@ -66,6 +71,11 @@ function MenuBody({ searchLabel, options }: Omit<FilterMenuProps, 'label'>) {
           onToggle={() => toggle(option.value)}
         />
       ))}
+      <div className="mt-1 flex shrink-0 justify-end gap-2 border-t border-row-line px-1 pt-2 pb-0.5">
+        <button type="button" className="min-h-11 rounded-full bg-lime px-[22px] font-medium">
+          Show {formatCount(people)} people
+        </button>
+      </div>
     </>
   );
 }
