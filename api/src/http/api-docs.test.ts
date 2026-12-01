@@ -50,6 +50,41 @@ describe('API docs', () => {
   });
 });
 
+describe('API docs for changing employees', () => {
+  it('lists updating and deleting an employee with their responses', async () => {
+    const response = await request(buildTestApp()).get('/api/docs.json');
+    const { patch, delete: remove } = response.body.paths['/api/employees/{id}'];
+
+    expect(Object.keys(patch.responses)).toEqual(['200', '400', '404', '409']);
+    expect(Object.keys(remove.responses)).toEqual(['204', '400', '404']);
+    const body = patch.requestBody.content['application/json'].schema;
+    expect(Object.keys(body.properties)).toContain('salary');
+    expect(body.required ?? []).toEqual([]);
+  });
+
+  it('prefills an update with one field, which the API accepts', async () => {
+    const app = buildTestApp();
+    const docs = await request(app).get('/api/docs.json');
+    const { patch } = docs.body.paths['/api/employees/{id}'];
+    const { example } = patch.requestBody.content['application/json'];
+    const created = await request(app).post('/api/employees').send({
+      fullName: 'Ravi Iyer',
+      email: 'ravi.iyer@acme.example',
+      jobTitle: 'Data Analyst',
+      country: 'IN',
+      employmentType: 'full-time',
+      hireDate: '2024-03-14',
+      salary: 1_200_000,
+    });
+
+    const updated = await request(app).patch(`/api/employees/${created.body.id}`).send(example);
+
+    // Swagger sends the example as it stands, so it must not replace a whole record.
+    expect(example).toEqual({ jobTitle: 'Product Manager' });
+    expect(updated.status).toBe(200);
+  });
+});
+
 describe('API docs for the reference data', () => {
   it('lists the allowed job titles', async () => {
     const response = await request(buildTestApp()).get('/api/docs.json');

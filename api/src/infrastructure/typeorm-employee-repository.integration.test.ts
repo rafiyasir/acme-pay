@@ -92,4 +92,75 @@ describe('TypeormEmployeeRepository', () => {
     await expect(adding).rejects.toThrow(ConflictError);
     await expect(adding).rejects.toMatchObject({ field: 'email' });
   });
+
+  it('saves a change to every editable field, keeping the id and code', async () => {
+    const employee = newEmployee();
+    const { code } = await repository.add(employee);
+    const changed = Employee.restore(employee.id, {
+      fullName: 'Asha Iyer',
+      email: 'asha.iyer@acme.example',
+      jobTitle: 'Product Manager',
+      country: 'US',
+      employmentType: 'part-time',
+      hireDate: '2023-01-31',
+      salary: 120_000,
+    });
+
+    const saved = await repository.update(changed);
+
+    expect(saved).toBe(true);
+    expect(await repository.findById(employee.id)).toEqual({ employee: changed, code });
+  });
+
+  it("reports an update to another employee's email as a conflict", async () => {
+    await repository.add(newEmployee());
+    const ravi = newEmployee({ email: 'ravi.iyer@acme.example' });
+    await repository.add(ravi);
+
+    const updating = repository.update(
+      ravi.update({ email: 'asha.rao@acme.example' }, '2026-11-30'),
+    );
+
+    await expect(updating).rejects.toThrow(ConflictError);
+    await expect(updating).rejects.toMatchObject({ field: 'email' });
+  });
+
+  it('reports that there was nothing to update for an unknown id', async () => {
+    await repository.add(newEmployee());
+
+    const saved = await repository.update(newEmployee({ email: 'ravi.iyer@acme.example' }));
+
+    expect(saved).toBe(false);
+  });
+
+  it('deletes only the given employee', async () => {
+    const asha = newEmployee();
+    const ravi = newEmployee({ email: 'ravi.iyer@acme.example' });
+    await repository.add(asha);
+    await repository.add(ravi);
+
+    const deleted = await repository.delete(asha.id);
+
+    expect(deleted).toBe(true);
+    expect(await repository.findById(asha.id)).toBeNull();
+    expect(await repository.findById(ravi.id)).not.toBeNull();
+  });
+
+  it('reports that there was nothing to delete for an unknown id', async () => {
+    await repository.add(newEmployee());
+
+    const deleted = await repository.delete('0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11');
+
+    expect(deleted).toBe(false);
+  });
+
+  it('does not reuse the code of a deleted employee', async () => {
+    const asha = newEmployee();
+    await repository.add(asha);
+    await repository.delete(asha.id);
+
+    const added = await repository.add(newEmployee());
+
+    expect(added.code).toBe('EMP-00002');
+  });
 });

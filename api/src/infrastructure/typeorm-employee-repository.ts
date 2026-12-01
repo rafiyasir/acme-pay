@@ -12,6 +12,11 @@ function isDuplicateEmail(error: unknown) {
   return code === UNIQUE_VIOLATION && constraint === 'employees_email_key';
 }
 
+// Anything other than a taken email is passed on unchanged.
+function toDomainError(error: unknown) {
+  return isDuplicateEmail(error) ? new ConflictError('email', 'Work email is already used') : error;
+}
+
 export class TypeormEmployeeRepository implements EmployeeRepository {
   constructor(private readonly dataSource: DataSource) {}
 
@@ -28,11 +33,24 @@ export class TypeormEmployeeRepository implements EmployeeRepository {
         .execute();
       return { employee, code: result.raw[0].code as string };
     } catch (error) {
-      if (isDuplicateEmail(error)) {
-        throw new ConflictError('email', 'Work email is already used');
-      }
-      throw error;
+      throw toDomainError(error);
     }
+  }
+
+  async update(employee: Employee) {
+    try {
+      const result = await this.dataSource
+        .getRepository(employeeSchema)
+        .update({ id: employee.id }, toRow(employee));
+      return result.affected === 1;
+    } catch (error) {
+      throw toDomainError(error);
+    }
+  }
+
+  async delete(id: string) {
+    const result = await this.dataSource.getRepository(employeeSchema).delete({ id });
+    return result.affected === 1;
   }
 
   async findById(id: string) {

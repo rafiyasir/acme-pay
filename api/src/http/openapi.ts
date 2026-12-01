@@ -10,7 +10,12 @@ import {
   filterOptionsParams,
   filterOptionsResponse,
 } from './employee-list-schemas.js';
-import { createEmployeeBody, employeeParams, employeeResponse } from './employee-schemas.js';
+import {
+  createEmployeeBody,
+  employeeParams,
+  employeeResponse,
+  updateEmployeeBody,
+} from './employee-schemas.js';
 import { errorResponse } from './error-body.js';
 import { referenceDataResponse } from './reference-data.js';
 
@@ -101,6 +106,46 @@ registry.registerPath({
   request: { params: employeeParams },
   responses: {
     200: jsonResponse('The employee', employeeResponse),
+    400: jsonResponse('The id is not a UUID', errorResponse),
+    404: jsonResponse('No employee with that id', errorResponse),
+  },
+});
+
+registry.registerPath({
+  method: 'patch',
+  path: '/api/employees/{id}',
+  summary: 'Update an employee',
+  description:
+    'Send only the fields to change, at least one. A new country needs a new salary in its currency.',
+  request: {
+    params: employeeParams,
+    body: {
+      required: true,
+      content: {
+        'application/json': {
+          schema: updateEmployeeBody,
+          // Without this, Swagger prefills every field and "Execute" would overwrite them all.
+          example: { jobTitle: 'Product Manager' },
+        },
+      },
+    },
+  },
+  responses: {
+    200: jsonResponse('The updated employee', employeeResponse),
+    400: jsonResponse('The id or a field is invalid, or no field was sent', errorResponse),
+    404: jsonResponse('No employee with that id', errorResponse),
+    409: jsonResponse('The work email is already used', errorResponse),
+  },
+});
+
+registry.registerPath({
+  method: 'delete',
+  path: '/api/employees/{id}',
+  summary: 'Delete an employee',
+  description: 'The employee is removed for good.',
+  request: { params: employeeParams },
+  responses: {
+    204: { description: 'The employee was deleted' },
     400: jsonResponse('The id is not a UUID', errorResponse),
     404: jsonResponse('No employee with that id', errorResponse),
   },

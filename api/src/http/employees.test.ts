@@ -205,3 +205,148 @@ describe('GET /api/employees/:id', () => {
     expect(fieldsOf(response)).toEqual(['id']);
   });
 });
+
+// Creates an employee and returns the app together with that employee's path.
+async function appWithAsha(changes: Partial<typeof validBody> = {}) {
+  const app = buildTestApp();
+  const created = await request(app)
+    .post('/api/employees')
+    .send({ ...validBody, ...changes });
+  return { app, path: `/api/employees/${created.body.id}` };
+}
+
+describe('PATCH /api/employees/:id', () => {
+  it('returns 200 with the updated employee, which a following GET returns too', async () => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app).patch(path).send({ jobTitle: 'Product Manager' });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      fullName: 'Asha Rao',
+      jobTitle: 'Product Manager',
+      department: 'Product',
+      salary: { amount: 1_840_000, currency: 'INR' },
+    });
+    const found = await request(app).get(path);
+    expect(found.body).toEqual(response.body);
+  });
+
+  it('returns 400 naming body when no field is sent', async () => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app).patch(path).send({});
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual(['body']);
+  });
+
+  it.each([
+    ['id', '0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11'],
+    ['code', 'EMP-00999'],
+    ['department', 'Sales'],
+    ['currency', 'USD'],
+  ])('returns 400 naming %s when it is sent', async (field, value) => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app)
+      .patch(path)
+      .send({ fullName: 'Asha Iyer', [field]: value });
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual([field]);
+  });
+
+  it('returns one detail per wrongly typed, null or out of list field', async () => {
+    const { app, path } = await appWithAsha();
+    const body = {
+      fullName: 42,
+      email: null,
+      jobTitle: 'Chief Happiness Officer',
+      country: 'FR',
+      employmentType: 'intern',
+      hireDate: null,
+      salary: 'lots',
+    };
+
+    const response = await request(app).patch(path).send(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(fieldsOf(response)).toEqual(Object.keys(body).sort());
+  });
+
+  it('returns 400 naming salary for a new country without one', async () => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app).patch(path).send({ country: 'US' });
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual(['salary']);
+  });
+
+  it("returns 400 naming salary above the cap of the employee's currency", async () => {
+    const { app, path } = await appWithAsha({ country: 'US', salary: 120_000 });
+
+    // Far below the INR cap, so only the USD cap can reject it.
+    const response = await request(app).patch(path).send({ salary: 2_000_001 });
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual(['salary']);
+  });
+
+  it("returns 409 naming email for another employee's email", async () => {
+    const { app, path } = await appWithAsha();
+    await request(app)
+      .post('/api/employees')
+      .send({ ...validBody, email: 'ravi.iyer@acme.example' });
+
+    const response = await request(app).patch(path).send({ email: 'ravi.iyer@acme.example' });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('CONFLICT');
+    expect(fieldsOf(response)).toEqual(['email']);
+  });
+
+  it('returns 404 for an unknown id and 400 naming id for one that is not a UUID', async () => {
+    const app = buildTestApp();
+    const changes = { fullName: 'Asha Iyer' };
+
+    const unknown = await request(app)
+      .patch('/api/employees/0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11')
+      .send(changes);
+    const malformed = await request(app).patch('/api/employees/abc').send(changes);
+
+    expect(unknown.status).toBe(404);
+    expect(unknown.body.error.code).toBe('NOT_FOUND');
+    expect(malformed.status).toBe(400);
+    expect(fieldsOf(malformed)).toEqual(['id']);
+  });
+});
+
+describe('DELETE /api/employees/:id', () => {
+  it('returns 204 with no body, after which the employee is not found', async () => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app).delete(path);
+
+    expect(response.status).toBe(204);
+    expect(response.text).toBe('');
+    const found = await request(app).get(path);
+    expect(found.status).toBe(404);
+  });
+
+  it('returns 404 for an unknown id and 400 naming id for one that is not a UUID', async () => {
+    const app = buildTestApp();
+
+    const unknown = await request(app).delete(
+      '/api/employees/0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11',
+    );
+    const malformed = await request(app).delete('/api/employees/abc');
+
+    expect(unknown.status).toBe(404);
+    expect(unknown.body.error.code).toBe('NOT_FOUND');
+    expect(malformed.status).toBe(400);
+    expect(fieldsOf(malformed)).toEqual(['id']);
+  });
+});

@@ -45,7 +45,7 @@ Build order: the API is built and deployed first (specs 00 to 07b); the web app 
 
 ## Reading and writing employees
 
-Single employees are written and read through `EmployeeRepository`, which returns domain objects. The list and the filter counts go through a separate read port, `EmployeeDirectory`: its rows add each employee's standing in their group, and its search, filter, sort and statistics rules are SQL, so integration tests prove them.
+Single employees are created, read, updated and deleted through `EmployeeRepository`, which works with domain objects. The list and the filter counts go through a separate read port, `EmployeeDirectory`: its rows add each employee's standing in their group, and its search, filter, sort and statistics rules are SQL, so integration tests prove them.
 
 ## Environments
 
