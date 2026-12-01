@@ -157,4 +157,11 @@ describe('GET /api/pay-bands/group', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.details).toMatchObject([{ field: 'department' }]);
   });
+
+  it('returns 404 for a group with no employees', async () => {
+    const response = await request(buildTestApp()).get(softwareEngineers);
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
+  });
 });
