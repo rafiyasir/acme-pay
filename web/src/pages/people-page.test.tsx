@@ -60,8 +60,14 @@ describe('people table', () => {
     renderApp();
 
     expect(await screen.findByText('1–10 of 10,000')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Next page' })).toHaveAttribute(
+      'aria-disabled',
+      'false',
+    );
   });
 
   it('moves between pages with Next and Previous, and stops at the last one', async () => {
@@ -76,7 +82,13 @@ describe('people table', () => {
     expect(await screen.findByText('11–20 of 20')).toBeInTheDocument();
     expect(address()).toHaveTextContent('/people?page=2');
     expect(api.requestsTo('/api/employees').at(-1)).toBe('/api/employees?page=2');
-    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+    const next = screen.getByRole('button', { name: 'Next page' });
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    // A really disabled button would drop the keyboard focus.
+    expect(next).toBeEnabled();
+    expect(next).toHaveFocus();
+    await user.click(next);
+    expect(address()).toHaveTextContent('/people?page=2');
 
     await user.click(screen.getByRole('button', { name: 'Previous page' }));
 
