@@ -1,3 +1,6 @@
+// A group needs this many people to have a band and outliers (P6).
+export const MIN_BAND_HEADCOUNT = 5;
+
 // Group statistics cover every employee of a group, so search and filters never change a median (P3).
 // `groupCondition` may only leave out whole groups, never members of one.
 export function scoredEmployees(groupCondition = '') {
@@ -22,8 +25,8 @@ export function scoredEmployees(groupCondition = '') {
         WHEN salary * 100::float8 < median * 98 THEN 'below'
         ELSE 'at'
       END AS pay_position,
-      -- A group needs 5 or more people before anyone counts as an outlier (P6).
-      headcount >= 5
+      -- Nobody in a small group counts as an outlier (P6).
+      headcount >= ${MIN_BAND_HEADCOUNT}
         AND (salary < p25 - 1.5 * (p75 - p25) OR salary > p75 + 1.5 * (p75 - p25)) AS is_outlier
     FROM employees
     JOIN group_stats USING (job_title, country)
