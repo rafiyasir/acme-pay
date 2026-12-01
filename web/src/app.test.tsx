@@ -66,3 +66,21 @@ describe('app shell', () => {
     expect(screen.getByLabelText('Current path')).toHaveTextContent('/people');
   });
 });
+
+describe('search shortcut', () => {
+  beforeEach(() => {
+    fakeApi();
+  });
+
+  const searchBox = () => screen.getByRole('searchbox', { name: 'Search employees' });
+
+  it('focuses the People search box from the Search pill of the top bar', async () => {
+    renderApp('/people');
+
+    await userEvent.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: /^Search/ }),
+    );
+
+    expect(searchBox()).toHaveFocus();
+  });
+});
