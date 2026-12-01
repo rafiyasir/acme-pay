@@ -270,4 +270,14 @@ describe('people filters', () => {
       ]),
     );
   });
+
+  it('asks for the counts under the active search and filters', async () => {
+    renderApp('/people?search=rao&country=IN&outliersOnly=true&sort=salary&order=desc&page=2');
+
+    await waitFor(() =>
+      expect(api.requestsTo('/api/employees/filter-options')).toContain(
+        '/api/employees/filter-options?search=rao&country=IN&outliersOnly=true',
+      ),
+    );
+  });
 });
