@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { InMemoryEmployeeRepository } from '../../test/in-memory-employee-repository.js';
+import { Employee, type EmployeeInput } from '../domain/employee.js';
+import type { Clock } from './ports/clock.js';
+import { UpdateEmployee } from './update-employee.js';
+
+const fixedClock: Clock = { today: () => '2026-11-30' };
+
+const validInput: EmployeeInput = {
+  fullName: 'Asha Rao',
+  email: 'asha.rao@acme.example',
+  jobTitle: 'Software Engineer',
+  country: 'IN',
+  employmentType: 'full-time',
+  hireDate: '2024-03-14',
+  salary: 1_840_000,
+};
+
+async function setUp() {
+  const repository = new InMemoryEmployeeRepository();
+  const asha = await repository.add(Employee.create(validInput, fixedClock.today()));
+  const updateEmployee = new UpdateEmployee(repository, fixedClock);
+  return { repository, updateEmployee, asha, id: asha.employee.id };
+}
+
+describe('UpdateEmployee', () => {
+  it('saves the changed fields, keeps the others and returns the employee with its code', async () => {
+    const { repository, updateEmployee, asha, id } = await setUp();
+
+    const updated = await updateEmployee.execute(id, { fullName: 'Asha Iyer', salary: 1_900_000 });
+
+    expect(updated.code).toBe(asha.code);
+    expect(updated.employee).toMatchObject({
+      id,
+      fullName: 'Asha Iyer',
+      email: 'asha.rao@acme.example',
+      jobTitle: 'Software Engineer',
+      salary: { amount: 1_900_000, currency: 'INR' },
+    });
+    expect(await repository.findById(id)).toEqual(updated);
+  });
+});
