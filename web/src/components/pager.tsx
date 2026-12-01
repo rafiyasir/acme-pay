@@ -4,12 +4,13 @@ interface PagerProps {
   page: number;
   pageSize: number;
   total: number;
+  onPageChange: (page: number) => void;
 }
 
 const button =
   'h-11 w-11 rounded-full bg-ink text-surface disabled:border disabled:border-pager-line disabled:bg-transparent disabled:text-pager-disabled';
 
-export function Pager({ page, pageSize, total }: PagerProps) {
+export function Pager({ page, pageSize, total, onPageChange }: PagerProps) {
   const first = (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, total);
 
@@ -19,10 +20,16 @@ export function Pager({ page, pageSize, total }: PagerProps) {
         {formatCount(first)}–{formatCount(last)} of {formatCount(total)}
       </span>
       <div className="flex gap-1.5">
-        <button type="button" aria-label="Previous page" disabled={page === 1} className={button}>
+        <button type="button" aria-label="Previous page" disabled={page === 1}
+          className={button}
+          onClick={() => onPageChange(page - 1)}
+        >
           ←
         </button>
-        <button type="button" aria-label="Next page" disabled={last >= total} className={button}>
+        <button type="button" aria-label="Next page" disabled={last >= total}
+          className={button}
+          onClick={() => onPageChange(page + 1)}
+        >
           →
         </button>
       </div>

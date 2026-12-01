@@ -1,15 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router';
 import { fetchEmployees } from '@/api/employees';
 import { EmployeeTable } from '@/components/employee-table';
 import { PageTitle } from '@/components/page-title';
 import { Pager } from '@/components/pager';
 import { TableSkeleton } from '@/components/table-skeleton';
-import { readPeopleParams } from '@/lib/people-params';
+import { usePeopleParams } from '@/lib/use-people-params';
 
 export function PeoplePage() {
-  const [query] = useSearchParams();
-  const params = readPeopleParams(query);
+  const [params, change] = usePeopleParams();
 
   const list = useQuery({
     queryKey: ['employees', params],
@@ -28,6 +26,7 @@ export function PeoplePage() {
               page={list.data.page}
               pageSize={list.data.pageSize}
               total={list.data.total}
+              onPageChange={(page) => change({ page })}
             />
           </>
         )}

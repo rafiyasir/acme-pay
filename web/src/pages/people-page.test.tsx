@@ -79,4 +79,17 @@ describe('people table', () => {
     expect(await screen.findByText('1–10 of 20')).toBeInTheDocument();
     expect(address()).toHaveTextContent(/\/people$/);
   });
+
+  it('goes to the last page when the page is past the end', async () => {
+    api.answer('/api/employees', (query) => {
+      const page = Number(query.get('page') ?? 1);
+      const items = page > 3 ? [] : tenEmployees();
+      return Response.json(employeePage({ items, page, total: 30 }));
+    });
+
+    renderApp('/people?country=IN&page=9');
+
+    expect(await screen.findByText('21–30 of 30')).toBeInTheDocument();
+    expect(address()).toHaveTextContent('/people?country=IN&page=3');
+  });
 });
