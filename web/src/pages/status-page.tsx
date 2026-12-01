@@ -1,0 +1,33 @@
+import { PageTitle } from '@/components/page-title';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const rows = ['API', 'Database'];
+
+export function StatusPage() {
+  return (
+    <>
+      <PageTitle>Status</PageTitle>
+      <div className="max-w-md">
+        <StatusSkeleton />
+      </div>
+    </>
+  );
+}
+
+// Same rows as the card, so nothing moves when the answer arrives.
+function StatusSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading status"
+      className="flex flex-col gap-3 rounded-card bg-surface p-5"
+    >
+      {rows.map((row) => (
+        <div key={row} className="flex h-6 items-center justify-between">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-3 w-10" />
+        </div>
+      ))}
+    </div>
+  );
+}
