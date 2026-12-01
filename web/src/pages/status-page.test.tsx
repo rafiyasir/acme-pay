@@ -74,4 +74,14 @@ describe('status page', () => {
     expect(banner).toHaveTextContent('The database is not responding.');
     expect(within(banner).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
+
+  it('says the server did not respond after a network failure', async () => {
+    fakeFetch.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    renderStatusPage();
+
+    const banner = await screen.findByRole('alert');
+    expect(banner).toHaveTextContent('The server did not respond.');
+    expect(within(banner).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
 });
