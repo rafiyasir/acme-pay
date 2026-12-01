@@ -234,4 +234,15 @@ describe('TypeormEmployeeDirectory', () => {
       [30_600_001, 'above'],
     ]);
   });
+
+  it('filters by one or several pay positions, with the total to match', async () => {
+    await store(...group([50_000, 99_000, 100_000, 101_000, 150_000]));
+
+    const outside = await list({ positions: ['above', 'below'] });
+    const at = await list({ positions: ['at'] });
+
+    expect(outside.rows.map((row) => row.employee.salary.amount)).toEqual([150_000, 50_000]);
+    expect(outside.total).toBe(2);
+    expect(at.total).toBe(3);
+  });
 });
