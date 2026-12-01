@@ -275,4 +275,13 @@ describe('PATCH /api/employees/:id', () => {
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
     expect(fieldsOf(response)).toEqual(Object.keys(body).sort());
   });
+
+  it('returns 400 naming salary for a new country without one', async () => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app).patch(path).send({ country: 'US' });
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual(['salary']);
+  });
 });
