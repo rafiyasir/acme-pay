@@ -99,7 +99,7 @@ function toDirectoryRow(row: ScoredRow): DirectoryRow {
 
 const SORT_COLUMNS: Record<EmployeeListQuery['sort'], string> = {
   name: 'lower(full_name)',
-  hireDate: 'full_name',
+  hireDate: 'hire_date',
   salary: 'full_name',
   vsMedian: 'full_name',
 };
