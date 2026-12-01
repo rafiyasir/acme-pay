@@ -3,7 +3,7 @@ import { COUNTRY_CURRENCY, type Country } from '../../domain/countries.js';
 import { Employee } from '../../domain/employee.js';
 import { TITLE_DEPARTMENT, type JobTitle } from '../../domain/job-titles.js';
 import { generateEmployees } from './generate-employees.js';
-import { NAMES } from './seed-data.js';
+import { BASE_SALARY, NAMES } from './seed-data.js';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -24,6 +24,14 @@ const pairs = countries.flatMap((country) =>
       .sort((first, second) => first - second),
   })),
 );
+
+// The same interpolation as percentile_cont in Postgres.
+function percentile(sorted: number[], fraction: number) {
+  const position = (sorted.length - 1) * fraction;
+  const lower = sorted[Math.floor(position)];
+  const upper = sorted[Math.ceil(position)];
+  return lower + (upper - lower) * (position - Math.floor(position));
+}
 
 describe('generateEmployees', () => {
   it('generates exactly 10,000 employees', () => {
@@ -69,5 +77,13 @@ describe('generateEmployees', () => {
     const tooSmall = pairs.filter((pair) => pair.salaries.length < 5);
 
     expect(tooSmall).toEqual([]);
+  });
+
+  it('keeps the median salary of every pair within 10% of its base salary', () => {
+    for (const { country, jobTitle, salaries } of pairs) {
+      const ratio = percentile(salaries, 0.5) / BASE_SALARY[country][jobTitle];
+
+      expect(Math.abs(ratio - 1), `${jobTitle} in ${country}`).toBeLessThanOrEqual(0.1);
+    }
   });
 });
