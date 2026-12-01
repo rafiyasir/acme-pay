@@ -67,3 +67,14 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - In fast mode Claude ran the red and green steps from throwaway scripts that stop if a new test passes or a green step fails. One long shell command failed to parse and ran nothing; it was moved into a script file.
 - `seed:reset` itself has no test, so Claude ran it against the test branch: refusal, then `--force`.
 - `/review` found that a malformed `DATABASE_URL` printed the password, although the spec forbids it and every test passed. It also found a gap between the row count and the truncate where a new row could be deleted, setup steps in the README without migrate or seed, and a repeatability check that only compared two runs in one process. All four were fixed, the code ones test first. The pinned employee test passed at once, so Claude changed the random seed to see it fail.
+
+## Spec 04 notes
+
+- The draft listed eleven open questions with proposals, and all were accepted as suggested before building. One of them moved annual net salary forward from spec 06.
+- One test was added to the red list (trim the search, ignore an empty one), agreed in the plan.
+- Tests that passed as soon as they were written: several job titles, search with filters, medians under filters, ties by code, filter counts under search and position, and parameter values outside their lists. Claude broke the code on purpose to see them fail, then restored it. They have a test commit and no green commit.
+- The median test first expected rows in an order that name sorting does not give. The green step failed, and the expectation was fixed in its own test commit.
+- The scripted TDD steps also failed several times for reasons outside the code: one long command did not parse and ran nothing, a rebuilt script lost a line, and an edit missed an import that prettier had wrapped. Each script stops at the first failure.
+- The pay position test uses large INR salaries on purpose, because a salary times 100 does not fit in a Postgres integer.
+- No test covers `container.ts` or the real query string parsing against the database, so Claude ran the built API on the seeded test branch and timed it.
+

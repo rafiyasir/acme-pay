@@ -43,6 +43,10 @@ Build order: the API is built and deployed first (specs 00 to 07b); the web app 
 4. TypeORM repository maps the employee to a row and inserts it. The database assigns the employee code.
 5. Errors bubble to the error middleware, which maps them to the standard error shape.
 
+## Reading and writing employees
+
+Single employees are written and read through `EmployeeRepository`, which returns domain objects. The list and the filter counts go through a separate read port, `EmployeeDirectory`: its rows add each employee's standing in their group, and its search, filter, sort and statistics rules are SQL, so integration tests prove them.
+
 ## Environments
 
 | Env | Database | Used by |
