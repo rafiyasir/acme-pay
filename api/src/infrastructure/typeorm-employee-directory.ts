@@ -1,5 +1,6 @@
 import type { DataSource } from 'typeorm';
 import type {
+  DirectoryDetail,
   DirectoryRow,
   EmployeeDirectory,
   EmployeeFilters,
@@ -26,6 +27,11 @@ const EMPLOYEE_COLUMNS = `
   employment_type AS "employmentType", hire_date::text AS "hireDate", salary,
   median AS "groupMedian", round((vs_median * 100)::numeric, 1)::float8 AS "vsMedianPercent",
   pay_position AS "payPosition"
+`;
+
+const DETAIL_COLUMNS = `
+  ${EMPLOYEE_COLUMNS}, headcount::int AS "groupHeadcount",
+  min_salary AS "groupMin", max_salary AS "groupMax"
 `;
 
 // In a LIKE pattern %, _ and \ have a special meaning. A backslash in front makes them ordinary.
@@ -77,6 +83,7 @@ function scoredEmployees(groupCondition = '') {
   return `
   WITH group_stats AS (
     SELECT job_title, country, count(*) AS headcount,
+      min(salary) AS min_salary, max(salary) AS max_salary,
       percentile_cont(0.25) WITHIN GROUP (ORDER BY salary) AS p25,
       percentile_cont(0.5) WITHIN GROUP (ORDER BY salary) AS median,
       percentile_cont(0.75) WITHIN GROUP (ORDER BY salary) AS p75
@@ -85,7 +92,8 @@ function scoredEmployees(groupCondition = '') {
     GROUP BY job_title, country
   ),
   scored AS (
-    SELECT employees.*, median, (salary - median) / median AS vs_median,
+    SELECT employees.*, headcount, min_salary, max_salary,
+      median, (salary - median) / median AS vs_median,
       -- Compared as salary * 100 against median * 102, which is exact, unlike median * 1.02.
       -- float8, because a large salary times 100 does not fit in an integer.
       CASE
@@ -114,6 +122,13 @@ type ScoredRow = EmployeeRow & Omit<DirectoryRow, keyof StoredEmployee>;
 function toDirectoryRow(row: ScoredRow): DirectoryRow {
   const { groupMedian, vsMedianPercent, payPosition, ...employeeRow } = row;
   return { ...toStoredEmployee(employeeRow), groupMedian, vsMedianPercent, payPosition };
+}
+
+type DetailRow = ScoredRow & Omit<DirectoryDetail, keyof DirectoryRow>;
+
+function toDirectoryDetail(row: DetailRow): DirectoryDetail {
+  const { groupHeadcount, groupMin, groupMax, ...scoredRow } = row;
+  return { ...toDirectoryRow(scoredRow), groupHeadcount, groupMin, groupMax };
 }
 
 const SORT_COLUMNS: Record<EmployeeListQuery['sort'], string> = {
@@ -166,11 +181,11 @@ export class TypeormEmployeeDirectory implements EmployeeDirectory {
   }
 
   async findById(id: string) {
-    const rows: ScoredRow[] = await this.dataSource.query(
-      `${SCORED_GROUP_OF_ID} SELECT ${EMPLOYEE_COLUMNS} FROM scored WHERE id = $1`,
+    const rows: DetailRow[] = await this.dataSource.query(
+      `${SCORED_GROUP_OF_ID} SELECT ${DETAIL_COLUMNS} FROM scored WHERE id = $1`,
       [id],
     );
-    return toDirectoryRow(rows[0]);
+    return toDirectoryDetail(rows[0]);
   }
 
   async list(query: EmployeeListQuery) {

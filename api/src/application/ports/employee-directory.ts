@@ -31,6 +31,13 @@ export type DirectoryRow = StoredEmployee & {
   payPosition: PayPosition;
 };
 
+// One employee in detail, with more about their group, the employee included.
+export type DirectoryDetail = DirectoryRow & {
+  groupHeadcount: number;
+  groupMin: number;
+  groupMax: number;
+};
+
 export type OptionCount<Value> = { value: Value; count: number };
 
 export type FilterOptionCounts = {
