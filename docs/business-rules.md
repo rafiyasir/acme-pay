@@ -49,7 +49,7 @@ These are illustrative flat rates, not real tax calculations (ADR-005).
 | P4 | Within ±2% of the median, boundaries included, counts as "at median". |
 | P5 | Outliers: salary below P25 − 1.5 × IQR or above P75 + 1.5 × IQR, where IQR = P75 − P25. |
 | P6 | Median is shown for any group with at least 1 person. Band and outliers only when the group has **5 or more** people; otherwise show "too few people". |
-| P7 | Country totals (headcount, total payroll) are per country, in local currency. |
+| P7 | Country figures (headcount, total payroll, min, max, average, median) are per country, across all its job titles, in local currency. |
 | P8 | Pay position of an employee is `above`, `at` or `below` the median of their group (uses P3 and P4). The people list can filter by it. It can also filter to outliers only (P5). |
 
 ## List and export
