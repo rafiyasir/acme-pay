@@ -1,4 +1,5 @@
 import type { EmployeeInput } from '../domain/employee.js';
+import { NotFoundError } from '../domain/errors.js';
 import type { Clock } from './ports/clock.js';
 import type { EmployeeRepository } from './ports/employee-repository.js';
 
@@ -9,7 +10,10 @@ export class UpdateEmployee {
   ) {}
 
   async execute(id: string, changes: Partial<EmployeeInput>) {
-    const found = (await this.employees.findById(id))!;
+    const found = await this.employees.findById(id);
+    if (!found) {
+      throw new NotFoundError('Employee not found');
+    }
     const { country, ...otherChanges } = changes;
 
     let employee = found.employee;
@@ -19,7 +23,11 @@ export class UpdateEmployee {
     }
     employee = employee.update(otherChanges, this.clock.today());
 
-    await this.employees.update(employee);
+    // No match here means the employee was deleted after it was read.
+    const saved = await this.employees.update(employee);
+    if (!saved) {
+      throw new NotFoundError('Employee not found');
+    }
     return { employee, code: found.code };
   }
 }
