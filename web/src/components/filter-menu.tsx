@@ -2,8 +2,10 @@ import { ChevronDown, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Skeleton } from '@/components/ui/skeleton';
 import { formatCount } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { ErrorBanner } from './error-banner';
 
 export interface FilterOption {
   value: string;
@@ -15,7 +17,10 @@ interface FilterMenuProps {
   label: string;
   // Left out for a list too short to search.
   searchLabel?: string;
-  options: FilterOption[];
+  // Not there while they load, or when loading them failed.
+  options?: FilterOption[];
+  // Set when loading the options failed.
+  onRetry?: () => void;
   // A yes or no choice of its own, shown below the options.
   extra?: FilterOption;
   // The values the URL holds.
@@ -61,6 +66,7 @@ export function FilterMenu({ label, onApply, ...menu }: FilterMenuProps) {
 function MenuBody({
   searchLabel,
   options,
+  onRetry,
   extra,
   selected,
   onApply,
@@ -68,18 +74,27 @@ function MenuBody({
   const [search, setSearch] = useState('');
   const [ticked, setTicked] = useState(selected);
 
-  const matching = options.filter((option) =>
+  if (onRetry) {
+    return <ErrorBanner message="Could not load the options." onRetry={onRetry} />;
+  }
+
+  const matching = options?.filter((option) =>
     option.label.toLowerCase().includes(search.toLowerCase()),
   );
 
   // Each employee has one value per filter, so the counts of the ticked options add up.
   // With nothing ticked the filter lets everyone through.
-  const counted = ticked.length > 0 ? options.filter((o) => ticked.includes(o.value)) : options;
-  const people = counted.reduce((sum, option) => sum + (option.count ?? 0), 0);
-  const hasCounts = options.every((option) => option.count !== undefined);
+  const counted = options?.filter((o) => ticked.length === 0 || ticked.includes(o.value));
+  const people = counted?.reduce((sum, option) => sum + (option.count ?? 0), 0);
+  const hasCounts = options?.every((option) => option.count !== undefined);
 
   // In the order of the menu, so the same ticks always give the same URL.
   function applyTicks() {
+    // Without options nothing could be ticked or unticked, except by "Clear".
+    if (!options) {
+      onApply(ticked);
+      return;
+    }
     const all = extra ? [...options, extra] : options;
     onApply(all.map((option) => option.value).filter((value) => ticked.includes(value)));
   }
@@ -105,14 +120,18 @@ function MenuBody({
           />
         </label>
       )}
-      {matching.map((option) => (
-        <Option
-          key={option.value}
-          option={option}
-          isTicked={ticked.includes(option.value)}
-          onToggle={() => toggle(option.value)}
-        />
-      ))}
+      {matching ? (
+        matching.map((option) => (
+          <Option
+            key={option.value}
+            option={option}
+            isTicked={ticked.includes(option.value)}
+            onToggle={() => toggle(option.value)}
+          />
+        ))
+      ) : (
+        <OptionSkeleton />
+      )}
       {extra && (
         <div className="mt-1 flex shrink-0 flex-col border-t border-row-line pt-1">
           <Option
@@ -131,10 +150,23 @@ function MenuBody({
           onClick={applyTicks}
           className="min-h-11 rounded-full bg-lime px-[22px] font-medium"
         >
-          {hasCounts ? `Show ${formatCount(people)} people` : 'Apply'}
+          {hasCounts ? `Show ${formatCount(people!)} people` : 'Apply'}
         </button>
       </div>
     </>
+  );
+}
+
+function OptionSkeleton() {
+  return (
+    <div role="status" aria-label="Loading options" className="flex flex-col">
+      {Array.from({ length: 4 }, (_, row) => (
+        <div key={row} className="flex min-h-11 items-center gap-3 px-3">
+          <Skeleton className="size-[18px]" />
+          <Skeleton className="h-3 flex-1" />
+        </div>
+      ))}
+    </div>
   );
 }
 

@@ -28,7 +28,8 @@ export function PeopleFilters() {
       key={filter}
       label={label}
       searchLabel={searchLabel}
-      options={(options.data?.[counts] ?? []).map(({ value, count }) => ({
+      onRetry={options.isError ? () => options.refetch() : undefined}
+      options={options.data?.[counts].map(({ value, count }) => ({
         value,
         // Only countries come as codes. Titles and departments are their own names.
         label: COUNTRY_NAMES[value] ?? value,
