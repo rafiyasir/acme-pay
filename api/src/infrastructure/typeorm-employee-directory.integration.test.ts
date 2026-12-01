@@ -30,6 +30,7 @@ async function store(...people: Partial<EmployeeInput>[]) {
     return toRow(Employee.create(input, '2026-11-30'));
   });
   await dataSource.getRepository(employeeSchema).insert(rows);
+  return rows.map((row) => row.id);
 }
 
 function list(changes: Partial<EmployeeListQuery> = {}) {
@@ -460,5 +461,69 @@ describe('TypeormEmployeeDirectory', () => {
     const names = await namesFor({ search: 'Paid 600000', outliersOnly: true });
 
     expect(names).toEqual(['Paid 600000']);
+  });
+
+  it('finds one employee with the median of their job title and country only', async () => {
+    const [ashaId] = await store(
+      { salary: 100_000 },
+      { salary: 200_000, employmentType: 'part-time' },
+      { salary: 600_000, employmentType: 'contractor' },
+      ...group([900_000, 900_000], { country: 'US' }),
+      ...group([900_000, 900_000], { jobTitle: 'QA Engineer' }),
+    );
+
+    const found = await directory.findById(ashaId);
+
+    expect(found?.employee).toMatchObject({ id: ashaId, fullName: 'Asha Rao' });
+    expect(found?.code).toBe('EMP-00001');
+    expect(found?.groupMedian).toBe(200_000);
+  });
+
+  it('gives one employee the same median, vs median and position as the list', async () => {
+    await store(
+      ...group([100_000, 203_000, 200_000, 300_001]),
+      ...group([900_000], { country: 'US' }),
+    );
+    const { rows } = await list();
+
+    const found = await Promise.all(rows.map((row) => directory.findById(row.employee.id)));
+
+    expect(found).toMatchObject(rows);
+  });
+
+  it('counts the whole group and gives its lowest and highest salary', async () => {
+    const [, secondId] = await store(
+      ...group([100_000, 200_000]),
+      ...group([600_000], { employmentType: 'contractor' }),
+      ...group([50_000, 900_000], { country: 'US' }),
+      ...group([60_000, 800_000], { jobTitle: 'QA Engineer' }),
+    );
+
+    const found = await directory.findById(secondId);
+
+    expect(found).toMatchObject({ groupHeadcount: 3, groupMin: 100_000, groupMax: 600_000 });
+  });
+
+  it('treats a group of one as its own median, min and max', async () => {
+    const [id] = await store({ salary: 150_000 });
+
+    const found = await directory.findById(id);
+
+    expect(found).toMatchObject({
+      groupHeadcount: 1,
+      groupMedian: 150_000,
+      groupMin: 150_000,
+      groupMax: 150_000,
+      vsMedianPercent: 0,
+      payPosition: 'at',
+    });
+  });
+
+  it('finds nothing for an unknown id', async () => {
+    await store({});
+
+    const found = await directory.findById('0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11');
+
+    expect(found).toBeNull();
   });
 });

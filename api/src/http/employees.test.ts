@@ -1,6 +1,10 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { buildTestApp } from '../../test/build-test-app.js';
+import { InMemoryEmployeeDirectory } from '../../test/in-memory-employee-directory.js';
+import { InMemoryEmployeeRepository } from '../../test/in-memory-employee-repository.js';
+import { CreateEmployee } from '../application/create-employee.js';
+import { GetEmployee } from '../application/get-employee.js';
 
 const validBody = {
   fullName: 'Asha Rao',
@@ -172,7 +176,55 @@ describe('GET /api/employees/:id', () => {
     const response = await request(app).get(`/api/employees/${created.body.id}`);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual(created.body);
+    expect(response.body).toMatchObject(created.body);
+  });
+
+  it('adds the net pay, the deduction and the standing in the group, with currencies', async () => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app).get(path);
+
+    expect(response.body).toEqual({
+      ...validBody,
+      id: expect.any(String),
+      code: 'EMP-00001',
+      department: 'Engineering',
+      salary: { amount: 1_840_000, currency: 'INR' },
+      netSalary: { amount: 1_656_000, currency: 'INR' },
+      netMonthlySalary: { amount: 138_000, currency: 'INR' },
+      deduction: { name: 'TDS', percent: 10, amount: { amount: 184_000, currency: 'INR' } },
+      groupMedian: { amount: 1_750_000, currency: 'INR' },
+      vsMedianPercent: 5.1,
+      payPosition: 'above',
+      groupHeadcount: 3,
+      groupMin: { amount: 910_000, currency: 'INR' },
+      groupMax: { amount: 3_100_000, currency: 'INR' },
+    });
+  });
+
+  it('gives a null deduction and the gross as net in a country without a rule', async () => {
+    const { app, path } = await appWithAsha({ country: 'GB', salary: 60_000 });
+
+    const response = await request(app).get(path);
+
+    expect(response.body.deduction).toBeNull();
+    expect(response.body.netSalary).toEqual({ amount: 60_000, currency: 'GBP' });
+    expect(response.body.netMonthlySalary).toEqual({ amount: 5_000, currency: 'GBP' });
+  });
+
+  it('rounds a group median ending in .5 half up', async () => {
+    const employees = new InMemoryEmployeeRepository();
+    const directory = new InMemoryEmployeeDirectory({ employees });
+    directory.standing = { ...directory.standing, groupMedian: 1_750_000.5 };
+    const app = buildTestApp({
+      createEmployee: new CreateEmployee(employees, { today: () => '2026-11-30' }),
+      getEmployee: new GetEmployee(directory),
+    });
+    const created = await request(app).post('/api/employees').send(validBody);
+
+    const response = await request(app).get(`/api/employees/${created.body.id}`);
+
+    expect(response.body.groupMedian).toEqual({ amount: 1_750_001, currency: 'INR' });
   });
 
   it('returns 404 NOT_FOUND for an unknown id', async () => {
@@ -206,6 +258,20 @@ describe('GET /api/employees/:id', () => {
   });
 });
 
+describe('Responses to creating and updating', () => {
+  it('do not have the net pay or group fields of a single employee', async () => {
+    const app = buildTestApp();
+    const created = await request(app).post('/api/employees').send(validBody);
+    const updated = await request(app)
+      .patch(`/api/employees/${created.body.id}`)
+      .send({ fullName: 'Asha Iyer' });
+
+    const spec02Fields = ['id', 'code', 'department', ...Object.keys(validBody)].sort();
+    expect(Object.keys(created.body).sort()).toEqual(spec02Fields);
+    expect(Object.keys(updated.body).sort()).toEqual(spec02Fields);
+  });
+});
+
 // Creates an employee and returns the app together with that employee's path.
 async function appWithAsha(changes: Partial<typeof validBody> = {}) {
   const app = buildTestApp();
@@ -229,7 +295,7 @@ describe('PATCH /api/employees/:id', () => {
       salary: { amount: 1_840_000, currency: 'INR' },
     });
     const found = await request(app).get(path);
-    expect(found.body).toEqual(response.body);
+    expect(found.body).toMatchObject(response.body);
   });
 
   it('returns 400 naming body when no field is sent', async () => {

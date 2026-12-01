@@ -45,7 +45,7 @@ Build order: the API is built and deployed first (specs 00 to 07b); the web app 
 
 ## Reading and writing employees
 
-Single employees are created, read, updated and deleted through `EmployeeRepository`, which works with domain objects. The list and the filter counts go through a separate read port, `EmployeeDirectory`: its rows add each employee's standing in their group, and its search, filter, sort and statistics rules are SQL, so integration tests prove them.
+Employees are created, updated and deleted through `EmployeeRepository`, which works with domain objects and also looks one up before a change. Reading for the screen goes through a separate read port, `EmployeeDirectory`: the list, the filter counts and a single employee. Its rows add each employee's standing in their group (and, for a single employee, the group's headcount, min and max). Its search, filter, sort and statistics rules are SQL, so integration tests prove them. Net pay is not SQL: the use cases work it out with the domain deduction rules.
 
 ## Environments
 

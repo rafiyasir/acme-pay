@@ -165,7 +165,7 @@ describe('GET /api/employees/filter-options', () => {
       jobTitles: [{ value: 'QA Engineer', count: 3 }],
       departments: [{ value: 'Engineering', count: 3 }],
     };
-    const directory = new InMemoryEmployeeDirectory(undefined, counts);
+    const directory = new InMemoryEmployeeDirectory({ counts });
     const app = buildTestApp({ getFilterOptions: new GetFilterOptions(directory) });
 
     const response = await request(app).get('/api/employees/filter-options?country=IN');

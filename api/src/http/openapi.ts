@@ -4,6 +4,7 @@ import {
   OpenAPIRegistry,
 } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
+import { employeeDetailResponse } from './employee-detail-schemas.js';
 import {
   employeeListParams,
   employeeListResponse,
@@ -102,10 +103,13 @@ registry.registerPath({
 registry.registerPath({
   method: 'get',
   path: '/api/employees/{id}',
-  summary: 'Get one employee',
+  summary: 'Get one employee, with net pay and their standing among peers',
+  description:
+    'Peers share the job title and country. The headcount, median, min and max include the employee. ' +
+    'The deduction is null in a country without a deduction rule.',
   request: { params: employeeParams },
   responses: {
-    200: jsonResponse('The employee', employeeResponse),
+    200: jsonResponse('The employee', employeeDetailResponse),
     400: jsonResponse('The id is not a UUID', errorResponse),
     404: jsonResponse('No employee with that id', errorResponse),
   },

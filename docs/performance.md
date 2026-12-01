@@ -21,5 +21,14 @@ Built API on a developer laptop, Neon `test` branch in Singapore, 10,000 seeded 
 | `?sort=salary&order=desc&page=500` | 260 ms |
 | `GET /api/employees/filter-options` | 135 ms |
 
+## Measured (spec 06, 2026-12-01)
+Same setup as spec 04.
+
+| Request | Time |
+|---|---|
+| `GET /api/employees/:id` | about 100 ms |
+
+It computes the statistics of the employee's own group only. In the query plan for a US employee, Postgres found the group through the job title index, filtered it by country, and ran the query in under 1 ms, so the time is mostly the network.
+
 ## Frontend
 - Server-side pagination and filters, debounced search, query caching.

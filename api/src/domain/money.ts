@@ -45,6 +45,12 @@ export class Money {
     return Money.of(this.amount - this.roundedShare(percent), this.currency);
   }
 
+  // A plain number, because a month of a very small salary rounds to 0 (D4, D5).
+  // Adding 6 before dividing by 12 rounds half up with integer arithmetic.
+  monthlyAmount() {
+    return Math.floor((this.amount + 6) / 12);
+  }
+
   // Negative when this is smaller, zero when equal, positive when larger.
   compareTo(other: Money) {
     this.assertSameCurrency(other);
