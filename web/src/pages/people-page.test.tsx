@@ -449,4 +449,22 @@ describe('headcount bar', () => {
     expect((await bar()).textContent).toBe('India41%United States23%UK12%Germany10%Canada8%SG6%');
     expect(screen.getByRole('link', { name: 'Pay bands ↗' })).toHaveAttribute('href', '/pay-bands');
   });
+
+  it('has no segment for a country with no employees', async () => {
+    api.answer('/api/employees/filter-options', () =>
+      Response.json({
+        ...filterOptions,
+        countries: [
+          { value: 'IN', count: 3 },
+          { value: 'US', count: 0 },
+          { value: 'DE', count: 1 },
+        ],
+      }),
+    );
+
+    renderApp();
+
+    expect(await bar()).toHaveAccessibleName('Headcount by country: India 75%, Germany 25%');
+    expect((await bar()).textContent).toBe('India75%Germany25%');
+  });
 });
