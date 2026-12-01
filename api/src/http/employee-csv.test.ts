@@ -22,4 +22,10 @@ describe('employee CSV', () => {
       'Asha Rao,asha.rao@acme.example,Software Engineer,Engineering,IN,INR,1840000,1656000,5.1,2024-03-14\r\n',
     );
   });
+
+  it('writes amounts as plain integers, without grouping or a currency symbol', () => {
+    const row = rowFor({ country: 'IN', salary: 12_345_678 });
+
+    expect(row).toContain(',INR,12345678,11111110,');
+  });
 });
