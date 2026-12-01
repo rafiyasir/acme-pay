@@ -29,6 +29,9 @@ const payGroupResponse = z.object({
   outlierCount: z.int().nullable(),
 });
 
+// Takes no parameters, so a client that sends one learns it has no effect.
+export const payBandsQuery = z.strictObject({});
+
 export const payBandsResponse = z.object({
   countries: z.array(countryPayResponse),
   groups: z.array(payGroupResponse),

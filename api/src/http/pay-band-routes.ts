@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { GetPayBands } from '../application/get-pay-bands.js';
-import { toPayBandsResponse } from './pay-band-schemas.js';
+import { payBandsQuery, toPayBandsResponse } from './pay-band-schemas.js';
 
 export interface PayBandUseCases {
   getPayBands: GetPayBands;
@@ -9,7 +9,8 @@ export interface PayBandUseCases {
 export function payBandRoutes({ getPayBands }: PayBandUseCases) {
   const router = Router();
 
-  router.get('/', async (_req, res) => {
+  router.get('/', async (req, res) => {
+    payBandsQuery.parse(req.query);
     res.json(toPayBandsResponse(await getPayBands.execute()));
   });
 
