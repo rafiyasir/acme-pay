@@ -1,6 +1,10 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { buildTestApp } from '../../test/build-test-app.js';
+import { InMemoryEmployeeDirectory } from '../../test/in-memory-employee-directory.js';
+import { InMemoryEmployeeRepository } from '../../test/in-memory-employee-repository.js';
+import { CreateEmployee } from '../application/create-employee.js';
+import { GetEmployee } from '../application/get-employee.js';
 
 const validBody = {
   fullName: 'Asha Rao',
@@ -206,6 +210,21 @@ describe('GET /api/employees/:id', () => {
     expect(response.body.deduction).toBeNull();
     expect(response.body.netSalary).toEqual({ amount: 60_000, currency: 'GBP' });
     expect(response.body.netMonthlySalary).toEqual({ amount: 5_000, currency: 'GBP' });
+  });
+
+  it('rounds a group median ending in .5 half up', async () => {
+    const employees = new InMemoryEmployeeRepository();
+    const directory = new InMemoryEmployeeDirectory(undefined, undefined, employees);
+    directory.standing = { ...directory.standing, groupMedian: 1_750_000.5 };
+    const app = buildTestApp({
+      createEmployee: new CreateEmployee(employees, { today: () => '2026-11-30' }),
+      getEmployee: new GetEmployee(directory),
+    });
+    const created = await request(app).post('/api/employees').send(validBody);
+
+    const response = await request(app).get(`/api/employees/${created.body.id}`);
+
+    expect(response.body.groupMedian).toEqual({ amount: 1_750_001, currency: 'INR' });
   });
 
   it('returns 404 NOT_FOUND for an unknown id', async () => {
