@@ -15,10 +15,20 @@ function randomUuid(random: () => number) {
   return `${hex(8)}-${hex(4)}-4${hex(3)}-${variant}${hex(3)}-${hex(12)}`;
 }
 
-function generateEmployee(random: () => number) {
+// The second Asha Rao becomes asha.rao2, so emails stay unique (E2, SD3).
+function nextEmail(fullName: string, timesUsed: Map<string, number>) {
+  const name = fullName.toLowerCase().replace(' ', '.');
+  const count = (timesUsed.get(name) ?? 0) + 1;
+  timesUsed.set(name, count);
+
+  return `${name}${count > 1 ? count : ''}@acme.example`;
+}
+
+function generateEmployee(random: () => number, timesUsed: Map<string, number>) {
+  const fullName = 'Asha Rao';
   const input: EmployeeInput = {
-    fullName: 'Asha Rao',
-    email: 'asha.rao@acme.example',
+    fullName,
+    email: nextEmail(fullName, timesUsed),
     jobTitle: 'Software Engineer',
     country: 'IN',
     employmentType: 'full-time',
@@ -38,5 +48,7 @@ function generateEmployee(random: () => number) {
 
 export function generateEmployees() {
   const random = createRandom(RANDOM_SEED);
-  return Array.from({ length: EMPLOYEE_COUNT }, () => generateEmployee(random));
+  const timesUsed = new Map<string, number>();
+
+  return Array.from({ length: EMPLOYEE_COUNT }, () => generateEmployee(random, timesUsed));
 }
