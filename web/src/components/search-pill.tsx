@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import { useEffect } from 'react';
 import { SEARCH_BOX_ID } from './search-box';
 
 function focusSearch() {
@@ -6,6 +7,18 @@ function focusSearch() {
 }
 
 export function SearchPill() {
+  // The shortcut lives with the pill that announces it, so it works on every page.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        focusSearch();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <button
       type="button"
