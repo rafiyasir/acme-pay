@@ -194,7 +194,9 @@ describe('TypeormEmployeeDirectory', () => {
 
     const { rows } = await list({ sort: 'name' });
 
-    const standings = rows.map((row) => [
+    // Ordered by salary here, so the test does not depend on how names are sorted.
+    const bySalary = rows.toSorted((a, b) => a.employee.salary.amount - b.employee.salary.amount);
+    const standings = bySalary.map((row) => [
       row.employee.salary.amount,
       row.groupMedian,
       row.vsMedianPercent,
@@ -202,11 +204,11 @@ describe('TypeormEmployeeDirectory', () => {
     expect(standings).toEqual([
       [100_000, 100_000.5, 0],
       [100_001, 100_000.5, 0],
+      [900_000, 900_000, 0],
       [1_000_000, 1_300_000, -23.1],
       [1_200_000, 1_300_000, -7.7],
       [1_400_000, 1_300_000, 7.7],
       [2_000_000, 1_300_000, 53.8],
-      [900_000, 900_000, 0],
     ]);
   });
 });
