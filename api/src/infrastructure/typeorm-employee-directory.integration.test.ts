@@ -1,8 +1,9 @@
 import type { DataSource } from 'typeorm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { group, storeEmployees } from '../../test/store-employees.js';
 import { connectTestDatabase, emptyTables } from '../../test/test-database.js';
 import type {
+  EmployeeExportQuery,
   EmployeeFilters,
   EmployeeListQuery,
 } from '../application/ports/employee-directory.js';
@@ -52,6 +53,43 @@ function nonZero(options: { value: string; count: number }[]) {
 async function namesFor(changes: Partial<EmployeeListQuery>) {
   const { rows } = await list(changes);
   return rows.map((row) => row.employee.fullName).sort();
+}
+
+// Reads in batches of 2, so that a few employees are enough to need several.
+function exportRows(changes: Partial<EmployeeExportQuery> = {}) {
+  return new TypeormEmployeeDirectory(dataSource, 2).exportRows({
+    countries: [],
+    jobTitles: [],
+    departments: [],
+    positions: [],
+    outliersOnly: false,
+    sort: 'name',
+    order: 'asc',
+    ...changes,
+  });
+}
+
+async function exportBatches(changes: Partial<EmployeeExportQuery> = {}) {
+  const batches = [];
+  for await (const batch of exportRows(changes)) {
+    batches.push(batch);
+  }
+  return batches;
+}
+
+// Ends the database connection of a running export, found by the start of its latest statement.
+async function endExportConnection(statement: string) {
+  await vi.waitFor(
+    async () => {
+      const ended = await dataSource.query(
+        `SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+         WHERE datname = current_database() AND pid <> pg_backend_pid() AND query LIKE $1`,
+        [`${statement}%`],
+      );
+      expect(ended).toHaveLength(1);
+    },
+    { timeout: 10_000, interval: 100 },
+  );
 }
 
 beforeAll(async () => {
@@ -503,5 +541,139 @@ describe('TypeormEmployeeDirectory', () => {
     const found = await directory.findById('0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11');
 
     expect(found).toBeNull();
+  });
+
+  it('exports every employee once, in more than one batch', async () => {
+    await store(...[1, 2, 3, 4, 5].map((n) => ({ fullName: `Person ${n}` })));
+
+    const batches = await exportBatches();
+
+    expect(batches.map((batch) => batch.length)).toEqual([2, 2, 1]);
+    expect(batches.flat().map((row) => row.code)).toEqual([
+      'EMP-00001',
+      'EMP-00002',
+      'EMP-00003',
+      'EMP-00004',
+      'EMP-00005',
+    ]);
+  });
+
+  it('exports the same rows as the list for a search and filters', async () => {
+    await store(
+      { fullName: 'Asha Match' },
+      { fullName: 'Asha Second', jobTitle: 'QA Engineer' },
+      { fullName: 'Asha Third' },
+      { fullName: 'Asha Abroad', country: 'US' },
+      { fullName: 'Asha Product', jobTitle: 'Product Manager' },
+      { fullName: 'Ravi Other' },
+    );
+    const filters: Partial<EmployeeFilters> = {
+      search: 'asha',
+      countries: ['IN'],
+      departments: ['Engineering'],
+    };
+
+    const exported = (await exportBatches(filters)).flat();
+    const listed = await list(filters);
+
+    expect(exported.map((row) => row.employee.fullName)).toEqual([
+      'Asha Match',
+      'Asha Second',
+      'Asha Third',
+    ]);
+    expect(exported).toEqual(listed.rows);
+  });
+
+  it('exports in the requested order across batches, with ties by code', async () => {
+    await store(
+      ...group([100_000, 300_000, 200_000, 300_000]),
+      ...group([50_000], { country: 'US' }),
+    );
+
+    const exported = (await exportBatches({ sort: 'salary', order: 'desc' })).flat();
+
+    // Each currency stays together: INR, then USD.
+    expect(exported.map((row) => row.code)).toEqual([
+      'EMP-00002',
+      'EMP-00004',
+      'EMP-00003',
+      'EMP-00001',
+      'EMP-00005',
+    ]);
+  });
+
+  it('exports the median of the whole group when filters hide members', async () => {
+    await store(...group([100_000, 200_000, 600_000]));
+
+    const exported = (await exportBatches({ search: 'Paid 600000' })).flat();
+
+    expect(exported.map((row) => row.groupMedian)).toEqual([200_000]);
+  });
+
+  it('exports no batch at all when nobody matches', async () => {
+    await store({ fullName: 'Asha Rao' });
+
+    expect(await exportBatches({ search: 'nobody' })).toEqual([]);
+  });
+
+  it('releases the connection when the reader stops after the first batch', async () => {
+    await store({}, {}, {});
+
+    // The pool has 5 connections, so a sixth export would wait forever if one were kept.
+    for (let attempt = 1; attempt <= 6; attempt += 1) {
+      for await (const batch of exportRows()) {
+        expect(batch).toHaveLength(2);
+        break;
+      }
+    }
+  });
+
+  it('exports the data as it was at the start, whatever changes in between', async () => {
+    const [firstId, , , fourthId] = await store(
+      ...[1, 2, 3, 4, 5].map((n) => ({ fullName: `Person ${n}`, salary: 100_000 })),
+    );
+    const batches = exportRows()[Symbol.asyncIterator]();
+    const exported = [...(await batches.next()).value!];
+
+    await dataSource.query('DELETE FROM employees WHERE id = $1', [firstId]);
+    await dataSource.query('UPDATE employees SET salary = 900000 WHERE id = $1', [fourthId]);
+    for (let next = await batches.next(); !next.done; next = await batches.next()) {
+      exported.push(...next.value);
+    }
+
+    expect(exported.map((row) => [row.employee.fullName, row.employee.salary.amount])).toEqual(
+      [1, 2, 3, 4, 5].map((n) => [`Person ${n}`, 100_000]),
+    );
+  });
+
+  it('reports why when the connection is lost between two batches', async () => {
+    await store({}, {}, {});
+    const batches = exportRows()[Symbol.asyncIterator]();
+    await batches.next();
+
+    await endExportConnection('FETCH 2 FROM export_rows');
+
+    await expect(batches.next()).rejects.toThrow(
+      /terminating connection due to administrator command/,
+    );
+  });
+
+  it('reports why when the connection is lost during a query', async () => {
+    // A lock on the table keeps the export waiting inside its first statement.
+    const locker = dataSource.createQueryRunner();
+    await locker.startTransaction();
+    try {
+      await locker.query('LOCK TABLE employees');
+      const failure = expect(exportBatches()).rejects.toThrow(
+        /terminating connection due to administrator command/,
+      );
+
+      await endExportConnection('DECLARE export_rows');
+
+      await failure;
+    } finally {
+      await locker.rollbackTransaction();
+      await locker.release();
+    }
   });
 });

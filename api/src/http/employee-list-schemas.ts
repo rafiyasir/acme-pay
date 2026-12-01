@@ -57,10 +57,23 @@ function toFilters(params: z.infer<z.ZodObject<typeof filterParams>>) {
   };
 }
 
-export const employeeListParams = z.strictObject({
-  ...filterParams,
+const sortParams = {
   sort: z.enum(SORT_FIELDS).default('name'),
   order: z.enum(SORT_ORDERS).default('asc'),
+};
+
+// The list without its pages (L3).
+export const employeeExportParams = z.strictObject({ ...filterParams, ...sortParams });
+
+export const employeeExportQuery = employeeExportParams.transform((params) => ({
+  ...toFilters(params),
+  sort: params.sort,
+  order: params.order,
+}));
+
+export const employeeListParams = z.strictObject({
+  ...filterParams,
+  ...sortParams,
   // The docs do not take the limits from a coerced number, so they are repeated for them.
   page: wholeNumber('Page must be a whole number of 1 or more')
     .default(1)

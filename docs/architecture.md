@@ -47,6 +47,10 @@ Build order: the API is built and deployed first (specs 00 to 07b); the web app 
 
 Employees are created, updated and deleted through `EmployeeRepository`, which works with domain objects and also looks one up before a change. Reading for the screen goes through a separate read port, `EmployeeDirectory`: the list, the filter counts and a single employee. Its rows add each employee's standing in their group (and, for a single employee, the group's headcount, min and max). Its search, filter, sort and statistics rules are SQL, so integration tests prove them. Net pay is not SQL: the use cases work it out with the domain deduction rules.
 
+## CSV export
+
+The export reads the same port as the list, so search, filters, sort and statistics are the same SQL. `exportRows` reads one result through a database cursor, 1,000 rows at a time. The use case adds net salary to each batch, `http/employee-csv.ts` turns it into text, and the route streams it to the response at the speed of the client. The route reads the first batch before it sends anything, so an early failure is still a normal error response. A later failure cuts the connection. However the download ends, the cursor is closed and the connection goes back to the pool.
+
 ## Pay statistics
 
 The pay bands are read through a second read port, `PayStatistics`: figures per country, figures per job title in each country, and the outliers of one group. All of it is SQL. The group statistics, the outlier rule and the pay position live in one place (`infrastructure/scored-employees.ts`), which the employee list uses too, so the two cannot disagree about who is an outlier. Averages and percentiles stay unrounded until the HTTP response.

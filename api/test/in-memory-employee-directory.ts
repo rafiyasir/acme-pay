@@ -2,6 +2,7 @@ import type {
   DirectoryDetail,
   DirectoryRow,
   EmployeeDirectory,
+  EmployeeExportQuery,
   EmployeeFilters,
   EmployeeListQuery,
   FilterOptionCounts,
@@ -39,6 +40,10 @@ type Setup = {
   rows?: DirectoryRow[];
   total?: number;
   counts?: FilterOptionCounts;
+  // What the export reads, one batch after another.
+  batches?: DirectoryRow[][];
+  // Thrown by the export once the batches have been read.
+  exportFailure?: Error;
   // Where findById looks employees up.
   employees?: InMemoryEmployeeRepository;
 };
@@ -48,6 +53,7 @@ type Setup = {
 export class InMemoryEmployeeDirectory implements EmployeeDirectory {
   listQuery?: EmployeeListQuery;
   countFilters?: EmployeeFilters;
+  exportQuery?: EmployeeExportQuery;
   // What findById says about the group of any employee. A test can replace it.
   standing: Standing = {
     groupMedian: 1_750_000,
@@ -69,6 +75,12 @@ export class InMemoryEmployeeDirectory implements EmployeeDirectory {
     this.listQuery = query;
     const { rows = [], total = 0 } = this.setup;
     return { rows, total };
+  }
+
+  async *exportRows(query: EmployeeExportQuery) {
+    this.exportQuery = query;
+    yield* this.setup.batches ?? [];
+    if (this.setup.exportFailure) throw this.setup.exportFailure;
   }
 
   async countByFilterOption(filters: EmployeeFilters) {

@@ -18,6 +18,17 @@ function toFieldDetails(error: z.ZodError) {
 // The one place errors are turned into responses. The real error is logged,
 // never sent, so clients cannot see stack traces or internals.
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+  // Part of a download is already out, so no error response can follow. Cutting the connection
+  // makes the download fail instead of looking complete.
+  if (res.headersSent) {
+    // The client closing the connection is not a fault of the API.
+    if (error.code !== 'ERR_STREAM_PREMATURE_CLOSE') {
+      logger.error({ err: error }, 'unexpected error');
+    }
+    res.destroy();
+    return;
+  }
+
   if (error instanceof z.ZodError) {
     const details = toFieldDetails(error);
     res.status(400).json(errorBody('VALIDATION_ERROR', 'Invalid request', details));

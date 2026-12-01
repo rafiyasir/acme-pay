@@ -1,12 +1,17 @@
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { Router } from 'express';
 import type { CreateEmployee } from '../application/create-employee.js';
 import type { DeleteEmployee } from '../application/delete-employee.js';
+import type { ExportEmployees } from '../application/export-employees.js';
 import type { GetEmployee } from '../application/get-employee.js';
 import type { GetFilterOptions } from '../application/get-filter-options.js';
 import type { ListEmployees } from '../application/list-employees.js';
 import type { UpdateEmployee } from '../application/update-employee.js';
+import { csvFile } from './employee-csv.js';
 import { toDetailResponse } from './employee-detail-schemas.js';
 import {
+  employeeExportQuery,
   employeeListQuery,
   filterOptionsQuery,
   toListItem,
@@ -25,13 +30,14 @@ export interface EmployeeUseCases {
   getEmployee: GetEmployee;
   listEmployees: ListEmployees;
   getFilterOptions: GetFilterOptions;
+  exportEmployees: ExportEmployees;
   updateEmployee: UpdateEmployee;
   deleteEmployee: DeleteEmployee;
 }
 
 export function employeeRoutes(useCases: EmployeeUseCases) {
   const { createEmployee, getEmployee, updateEmployee, deleteEmployee } = useCases;
-  const { listEmployees, getFilterOptions } = useCases;
+  const { listEmployees, getFilterOptions, exportEmployees } = useCases;
   const router = Router();
 
   router.get('/', async (req, res) => {
@@ -56,6 +62,30 @@ export function employeeRoutes(useCases: EmployeeUseCases) {
       filterOptionsQuery.parse(req.query),
     );
     res.json(body);
+  });
+
+  // Also before /:id.
+  router.get('/export', async (req, res) => {
+    const batches = exportEmployees.execute(employeeExportQuery.parse(req.query));
+    const pieces = csvFile(batches);
+
+    // Read before anything is sent, so that a failing database still gets a proper error response.
+    const first = await pieces.next();
+    try {
+      // The client may have left during that first read.
+      if (res.destroyed) return;
+
+      res.set({
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="employees.csv"',
+      });
+      if (!first.done) res.write(first.value);
+      // One piece ahead of the client, not the default of 16, which could be the whole file.
+      await pipeline(Readable.from(pieces, { highWaterMark: 1 }), res);
+    } finally {
+      // Stops the reading, which frees the database connection, even if the client has left.
+      await pieces.return();
+    }
   });
 
   router.get('/:id', async (req, res) => {

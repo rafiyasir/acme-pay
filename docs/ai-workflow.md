@@ -109,3 +109,14 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - Claude ran the steps from throwaway scripts. One long command did not parse and ran nothing, and one script stopped on a Windows console encoding error between writing a test and committing it. It was resumed from that step.
 - No test covers `container.ts`, so Claude reseeded the test branch, ran the built API, compared the country figures and all 48 groups with SQL and with the outliers-only list, and timed both endpoints.
 - `/review` found no wrong behaviour. It found two ordering tests whose data was also in alphabetical order, so they could not prove the lookup order, no test for a small group read on its own, a local name hiding an import, and a cause in the performance doc that had not been measured. All were fixed. The three tests passed at once, so Claude broke the code to see each one fail.
+
+## Spec 07b notes
+
+- The draft listed eight open questions with proposals, and all were accepted before building. The plan added one test: a client that leaves a download is not logged as an error.
+- Tests that passed as soon as they were written: plain integer amounts, a negative vs median, the prefix inside quotes, the group median in the export, no rows, releasing the connection, the header only file, rejected paging and bad values, and a failure after the first batch. Claude broke the code on purpose to see each one fail, then restored it. They have a test commit and no green commit.
+- The repository tests moved before the use case test, so the code kept type checking between steps.
+- Twice a green step stopped (a type error, then a header written differently by Express) after the next red step was already queued. Neither history was rewritten, so one `feat` commit covers two steps each time.
+- An editing tool wrote the byte order mark into the source as the invisible character itself. The code now builds it from its number.
+- All tests passed with a gap left: a client that left before the first batch was still logged as an error. Claude found it with a throwaway probe while checking the route, and fixed it test first.
+- No test covers `container.ts`, so Claude reseeded the test branch, ran the built API, compared exports with the list, dropped eight downloads part way to check the connection pool, and timed it.
+- `/review` ended the export's database connection with a throwaway probe and found that the log would name the wrong error. The fix it suggested (skip the rollback) was not enough: writing the tests showed that between two batches the next statement itself fails, so the reason must be read from the connection. It also found a 5 minute database timeout the docs did not mention, a disconnect test that depended on timing, and no test for the reason a cursor was chosen. All were fixed. The snapshot test passed at once, so Claude swapped the cursor for `LIMIT`/`OFFSET` to see it fail.

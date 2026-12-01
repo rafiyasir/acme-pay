@@ -1,8 +1,10 @@
+import type { EventEmitter } from 'node:events';
 import type { DataSource } from 'typeorm';
 import type {
   DirectoryDetail,
   DirectoryRow,
   EmployeeDirectory,
+  EmployeeExportQuery,
   EmployeeFilters,
   EmployeeListQuery,
 } from '../application/ports/employee-directory.js';
@@ -99,7 +101,7 @@ function toDirectoryDetail(row: DetailRow): DirectoryDetail {
   return { ...toDirectoryRow(scoredRow), groupHeadcount, groupMin, groupMax };
 }
 
-const SORT_COLUMNS: Record<EmployeeListQuery['sort'], string> = {
+const SORT_COLUMNS: Record<EmployeeExportQuery['sort'], string> = {
   name: 'lower(full_name)',
   hireDate: 'hire_date',
   salary: 'salary',
@@ -111,7 +113,7 @@ const COUNTRIES_BY_CURRENCY = COUNTRIES.toSorted((a, b) =>
 );
 
 function orderClause(
-  { sort, order }: EmployeeListQuery,
+  { sort, order }: EmployeeExportQuery,
   param: ReturnType<typeof placeholdersFor>,
 ) {
   const direction = order === 'desc' ? 'DESC' : 'ASC';
@@ -126,7 +128,10 @@ function orderClause(
 }
 
 export class TypeormEmployeeDirectory implements EmployeeDirectory {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly exportBatchSize = 1000,
+  ) {}
 
   async countByFilterOption(filters: EmployeeFilters) {
     // Each list applies every filter except its own.
@@ -174,6 +179,44 @@ export class TypeormEmployeeDirectory implements EmployeeDirectory {
     );
 
     return { rows: rows.map(toDirectoryRow), total: total as number };
+  }
+
+  // A cursor reads one result bit by bit: all batches see the same data, and only one is in memory.
+  async *exportRows(query: EmployeeExportQuery) {
+    const { where, params } = filterClause(query);
+    const orderBy = orderClause(query, placeholdersFor(params));
+    const runner = this.dataSource.createQueryRunner();
+    const connection: EventEmitter = await runner.connect();
+    // A connection lost between two batches says why only here. The next statement just fails.
+    let lostBecause: Error | undefined;
+    const rememberLoss = (error: Error) => {
+      lostBecause ??= error;
+    };
+    connection.on('error', rememberLoss);
+    try {
+      // A cursor only lives inside a transaction.
+      await runner.startTransaction();
+      await runner.query(
+        `DECLARE export_rows NO SCROLL CURSOR FOR
+         ${SCORED_EMPLOYEES} SELECT ${EMPLOYEE_COLUMNS} FROM scored ${where} ${orderBy}`,
+        params,
+      );
+      while (true) {
+        const rows: ScoredRow[] = await runner.query(
+          `FETCH ${this.exportBatchSize} FROM export_rows`,
+        );
+        if (rows.length === 0) return;
+        yield rows.map(toDirectoryRow);
+      }
+    } catch (error) {
+      throw lostBecause ?? error;
+    } finally {
+      connection.off('error', rememberLoss);
+      // Nothing was changed, so rolling back only closes the cursor. It also runs when the reader
+      // stops early. It fails only on a lost connection, and that must not replace the reason.
+      if (runner.isTransactionActive) await runner.rollbackTransaction().catch(() => {});
+      await runner.release();
+    }
   }
 
   private async countBy(column: 'country' | 'job_title', filters: EmployeeFilters) {

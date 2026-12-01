@@ -6,6 +6,7 @@ import {
 import { z } from 'zod';
 import { employeeDetailResponse } from './employee-detail-schemas.js';
 import {
+  employeeExportParams,
   employeeListParams,
   employeeListResponse,
   filterOptionsParams,
@@ -91,6 +92,24 @@ registry.registerPath({
   responses: {
     200: jsonResponse('Headcount per country, job title and department', filterOptionsResponse),
     400: jsonResponse('A parameter is unknown or invalid', errorResponse),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/employees/export',
+  summary: 'Download the matching employees as a CSV file',
+  description:
+    'The same search, filters and sorting as the list, without pages. If reading fails part way, ' +
+    'the connection is cut, so the download fails.',
+  request: { query: employeeExportParams },
+  responses: {
+    200: {
+      description: 'One row per employee under a header row, as the file employees.csv',
+      content: { 'text/csv': { schema: z.string() } },
+    },
+    400: jsonResponse('A parameter is unknown or invalid', errorResponse),
+    500: jsonResponse('Reading failed before anything was sent', errorResponse),
   },
 });
 
