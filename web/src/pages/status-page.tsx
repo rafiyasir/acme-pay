@@ -1,26 +1,44 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchHealth } from '@/api/health';
+import { ErrorBanner } from '@/components/error-banner';
 import { PageTitle } from '@/components/page-title';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const rows = ['API', 'Database'];
 
 export function StatusPage() {
-  const health = useQuery({ queryKey: ['health'], queryFn: fetchHealth });
-
   return (
     <>
       <PageTitle>Status</PageTitle>
       <div className="max-w-md">
-        {health.isSuccess ? (
-          <StatusCard />
-        ) : (
-          <>
-            <StatusSkeleton />
-            <p className="mt-3 text-muted">The server can take about a minute to wake up.</p>
-          </>
-        )}
+        <HealthResult />
       </div>
+    </>
+  );
+}
+
+function HealthResult() {
+  const health = useQuery({
+    queryKey: ['health'],
+    queryFn: fetchHealth,
+    // "Try again" is the only retry.
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    // Without this, a browser that is offline never sends the request and the skeleton stays.
+    networkMode: 'always',
+  });
+
+  if (health.isSuccess) {
+    return <StatusCard />;
+  }
+  if (health.isError) {
+    return <ErrorBanner message="The database is not responding." />;
+  }
+  return (
+    <>
+      <StatusSkeleton />
+      <p className="mt-3 text-muted">The server can take about a minute to wake up.</p>
     </>
   );
 }
