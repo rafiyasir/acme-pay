@@ -521,4 +521,13 @@ describe('TypeormEmployeeDirectory', () => {
       payPosition: 'at',
     });
   });
+
+
+  it('finds nothing for an unknown id', async () => {
+    await store({});
+
+    const found = await directory.findById('0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11');
+
+    expect(found).toBeNull();
+  });
 });
