@@ -4,8 +4,15 @@ import {
   OpenAPIRegistry,
 } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
+import {
+  employeeListParams,
+  employeeListResponse,
+  filterOptionsParams,
+  filterOptionsResponse,
+} from './employee-list-schemas.js';
 import { createEmployeeBody, employeeParams, employeeResponse } from './employee-schemas.js';
 import { errorResponse } from './error-body.js';
+import { referenceDataResponse } from './reference-data.js';
 
 extendZodWithOpenApi(z);
 
@@ -55,6 +62,36 @@ registry.registerPath({
     400: jsonResponse('A field is missing or invalid', errorResponse),
     409: jsonResponse('The work email is already used', errorResponse),
   },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/employees',
+  summary: 'List employees with search, filters, sorting and pages',
+  request: { query: employeeListParams },
+  responses: {
+    200: jsonResponse('One page of employees and the total matched', employeeListResponse),
+    400: jsonResponse('A parameter is unknown or invalid', errorResponse),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/employees/filter-options',
+  summary: 'Count employees per filter option',
+  description: 'Each list applies every filter except its own.',
+  request: { query: filterOptionsParams },
+  responses: {
+    200: jsonResponse('Headcount per country, job title and department', filterOptionsResponse),
+    400: jsonResponse('A parameter is unknown or invalid', errorResponse),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/reference-data',
+  summary: 'Get the fixed lists: countries, job titles, departments and employment types',
+  responses: { 200: jsonResponse('The lists', referenceDataResponse) },
 });
 
 registry.registerPath({

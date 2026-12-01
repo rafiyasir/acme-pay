@@ -1,3 +1,4 @@
+import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import type { ListedEmployee } from '../application/list-employees.js';
 import { SORT_FIELDS, SORT_ORDERS } from '../application/ports/employee-directory.js';
@@ -5,6 +6,9 @@ import { COUNTRY_CURRENCY, type Country } from '../domain/countries.js';
 import { DEPARTMENTS, TITLE_DEPARTMENT, type JobTitle } from '../domain/job-titles.js';
 import { PAY_POSITIONS } from '../domain/pay-position.js';
 import { employeeResponse, money, toEmployeeResponse } from './employee-schemas.js';
+
+// Adds .openapi(), which describes a parameter in the docs. It must run before the schemas below.
+extendZodWithOpenApi(z);
 
 const countries = Object.keys(COUNTRY_CURRENCY) as Country[];
 const jobTitles = Object.keys(TITLE_DEPARTMENT) as JobTitle[];
@@ -17,7 +21,8 @@ function oneOrMany<Value extends string>(values: readonly Value[]) {
     .union([value, z.array(value)], { error: `Allowed values: ${values.join(', ')}` })
     .transform((given): Value[] => [given].flat() as Value[])
     .optional()
-    .transform((given) => given ?? []);
+    .transform((given) => given ?? [])
+    .openapi({ type: 'array', items: { type: 'string', enum: [...values] } });
 }
 
 const filterParams = {
@@ -35,7 +40,8 @@ const filterParams = {
   outliersOnly: z
     .enum(['true', 'false'])
     .default('false')
-    .transform((text) => text === 'true'),
+    .transform((text) => text === 'true')
+    .openapi({ type: 'string', enum: ['true', 'false'], default: 'false' }),
 };
 
 // The query string uses singular names, the application uses plural ones for its lists.
@@ -54,8 +60,8 @@ export const employeeListParams = z.strictObject({
   ...filterParams,
   sort: z.enum(SORT_FIELDS).default('name'),
   order: z.enum(SORT_ORDERS).default('asc'),
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(10),
+  page: z.coerce.number().int().min(1).default(1).openapi({ type: 'integer' }),
+  pageSize: z.coerce.number().int().min(1).max(100).default(10).openapi({ type: 'integer' }),
 });
 
 export const employeeListQuery = employeeListParams.transform((params) => ({
@@ -66,7 +72,8 @@ export const employeeListQuery = employeeListParams.transform((params) => ({
   pageSize: params.pageSize,
 }));
 
-export const filterOptionsQuery = z.strictObject(filterParams).transform(toFilters);
+export const filterOptionsParams = z.strictObject(filterParams);
+export const filterOptionsQuery = filterOptionsParams.transform(toFilters);
 
 function optionCounts<Value extends string>(values: readonly Value[]) {
   return z.array(z.object({ value: z.enum(values as Value[]), count: z.int() }));
