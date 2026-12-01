@@ -53,9 +53,19 @@ function randomBetween(low: number, high: number, random: () => number) {
   return low + random() * (high - low);
 }
 
-// Up to 20% either side of the base salary, rounded to a whole thousand.
+// Most salaries sit within 20% of the base. About 1.5% are far above or below it,
+// so there are outliers to review (SD2, P5).
+function randomSalaryFactor(random: () => number) {
+  const roll = random();
+
+  if (roll < 0.0075) return randomBetween(1.6, 2, random);
+  if (roll < 0.015) return randomBetween(0.4, 0.5, random);
+  return randomBetween(0.8, 1.2, random);
+}
+
+// Rounded to a whole thousand, as salaries usually are.
 function randomSalary(base: number, random: () => number) {
-  const factor = randomBetween(0.8, 1.2, random);
+  const factor = randomSalaryFactor(random);
 
   return Math.round((base * factor) / 1000) * 1000;
 }
