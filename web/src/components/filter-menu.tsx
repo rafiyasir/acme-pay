@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatCount } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 export interface FilterOption {
   value: string;
@@ -15,6 +16,8 @@ interface FilterMenuProps {
   // Left out for a list too short to search.
   searchLabel?: string;
   options: FilterOption[];
+  // A yes or no choice of its own, shown below the options.
+  extra?: FilterOption;
   // The values the URL holds.
   selected: string[];
   onApply: (values: string[]) => void;
@@ -23,6 +26,8 @@ interface FilterMenuProps {
 export function FilterMenu({ label, onApply, ...menu }: FilterMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
+  const count = menu.selected.length;
+
   function apply(values: string[]) {
     onApply(values);
     setIsOpen(false);
@@ -30,8 +35,19 @@ export function FilterMenu({ label, onApply, ...menu }: FilterMenuProps) {
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger className="flex min-h-11 items-center gap-2 rounded-full bg-surface px-4">
+      <PopoverTrigger
+        aria-label={count > 0 ? `${label} ${count} selected` : undefined}
+        className={cn(
+          'flex min-h-11 items-center gap-2 rounded-full bg-surface px-4',
+          count > 0 && 'bg-ink text-surface',
+        )}
+      >
         {label}
+        {count > 0 && (
+          <span className="min-w-5 rounded-full bg-lime px-[7px] py-px text-[12.5px] text-ink">
+            {count}
+          </span>
+        )}
         <ChevronDown aria-hidden="true" size={16} strokeWidth={1.7} />
       </PopoverTrigger>
       <PopoverContent aria-label={`Filter by ${label.toLowerCase()}`}>
@@ -42,7 +58,13 @@ export function FilterMenu({ label, onApply, ...menu }: FilterMenuProps) {
 }
 
 // Mounted only while the menu is open, so its search and ticks start afresh each time.
-function MenuBody({ searchLabel, options, selected, onApply }: Omit<FilterMenuProps, 'label'>) {
+function MenuBody({
+  searchLabel,
+  options,
+  extra,
+  selected,
+  onApply,
+}: Omit<FilterMenuProps, 'label'>) {
   const [search, setSearch] = useState('');
   const [ticked, setTicked] = useState(selected);
 
@@ -55,6 +77,12 @@ function MenuBody({ searchLabel, options, selected, onApply }: Omit<FilterMenuPr
   const counted = ticked.length > 0 ? options.filter((o) => ticked.includes(o.value)) : options;
   const people = counted.reduce((sum, option) => sum + (option.count ?? 0), 0);
   const hasCounts = options.every((option) => option.count !== undefined);
+
+  // In the order of the menu, so the same ticks always give the same URL.
+  function applyTicks() {
+    const all = extra ? [...options, extra] : options;
+    onApply(all.map((option) => option.value).filter((value) => ticked.includes(value)));
+  }
 
   function toggle(value: string) {
     setTicked(
@@ -85,16 +113,22 @@ function MenuBody({ searchLabel, options, selected, onApply }: Omit<FilterMenuPr
           onToggle={() => toggle(option.value)}
         />
       ))}
+      {extra && (
+        <div className="mt-1 flex shrink-0 flex-col border-t border-row-line pt-1">
+          <Option
+            option={extra}
+            isTicked={ticked.includes(extra.value)}
+            onToggle={() => toggle(extra.value)}
+          />
+        </div>
+      )}
       <div className="mt-1 flex shrink-0 justify-between gap-2 border-t border-row-line px-1 pt-2 pb-0.5">
         <button type="button" onClick={() => setTicked([])} className="min-h-11 rounded-full px-4">
           Clear
         </button>
         <button
           type="button"
-          // In the order of the menu, so the same ticks always give the same URL.
-          onClick={() =>
-            onApply(options.map((o) => o.value).filter((value) => ticked.includes(value)))
-          }
+          onClick={applyTicks}
           className="min-h-11 rounded-full bg-lime px-[22px] font-medium"
         >
           {hasCounts ? `Show ${formatCount(people)} people` : 'Apply'}

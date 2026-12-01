@@ -16,6 +16,9 @@ const menus = [
   },
 ] as const;
 
+// Its own filter in the API, offered with the pay positions.
+const OUTLIERS = 'outliersOnly';
+
 export function PeopleFilters() {
   const [params, change] = usePeopleParams();
   const options = useFilterOptions(filtersOf(params));
@@ -42,8 +45,14 @@ export function PeopleFilters() {
       <FilterMenu
         label="Pay position"
         options={POSITIONS.map((value) => ({ value, label: POSITION_NAMES[value]! }))}
-        selected={params.position}
-        onApply={(position) => change({ position })}
+        extra={{ value: OUTLIERS, label: 'Outliers only' }}
+        selected={params.outliersOnly ? [...params.position, OUTLIERS] : params.position}
+        onApply={(values) =>
+          change({
+            position: values.filter((value) => value !== OUTLIERS),
+            outliersOnly: values.includes(OUTLIERS),
+          })
+        }
       />
     </>
   );
