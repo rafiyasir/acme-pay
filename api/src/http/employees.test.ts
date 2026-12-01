@@ -256,4 +256,23 @@ describe('PATCH /api/employees/:id', () => {
     expect(response.status).toBe(400);
     expect(fieldsOf(response)).toEqual([field]);
   });
+
+  it('returns one detail per wrongly typed, null or out of list field', async () => {
+    const { app, path } = await appWithAsha();
+    const body = {
+      fullName: 42,
+      email: null,
+      jobTitle: 'Chief Happiness Officer',
+      country: 'FR',
+      employmentType: 'intern',
+      hireDate: null,
+      salary: 'lots',
+    };
+
+    const response = await request(app).patch(path).send(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(fieldsOf(response)).toEqual(Object.keys(body).sort());
+  });
 });
