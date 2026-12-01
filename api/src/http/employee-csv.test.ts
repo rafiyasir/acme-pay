@@ -49,4 +49,10 @@ describe('employee CSV', () => {
   ])('quotes a value with %s', (_case, fullName, written) => {
     expect(rowFor({ fullName }).startsWith(written)).toBe(true);
   });
+
+  it('puts the apostrophe of a formula inside the quotes', () => {
+    const row = rowFor({ fullName: '=SUM(1,2)' });
+
+    expect(row.startsWith(`"'=SUM(1,2)",`)).toBe(true);
+  });
 });
