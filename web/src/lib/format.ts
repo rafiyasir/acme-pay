@@ -4,5 +4,7 @@ export interface Amount {
 }
 
 export function formatAmount({ amount, currency }: Amount) {
-  return `${currency} ${amount.toLocaleString('en-IN')}`;
+  // Rupees are grouped in lakhs and crores (DP1).
+  const locale = currency === 'INR' ? 'en-IN' : 'en-US';
+  return `${currency} ${amount.toLocaleString(locale)}`;
 }
