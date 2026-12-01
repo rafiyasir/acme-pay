@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { connectTestDatabase, emptyTables } from '../../../test/test-database.js';
 import { TypeormEmployeeRepository } from '../typeorm-employee-repository.js';
 import { generateEmployees } from './generate-employees.js';
-import { seedEmployees } from './seed-employees.js';
+import { seedEmployees, TableNotEmptyError } from './seed-employees.js';
 
 const employees = generateEmployees();
 
@@ -20,6 +20,10 @@ beforeEach(async () => {
 afterAll(async () => {
   await dataSource?.destroy();
 });
+
+function storedRows() {
+  return dataSource.query('SELECT code, id, email, salary FROM employees ORDER BY code');
+}
 
 describe('seedEmployees', () => {
   it('stores 10,000 employees in an empty table, coded EMP-00001 to EMP-10000', async () => {
@@ -43,5 +47,16 @@ describe('seedEmployees', () => {
       const found = await repository.findById(employee.id);
       expect(found?.employee).toEqual(employee);
     }
+  });
+
+  it('refuses to replace existing rows without force, and leaves them unchanged', async () => {
+    await seedEmployees(dataSource, employees.slice(0, 3));
+    const before = await storedRows();
+
+    const seeding = seedEmployees(dataSource, employees.slice(3, 5));
+
+    await expect(seeding).rejects.toThrow(TableNotEmptyError);
+    await expect(seeding).rejects.toMatchObject({ rowCount: 3 });
+    expect(await storedRows()).toEqual(before);
   });
 });
