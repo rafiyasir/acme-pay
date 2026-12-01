@@ -23,4 +23,11 @@ describe('app shell', () => {
       '/pay-bands',
     );
   });
+
+  it('marks only the link of the current page with aria-current', () => {
+    renderApp('/pay-bands');
+
+    expect(screen.getByRole('link', { name: 'Pay bands' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'People' })).not.toHaveAttribute('aria-current');
+  });
 });
