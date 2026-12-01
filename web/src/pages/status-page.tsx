@@ -41,12 +41,7 @@ function HealthResult() {
         : 'The server did not respond.';
     return <ErrorBanner message={message} onRetry={() => health.refetch()} />;
   }
-  return (
-    <>
-      <StatusSkeleton />
-      <p className="mt-3 text-muted">The server can take about a minute to wake up.</p>
-    </>
-  );
+  return <StatusSkeleton />;
 }
 
 // Only shown for a healthy answer, so every row is OK.
@@ -63,7 +58,7 @@ function StatusCard() {
   );
 }
 
-// Same rows as the card, so nothing moves when the answer arrives.
+// Same rows as the card, so they stay in place when the answer arrives.
 function StatusSkeleton() {
   return (
     <div
@@ -77,6 +72,8 @@ function StatusSkeleton() {
           <Skeleton className="h-3 w-10" />
         </div>
       ))}
+      {/* Inside the card: muted text is too faint on the frame behind it. */}
+      <p className="text-muted">The server can take about a minute to wake up.</p>
     </div>
   );
 }
