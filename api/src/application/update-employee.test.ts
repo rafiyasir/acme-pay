@@ -68,4 +68,15 @@ describe('UpdateEmployee', () => {
     await expect(updating).rejects.toMatchObject({ field: 'salary' });
     expect(await repository.findById(id)).toEqual(asha);
   });
+
+  it('accepts the current country without a salary', async () => {
+    const { updateEmployee, id } = await setUp();
+
+    const updated = await updateEmployee.execute(id, { country: 'IN', fullName: 'Asha Iyer' });
+
+    expect(updated.employee).toMatchObject({
+      fullName: 'Asha Iyer',
+      salary: { amount: 1_840_000, currency: 'INR' },
+    });
+  });
 });
