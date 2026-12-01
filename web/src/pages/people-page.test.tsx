@@ -307,4 +307,17 @@ describe('people filters', () => {
 
     expect(screen.getByRole('button', { name: 'Show 5,080 people' })).toBeInTheDocument();
   });
+
+  it('applies the ticks to the URL, goes to page 1 and closes', async () => {
+    api.list({ items: tenEmployees(), page: 3, total: 40 });
+    const user = renderApp('/people?sort=salary&page=3');
+    await user.click(screen.getByRole('button', { name: /^Country/ }));
+    await user.click(await screen.findByRole('checkbox', { name: /United States/ }));
+    await user.click(screen.getByRole('checkbox', { name: /India/ }));
+
+    await user.click(screen.getByRole('button', { name: /^Show/ }));
+
+    expect(address()).toHaveTextContent(/\/people\?country=IN&country=US&sort=salary$/);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });
