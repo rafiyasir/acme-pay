@@ -42,4 +42,12 @@ describe('status page', () => {
 
     expect(screen.getByText('The server can take about a minute to wake up.')).toBeInTheDocument();
   });
+
+  it('requests /api/health on the configured API address', () => {
+    requestStaysPending();
+
+    renderStatusPage();
+
+    expect(fakeFetch).toHaveBeenCalledWith('http://api.test/api/health');
+  });
 });
