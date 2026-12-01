@@ -1,6 +1,6 @@
 # Spec 04: List employees: search, filters, sort, pagination
 
-- Status: approved
+- Status: done
 - Branch: feat/04-list-employees
 
 ## Goal
@@ -73,54 +73,57 @@ Errors, both employee endpoints: 400 `VALIDATION_ERROR` naming each bad or unkno
 
 ## Test cases (red list)
 Domain (unit)
-- [ ] India net is gross minus 10% (D1)
-- [ ] United States net is gross minus 12% (D2)
-- [ ] GB, DE, CA and SG net equals gross (D3)
-- [ ] the deduction is rounded half up to whole units and net is gross minus it: 1,005 INR gives 904 (D5)
+- [x] India net is gross minus 10% (D1)
+- [x] United States net is gross minus 12% (D2)
+- [x] GB, DE, CA and SG net equals gross (D3)
+- [x] the deduction is rounded half up to whole units and net is gross minus it: 1,005 INR gives 904 (D5)
 
 Use cases (unit, in-memory fake)
-- [ ] listing returns each employee with the net salary of their country
+- [x] listing returns each employee with the net salary of their country
 
 Repository (integration)
-- [ ] a department filter matches the job titles of that department (E4)
-- [ ] a department and a job title from another department together match nobody
-- [ ] returns the first 10 employees by name and the total when nothing is asked (L2)
-- [ ] returns the requested page, and no items with the real total past the end
-- [ ] search matches part of a full name, ignoring case (L1)
-- [ ] search matches part of an email, ignoring case (L1)
-- [ ] search matches part of an employee code, ignoring case (L1)
-- [ ] search treats `%`, `_` and `\` as ordinary characters (L1)
-- [ ] several countries match any of them
-- [ ] several job titles match any of them
-- [ ] search and different filters must all match
-- [ ] computes the median per job title and country, averaging the two middle salaries of an even group (P1, P3)
-- [ ] the group median stays the same when search or filters hide members of the group (P3)
-- [ ] a salary exactly 2% above or below the median is `at`, one unit further is `above` or `below` (P4)
-- [ ] filters by one or several pay positions, with the total to match (P8)
-- [ ] outliers only returns salaries beyond 1.5 × IQR on both sides, not those exactly on the limit (P5)
-- [ ] outliers only returns nobody from a group of 4 and finds the outlier in a group of 5 (P6)
-- [ ] sorts by name ignoring case, in both directions
-- [ ] sorts by hire date, in both directions
-- [ ] sorts by salary within each currency, with currencies kept apart (S6)
-- [ ] sorts by vs median across groups
-- [ ] equal sort values are ordered by code across two pages
-- [ ] counts each country under the other filters, ignoring the country filter itself
-- [ ] counts each job title and department the same way, and lists values with 0
-- [ ] filter counts apply search, pay position and outliers only
+- [x] a department filter matches the job titles of that department (E4)
+- [x] a department and a job title from another department together match nobody
+- [x] returns the first 10 employees by name and the total when nothing is asked (L2)
+- [x] returns the requested page, and no items with the real total past the end
+- [x] search matches part of a full name, ignoring case (L1)
+- [x] search matches part of an email, ignoring case (L1)
+- [x] search matches part of an employee code, ignoring case (L1)
+- [x] search treats `%`, `_` and `\` as ordinary characters (L1)
+- [x] several countries match any of them
+- [x] several job titles match any of them
+- [x] search and different filters must all match
+- [x] computes the median per job title and country, averaging the two middle salaries of an even group (P1, P3)
+- [x] the group median stays the same when search or filters hide members of the group (P3)
+- [x] a salary exactly 2% above or below the median is `at`, one unit further is `above` or `below` (P4)
+- [x] filters by one or several pay positions, with the total to match (P8)
+- [x] outliers only returns salaries beyond 1.5 × IQR on both sides, not those exactly on the limit (P5)
+- [x] outliers only returns nobody from a group of 4 and finds the outlier in a group of 5 (P6)
+- [x] sorts by name ignoring case, in both directions
+- [x] sorts by hire date, in both directions
+- [x] sorts by salary within each currency, with currencies kept apart (S6)
+- [x] sorts by vs median across groups
+- [x] equal sort values are ordered by code across two pages
+- [x] counts each country under the other filters, ignoring the country filter itself
+- [x] counts each job title and department the same way, and lists values with 0
+- [x] filter counts apply search, pay position and outliers only
 
 API (Supertest, in-memory fake)
-- [ ] `GET /api/employees` returns 200 with items, page, page size 10 and total (L2)
-- [ ] an item has the employee fields, net salary, group median, vs median and pay position, with currencies (S2)
-- [ ] one value and repeated values of a filter are both accepted and passed on
-- [ ] a page size of 100 is accepted; 101, 0 and non-numbers return 400 naming `pageSize` (L2)
-- [ ] a page of 0 or a non-integer returns 400 naming `page`
-- [ ] a value outside the allowed list returns 400 naming the parameter, for every filter, `sort` and `order`
-- [ ] an unknown parameter returns 400 naming it
-- [ ] a search that is too long or has a NUL character returns 400 naming `search`
-- [ ] `GET /api/employees/filter-options` returns 200 with the three count lists and is not read as an id
-- [ ] `GET /api/employees/filter-options` rejects `page` and `sort` with 400
-- [ ] `GET /api/reference-data` returns the 6 countries with currencies, 8 job titles with departments, 5 departments and 3 employment types
-- [ ] `/api/docs.json` lists the three endpoints with their parameters and error responses
+- [x] `GET /api/employees` returns 200 with items, page, page size 10 and total (L2)
+- [x] an item has the employee fields, net salary, group median, vs median and pay position, with currencies (S2)
+- [x] one value and repeated values of a filter are both accepted and passed on
+- [x] a page size of 100 is accepted; 101, 0 and non-numbers return 400 naming `pageSize` (L2)
+- [x] a page of 0 or a non-integer returns 400 naming `page`
+- [x] a value outside the allowed list returns 400 naming the parameter, for every filter, `sort` and `order`
+- [x] an unknown parameter returns 400 naming it
+- [x] a search that is too long or has a NUL character returns 400 naming `search`
+- [x] `GET /api/employees/filter-options` returns 200 with the three count lists and is not read as an id
+- [x] `GET /api/employees/filter-options` rejects `page` and `sort` with 400
+- [x] `GET /api/reference-data` returns the 6 countries with currencies, 8 job titles with departments, 5 departments and 3 employment types
+- [x] `/api/docs.json` lists the three endpoints with their parameters and error responses
+
+Added while building
+- [x] a search is trimmed, and an empty search is ignored
 
 ## Implementation notes
 - `domain/deductions.ts`: rate table and one function. It works on plain whole numbers or adds `Money.subtract`; note `percentOf(0)` would throw, because `Money` must be positive.
@@ -145,10 +148,10 @@ API (Supertest, in-memory fake)
 10. After the merge: migrate the production branch and repeat steps 2 and 3 on the deployed URL.
 
 ## Definition of done
-- [ ] Tests green (unit and integration), lint clean
-- [ ] Swagger updated
+- [x] Tests green (unit and integration), lint clean
+- [x] Swagger updated
 - [ ] Manual test passed
-- [ ] Docs updated (performance, architecture, ai-workflow; ADR if a decision needs one)
+- [x] Docs updated (performance, architecture, ai-workflow; ADR if a decision needs one)
 
 ## Decisions
 1. Annual net salary (D1 to D5) is built here. Spec 06 adds the breakdown and the monthly figure.
