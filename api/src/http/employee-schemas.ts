@@ -29,6 +29,11 @@ export const createEmployeeBody = z.strictObject(
 // Checked here so that Postgres never receives text it cannot read as a UUID.
 export const employeeParams = z.object({ id: z.uuid() });
 
+export const money = z.object({
+  amount: z.int(),
+  currency: z.enum(Object.values(COUNTRY_CURRENCY)),
+});
+
 export const employeeResponse = z.object({
   id: z.uuid(),
   code: z.string(),
@@ -39,7 +44,7 @@ export const employeeResponse = z.object({
   country: z.enum(countries),
   employmentType: z.enum(EMPLOYMENT_TYPES),
   hireDate: z.string().meta({ format: 'date' }),
-  salary: z.object({ amount: z.int(), currency: z.enum(Object.values(COUNTRY_CURRENCY)) }),
+  salary: money,
 });
 
 // The route and the docs share this type, so a change to one fails to compile until the other follows.
