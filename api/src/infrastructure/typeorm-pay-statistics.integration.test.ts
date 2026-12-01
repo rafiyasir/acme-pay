@@ -238,4 +238,12 @@ describe('TypeormPayStatistics', () => {
     expect(found?.outliers.map((one) => one.id)).toEqual(listed.rows.map((row) => row.employee.id));
     expect(listed.total).toBe(2);
   });
+
+  it('finds nothing for a group with no employees', async () => {
+    await store({ country: 'IN' });
+
+    const found = await statistics.findGroup('SG', 'Software Engineer');
+
+    expect(found).toBeNull();
+  });
 });
