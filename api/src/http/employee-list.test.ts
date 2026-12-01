@@ -5,7 +5,9 @@ import {
   directoryRow,
   InMemoryEmployeeDirectory,
 } from '../../test/in-memory-employee-directory.js';
+import { GetFilterOptions } from '../application/get-filter-options.js';
 import { ListEmployees } from '../application/list-employees.js';
+import type { FilterOptionCounts } from '../application/ports/employee-directory.js';
 
 function appWith(directory: InMemoryEmployeeDirectory) {
   return buildTestApp({ listEmployees: new ListEmployees(directory) });
@@ -140,5 +142,23 @@ describe('GET /api/employees', () => {
 
     await request(app).get('/api/employees?search=%20%20');
     expect(directory.listQuery?.search).toBeUndefined();
+  });
+});
+
+describe('GET /api/employees/filter-options', () => {
+  it('returns 200 with the three count lists, and is not read as an id', async () => {
+    const counts: FilterOptionCounts = {
+      countries: [{ value: 'IN', count: 4 }],
+      jobTitles: [{ value: 'QA Engineer', count: 3 }],
+      departments: [{ value: 'Engineering', count: 3 }],
+    };
+    const directory = new InMemoryEmployeeDirectory(undefined, counts);
+    const app = buildTestApp({ getFilterOptions: new GetFilterOptions(directory) });
+
+    const response = await request(app).get('/api/employees/filter-options?country=IN');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(counts);
+    expect(directory.countFilters).toMatchObject({ countries: ['IN'], jobTitles: [] });
   });
 });
