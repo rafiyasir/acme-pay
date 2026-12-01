@@ -263,6 +263,29 @@ describe('people search', () => {
     await wait(1000);
     expect(address()).toHaveTextContent(/\/people$/);
   });
+
+  it('keeps a typed space after searching without it', async () => {
+    renderApp();
+
+    type('asha ');
+    await wait(300);
+
+    expect(address()).toHaveTextContent('/people?search=asha');
+    expect(searchBox()).toHaveValue('asha ');
+  });
+
+  it('keeps a filter applied while the search is still waiting', async () => {
+    renderApp();
+    type('rao');
+    fireEvent.click(screen.getByRole('button', { name: /^Pay position/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Outliers only' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    expect(address()).toHaveTextContent('/people?outliersOnly=true');
+
+    await wait(300);
+
+    expect(address()).toHaveTextContent('/people?search=rao&outliersOnly=true');
+  });
 });
 
 describe('people filters', () => {
