@@ -7,7 +7,9 @@ const GROUPS = `
   ${scoredEmployees()}
   SELECT country, job_title AS "jobTitle", headcount::int AS headcount,
     min_salary AS min, max_salary AS max, avg(salary)::float8 AS average,
-    median, p25, p75
+    median, p25, p75,
+    min(salary) FILTER (WHERE NOT is_outlier) AS "whiskerLow",
+    max(salary) FILTER (WHERE NOT is_outlier) AS "whiskerHigh"
   FROM scored
   GROUP BY country, job_title, headcount, min_salary, max_salary, median, p25, p75
 `;
