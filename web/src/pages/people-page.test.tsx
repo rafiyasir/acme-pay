@@ -131,3 +131,23 @@ describe('people table', () => {
     expect(address()).toHaveTextContent(/\/people\?country=IN&sort=salary$/);
   });
 });
+
+describe('people states', () => {
+  it('echoes the active search and filters when nobody matches', async () => {
+    api.list({ items: [], total: 0 });
+
+    renderApp(
+      '/people?search=smith&country=DE&jobTitle=QA+Engineer&department=Engineering' +
+        '&position=above&outliersOnly=true',
+    );
+
+    expect(await screen.findByText('No employees match these filters')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Country: Germany · Job title: QA Engineer · Department: Engineering · ' +
+          'Pay position: Above median · Outliers only · "smith"',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+});
