@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { COUNTRY_CURRENCY, type Country } from '../../domain/countries.js';
 import { Employee } from '../../domain/employee.js';
+import { TITLE_DEPARTMENT, type JobTitle } from '../../domain/job-titles.js';
 import { generateEmployees } from './generate-employees.js';
 import { NAMES } from './seed-data.js';
 
@@ -7,6 +9,21 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 
 // Generating is deterministic, so most tests can share one run.
 const employees = generateEmployees();
+
+const countries = Object.keys(COUNTRY_CURRENCY) as Country[];
+const jobTitles = Object.keys(TITLE_DEPARTMENT) as JobTitle[];
+
+// Every country and job title pair, with the salaries of its people from low to high.
+const pairs = countries.flatMap((country) =>
+  jobTitles.map((jobTitle) => ({
+    country,
+    jobTitle,
+    salaries: employees
+      .filter((employee) => employee.country === country && employee.jobTitle === jobTitle)
+      .map((employee) => employee.salary.amount)
+      .sort((first, second) => first - second),
+  })),
+);
 
 describe('generateEmployees', () => {
   it('generates exactly 10,000 employees', () => {
@@ -46,5 +63,11 @@ describe('generateEmployees', () => {
     });
 
     expect(strangers).toEqual([]);
+  });
+
+  it('puts at least 5 people in every country and job title pair', () => {
+    const tooSmall = pairs.filter((pair) => pair.salaries.length < 5);
+
+    expect(tooSmall).toEqual([]);
   });
 });
