@@ -31,6 +31,8 @@ export async function seedEmployees(
   { force = false } = {},
 ) {
   await dataSource.transaction(async (manager) => {
+    // Locked before counting, so no row can appear between the count and the TRUNCATE.
+    await manager.query('LOCK TABLE employees IN ACCESS EXCLUSIVE MODE');
     const rowCount = await manager.getRepository(employeeSchema).count();
     if (rowCount > 0 && !force) {
       throw new TableNotEmptyError(rowCount);
