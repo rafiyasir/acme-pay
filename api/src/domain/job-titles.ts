@@ -12,6 +12,7 @@ export const TITLE_DEPARTMENT = {
 
 export type JobTitle = keyof typeof TITLE_DEPARTMENT;
 export type Department = (typeof TITLE_DEPARTMENT)[JobTitle];
+export const DEPARTMENTS: Department[] = [...new Set(Object.values(TITLE_DEPARTMENT))];
 
 export const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'contractor'] as const;
 export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
