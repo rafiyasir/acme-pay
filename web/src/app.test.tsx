@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -81,6 +81,19 @@ describe('search shortcut', () => {
       within(screen.getByRole('banner')).getByRole('button', { name: /^Search/ }),
     );
 
+    expect(searchBox()).toHaveFocus();
+  });
+
+  it.each([
+    ['⌘K', { key: 'k', metaKey: true }],
+    ['Ctrl+K', { key: 'k', ctrlKey: true }],
+  ])('focuses the search box on %s, without the browser default', (_name, keys) => {
+    renderApp('/people');
+
+    // False means the default of the browser was prevented.
+    const defaultAllowed = fireEvent.keyDown(document.body, keys);
+
+    expect(defaultAllowed).toBe(false);
     expect(searchBox()).toHaveFocus();
   });
 });
