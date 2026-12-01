@@ -150,4 +150,16 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(await namesFor({ countries: ['IN', 'US'] })).toEqual(['In Person', 'Us Person']);
   });
+
+  it('matches any of several job titles', async () => {
+    await store(
+      { fullName: 'Data Person', jobTitle: 'Data Analyst' },
+      { fullName: 'Product Person', jobTitle: 'Product Manager' },
+      { fullName: 'Sales Person', jobTitle: 'Sales Executive' },
+    );
+
+    const names = await namesFor({ jobTitles: ['Data Analyst', 'Product Manager'] });
+
+    expect(names).toEqual(['Data Person', 'Product Person']);
+  });
 });
