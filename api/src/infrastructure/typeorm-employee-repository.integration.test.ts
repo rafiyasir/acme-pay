@@ -92,4 +92,23 @@ describe('TypeormEmployeeRepository', () => {
     await expect(adding).rejects.toThrow(ConflictError);
     await expect(adding).rejects.toMatchObject({ field: 'email' });
   });
+
+  it('saves a change to every editable field, keeping the id and code', async () => {
+    const employee = newEmployee();
+    const { code } = await repository.add(employee);
+    const changed = Employee.restore(employee.id, {
+      fullName: 'Asha Iyer',
+      email: 'asha.iyer@acme.example',
+      jobTitle: 'Product Manager',
+      country: 'US',
+      employmentType: 'part-time',
+      hireDate: '2023-01-31',
+      salary: 120_000,
+    });
+
+    const saved = await repository.update(changed);
+
+    expect(saved).toBe(true);
+    expect(await repository.findById(employee.id)).toEqual({ employee: changed, code });
+  });
 });
