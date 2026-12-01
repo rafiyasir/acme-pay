@@ -24,6 +24,10 @@
   --color-outline: var(--outline);
   --color-glass: var(--glass);
   --color-skeleton: var(--skeleton);
+  --color-ink-soft: var(--ink-soft);
+  --color-row-line: var(--row-line);
+  --color-sand: var(--avatar-sand);
+  --color-lavender: var(--avatar-lavender);
 
   --font-sans: 'Outfit', system-ui, sans-serif;
 

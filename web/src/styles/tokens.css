@@ -29,4 +29,10 @@
   --outline: #9da39f;
   --glass: rgb(255 255 255 / 0.72);
   --skeleton: #eef1ee;
+
+  /* Taken from the mockups: the People table and its avatars */
+  --ink-soft: #3f4440;
+  --row-line: #f1f3f1;
+  --avatar-sand: #f3e3c3;
+  --avatar-lavender: #e2d9f7;
 }
