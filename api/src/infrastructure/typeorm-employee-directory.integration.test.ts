@@ -417,6 +417,8 @@ describe('TypeormEmployeeDirectory', () => {
     expect(nonZero(searched.countries)).toEqual({ US: 1 });
     expect(nonZero(atMedian.countries)).toEqual({ IN: 4, US: 1 });
     expect(nonZero(outliers.countries)).toEqual({ IN: 1 });
+    expect(nonZero(outliers.jobTitles)).toEqual({ 'Software Engineer': 1 });
+    expect(nonZero(outliers.departments)).toEqual({ Engineering: 1 });
   });
 
   it('sorts filtered employees by salary and pages through them', async () => {
