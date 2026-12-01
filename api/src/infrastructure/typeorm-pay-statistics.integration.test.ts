@@ -179,4 +179,39 @@ describe('TypeormPayStatistics', () => {
 
     expect(countries[0].totalPayroll).toBe(2_150_000_000);
   });
+
+  it('finds one group with its outliers, highest salary first', async () => {
+    // P25 is 100,000 and P75 is 100,250, so the limits are 99,625 and 100,625.
+    await store(
+      ...group(Array<number>(8).fill(100_000)),
+      { fullName: 'First High', salary: 900_000 },
+      { fullName: 'Second High', salary: 900_000 },
+      ...group([101_000, 10_000]),
+      ...group([100_000, 100_000, 100_000, 100_000, 700_000], { country: 'US' }),
+    );
+
+    const found = await statistics.findGroup('IN', 'Software Engineer');
+
+    expect(found).toMatchObject({
+      country: 'IN',
+      jobTitle: 'Software Engineer',
+      headcount: 12,
+      median: 100_000,
+      outlierCount: 4,
+    });
+    const outliers = found?.outliers.map((one) => [
+      one.fullName,
+      one.salary,
+      one.vsMedianPercent,
+      one.payPosition,
+    ]);
+    expect(outliers).toEqual([
+      ['First High', 900_000, 800, 'above'],
+      ['Second High', 900_000, 800, 'above'],
+      // Outside the limits of a narrow band, yet within 2% of the median.
+      ['Paid 101000', 101_000, 1, 'at'],
+      ['Paid 10000', 10_000, -90, 'below'],
+    ]);
+    expect(found?.outliers[0]).toMatchObject({ code: 'EMP-00009', id: expect.any(String) });
+  });
 });
