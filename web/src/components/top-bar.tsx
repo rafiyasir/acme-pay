@@ -1,6 +1,7 @@
 import { User } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { cn } from '@/lib/utils';
+import { SearchPill } from './search-pill';
 
 const pages = [
   { path: '/people', label: 'People' },
@@ -30,6 +31,7 @@ export function TopBar() {
             </NavLink>
           ))}
         </nav>
+        <SearchPill />
         <span
           role="img"
           aria-label="Signed in as HR Manager"
