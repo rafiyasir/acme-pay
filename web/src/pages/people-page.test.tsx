@@ -246,3 +246,28 @@ describe('people search', () => {
     expect(address()).toHaveTextContent(/\/people$/);
   });
 });
+
+describe('people filters', () => {
+  const optionNames = () =>
+    within(screen.getByRole('dialog'))
+      .getAllByRole('checkbox')
+      .map((box) => box.closest('label')!.textContent);
+
+  it('lists every country by name with its count', async () => {
+    const user = renderApp();
+
+    await user.click(screen.getByRole('button', { name: /^Country/ }));
+
+    expect(await screen.findByRole('dialog', { name: 'Filter by country' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(optionNames()).toEqual([
+        'India4,120',
+        'United States2,310',
+        'United Kingdom1,180',
+        'Germany960',
+        'Canada820',
+        'Singapore610',
+      ]),
+    );
+  });
+});

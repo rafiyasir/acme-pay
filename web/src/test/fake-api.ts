@@ -30,6 +30,25 @@ export function employeePage(changes: Record<string, unknown> = {}) {
   return { items: [listedEmployee()], page: 1, pageSize: 10, total: 1, ...changes };
 }
 
+export const filterOptions = {
+  countries: [
+    { value: 'IN', count: 4120 },
+    { value: 'US', count: 2310 },
+    { value: 'GB', count: 1180 },
+    { value: 'DE', count: 960 },
+    { value: 'CA', count: 820 },
+    { value: 'SG', count: 610 },
+  ],
+  jobTitles: [
+    { value: 'Software Engineer', count: 3000 },
+    { value: 'QA Engineer', count: 1500 },
+  ],
+  departments: [
+    { value: 'Engineering', count: 6000 },
+    { value: 'Sales', count: 2000 },
+  ],
+};
+
 type Answer = (query: URLSearchParams) => Response | Promise<Response>;
 
 // Stands in for the API. Every request is recorded as its path and query.
@@ -37,6 +56,7 @@ export function fakeApi() {
   const requests: string[] = [];
   const answers: Record<string, Answer> = {
     '/api/employees': () => Response.json(employeePage()),
+    '/api/employees/filter-options': () => Response.json(filterOptions),
   };
 
   vi.stubGlobal('fetch', async (input: string) => {
