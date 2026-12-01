@@ -98,4 +98,19 @@ describe('GET /api/employees', () => {
     expect(response.status).toBe(400);
     expect(fieldsOf(response)).toEqual(['page']);
   });
+
+  it.each([
+    ['country', 'FR'],
+    ['jobTitle', 'Astronaut'],
+    ['department', 'Legal'],
+    ['position', 'middle'],
+    ['outliersOnly', 'yes'],
+    ['sort', 'email'],
+    ['order', 'up'],
+  ])('returns 400 naming %s for a value outside its list', async (parameter, value) => {
+    const response = await request(buildTestApp()).get(`/api/employees?${parameter}=${value}`);
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual([parameter]);
+  });
 });
