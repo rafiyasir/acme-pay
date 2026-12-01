@@ -92,4 +92,12 @@ describe('UpdateEmployee', () => {
     const saved = await repository.findById(id);
     expect(saved?.employee).toMatchObject({ country: 'US', jobTitle: 'Data Analyst' });
   });
+
+  it('rejects a hire date after the clock today', async () => {
+    const { updateEmployee, id } = await setUp();
+
+    const updating = updateEmployee.execute(id, { hireDate: '2026-12-01' });
+
+    await expect(updating).rejects.toMatchObject({ field: 'hireDate' });
+  });
 });
