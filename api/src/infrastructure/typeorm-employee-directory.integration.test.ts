@@ -113,4 +113,10 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(await namesFor({ search: 'SHA R' })).toEqual(['Asha Rao']);
   });
+
+  it('searches for part of an email, ignoring case', async () => {
+    await store({ fullName: 'P Kumar', email: 'priya.k@acme.example' }, { fullName: 'Ravi Iyer' });
+
+    expect(await namesFor({ search: 'PRIYA.K' })).toEqual(['P Kumar']);
+  });
 });
