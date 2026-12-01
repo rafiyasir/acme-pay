@@ -1,3 +1,11 @@
+import { COUNTRIES, DEPARTMENTS, JOB_TITLES, POSITIONS } from './options';
+
+const SORT_FIELDS = ['name', 'salary', 'vsMedian', 'hireDate'] as const;
+const SORT_ORDERS = ['asc', 'desc'] as const;
+
+export type SortField = (typeof SORT_FIELDS)[number];
+export type SortOrder = (typeof SORT_ORDERS)[number];
+
 // The view of the People screen. The names are the ones the API uses.
 export interface PeopleParams {
   search: string;
@@ -6,24 +14,31 @@ export interface PeopleParams {
   department: string[];
   position: string[];
   outliersOnly: boolean;
-  sort: string;
-  order: string;
+  sort: SortField;
+  order: SortOrder;
   page: number;
 }
 
 export const LIST_FILTERS = ['country', 'jobTitle', 'department', 'position'] as const;
 
+// Anything the API would reject is dropped, so a bad link still shows the list.
 export function readPeopleParams(query: URLSearchParams): PeopleParams {
+  const allowed = (name: string, values: string[]) =>
+    query.getAll(name).filter((value) => values.includes(value));
+
+  const search = query.get('search') ?? '';
+  const page = Number(query.get('page'));
+
   return {
-    search: query.get('search') ?? '',
-    country: query.getAll('country'),
-    jobTitle: query.getAll('jobTitle'),
-    department: query.getAll('department'),
-    position: query.getAll('position'),
+    search: search.length <= 254 && !search.includes('\u0000') ? search : '',
+    country: allowed('country', COUNTRIES),
+    jobTitle: allowed('jobTitle', JOB_TITLES),
+    department: allowed('department', DEPARTMENTS),
+    position: allowed('position', POSITIONS),
     outliersOnly: query.get('outliersOnly') === 'true',
-    sort: query.get('sort') ?? 'name',
-    order: query.get('order') ?? 'asc',
-    page: Number(query.get('page') ?? 1),
+    sort: SORT_FIELDS.find((field) => field === query.get('sort')) ?? 'name',
+    order: SORT_ORDERS.find((order) => order === query.get('order')) ?? 'asc',
+    page: Number.isSafeInteger(page) && page >= 1 ? page : 1,
   };
 }
 
