@@ -125,6 +125,15 @@ API (Supertest, in-memory fake)
 Added while building
 - [x] a search is trimmed, and an empty search is ignored
 
+Added after review
+- [x] sorts filtered employees by salary and pages through them
+- [x] a group includes every employment type
+- [x] a search does not change a group's outlier limits
+- [x] outliers only applies to the job title and department counts too
+- [x] the API docs show the limits and defaults of `page` and `pageSize`
+- [x] bad paging values and a repeated search are explained in plain words
+- [x] the API docs list the job titles of the reference data
+
 ## Implementation notes
 - `domain/deductions.ts`: rate table and one function. It works on plain whole numbers or adds `Money.subtract`; note `percentOf(0)` would throw, because `Money` must be positive.
 - `application/`: `list-employees.ts`, `get-filter-options.ts`, and a read port (`ports/employee-directory.ts`), separate from the write repository. Reference data needs no use case: the route reads the domain tables.

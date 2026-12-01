@@ -77,4 +77,7 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - The scripted TDD steps also failed several times for reasons outside the code: one long command did not parse and ran nothing, a rebuilt script lost a line, and an edit missed an import that prettier had wrapped. Each script stops at the first failure.
 - The pay position test uses large INR salaries on purpose, because a salary times 100 does not fit in a Postgres integer.
 - No test covers `container.ts` or the real query string parsing against the database, so Claude ran the built API on the seeded test branch and timed it.
+- `/review` found no wrong behaviour, but the API docs had lost the paging limits when the parameter types were written by hand, and the docs test had not checked them. It also found three rules or paths with no test: salary sort with filters, every employment type in a group, and outlier limits under a search. All were fixed, the behaviour changes test first. The new infrastructure tests passed at once, so Claude broke the code to see each one fail.
+- While reviewing, Claude read the query plans and corrected its own note in the performance doc: Postgres does not always scan the whole table for the statistics.
+- Two review remarks were left as they are because they follow the spec: the total is a separate query, and a row can show 2.0% while counting as above.
 

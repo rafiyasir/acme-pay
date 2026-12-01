@@ -7,7 +7,7 @@
 
 ## API
 - Pagination: offset, max page size 100. Keyset pagination is the scaling path beyond ~1M rows.
-- The list and filter counts compute the group statistics over the whole table on every request. A list request runs this twice (total and page), filter options three times. Fine at 10,000 rows; the scaling path is to cache or materialise the statistics.
+- The list and filter counts compute the group statistics on every request. A list request runs this twice (total and page), filter options three times. Postgres narrows the work to the filtered countries and job titles, which are the group columns, so no group's result changes; a search does not narrow it. Fine at 10,000 rows; the scaling path is to cache or materialise the statistics.
 
 ## Measured (spec 04, 2026-12-01)
 Built API on a developer laptop, Neon `test` branch in Singapore, 10,000 seeded rows. Median of 5 requests, so network time to the database is included.
