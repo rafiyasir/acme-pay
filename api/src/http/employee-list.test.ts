@@ -21,4 +21,31 @@ describe('GET /api/employees', () => {
     expect(response.body).toMatchObject({ page: 1, pageSize: 10, total: 42 });
     expect(response.body.items).toHaveLength(1);
   });
+
+  it('gives each item the employee fields, net salary, median, vs median and position', async () => {
+    const row = { ...directoryRow(), groupMedian: 1_750_000.5 };
+    const directory = new InMemoryEmployeeDirectory({ rows: [row], total: 1 });
+
+    const response = await request(appWith(directory)).get('/api/employees');
+
+    expect(response.body.items).toEqual([
+      {
+        id: row.employee.id,
+        code: 'EMP-00001',
+        fullName: 'Asha Rao',
+        email: 'asha.rao@acme.example',
+        jobTitle: 'Software Engineer',
+        department: 'Engineering',
+        country: 'IN',
+        employmentType: 'full-time',
+        hireDate: '2024-03-14',
+        salary: { amount: 1_840_000, currency: 'INR' },
+        netSalary: { amount: 1_656_000, currency: 'INR' },
+        // Rounded half up for the response only.
+        groupMedian: { amount: 1_750_001, currency: 'INR' },
+        vsMedianPercent: 5.1,
+        payPosition: 'above',
+      },
+    ]);
+  });
 });
