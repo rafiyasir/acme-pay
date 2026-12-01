@@ -96,4 +96,22 @@ describe('search shortcut', () => {
     expect(defaultAllowed).toBe(false);
     expect(searchBox()).toHaveFocus();
   });
+
+  it('goes from Pay bands to People and focuses the search box, from the pill', async () => {
+    renderApp('/pay-bands');
+
+    await userEvent.click(screen.getByRole('button', { name: /^Search/ }));
+
+    expect(screen.getByLabelText('Current path')).toHaveTextContent('/people');
+    expect(searchBox()).toHaveFocus();
+  });
+
+  it('goes from Pay bands to People and focuses the search box, from the shortcut', async () => {
+    renderApp('/pay-bands');
+
+    fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
+
+    expect(await screen.findByRole('searchbox', { name: 'Search employees' })).toHaveFocus();
+    expect(screen.getByLabelText('Current path')).toHaveTextContent('/people');
+  });
 });
