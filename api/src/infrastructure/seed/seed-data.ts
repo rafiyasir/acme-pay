@@ -1,4 +1,7 @@
 import type { Country } from '../../domain/countries.js';
+import type { EmploymentType, JobTitle } from '../../domain/job-titles.js';
+
+export const FIRST_HIRE_DATE = '2015-01-01';
 
 // Percent of all employees in each country.
 export const COUNTRY_SHARES: Record<Country, number> = {
@@ -8,6 +11,24 @@ export const COUNTRY_SHARES: Record<Country, number> = {
   DE: 10,
   CA: 7,
   SG: 6,
+};
+
+// The same in every country.
+export const JOB_TITLE_SHARES: Record<JobTitle, number> = {
+  'Software Engineer': 30,
+  'Senior Software Engineer': 20,
+  'Sales Executive': 14,
+  'QA Engineer': 12,
+  'Data Analyst': 10,
+  'Product Manager': 6,
+  'Engineering Manager': 4,
+  'HR Business Partner': 4,
+};
+
+export const EMPLOYMENT_TYPE_SHARES: Record<EmploymentType, number> = {
+  'full-time': 85,
+  'part-time': 7,
+  contractor: 8,
 };
 
 function words(text: string) {

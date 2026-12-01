@@ -1,6 +1,12 @@
 import { Employee, type EmployeeInput } from '../../domain/employee.js';
 import { createRandom } from './random.js';
-import { COUNTRY_SHARES, NAMES } from './seed-data.js';
+import {
+  COUNTRY_SHARES,
+  EMPLOYMENT_TYPE_SHARES,
+  FIRST_HIRE_DATE,
+  JOB_TITLE_SHARES,
+  NAMES,
+} from './seed-data.js';
 
 const EMPLOYEE_COUNT = 10_000;
 const RANDOM_SEED = 20261130;
@@ -31,6 +37,17 @@ function pickByShare<Key extends string>(shares: Record<Key, number>, random: ()
   throw new Error('Shares must add up to 100');
 }
 
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// Any day from the first hire date up to and including the reference date.
+function randomHireDate(random: () => number) {
+  const first = Date.parse(FIRST_HIRE_DATE);
+  const dayCount = (Date.parse(REFERENCE_DATE) - first) / MILLISECONDS_PER_DAY + 1;
+  const day = first + Math.floor(random() * dayCount) * MILLISECONDS_PER_DAY;
+
+  return new Date(day).toISOString().slice(0, 10);
+}
+
 // The second Asha Rao becomes asha.rao2, so emails stay unique (E2, SD3).
 function nextEmail(fullName: string, timesUsed: Map<string, number>) {
   const name = fullName.toLowerCase().replace(' ', '.');
@@ -47,10 +64,10 @@ function generateEmployee(random: () => number, timesUsed: Map<string, number>) 
   const input: EmployeeInput = {
     fullName,
     email: nextEmail(fullName, timesUsed),
-    jobTitle: 'Software Engineer',
+    jobTitle: pickByShare(JOB_TITLE_SHARES, random),
     country,
-    employmentType: 'full-time',
-    hireDate: '2024-03-14',
+    employmentType: pickByShare(EMPLOYMENT_TYPE_SHARES, random),
+    hireDate: randomHireDate(random),
     salary: 1_800_000,
   };
 
