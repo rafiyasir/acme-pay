@@ -1,8 +1,10 @@
 import type { DataSource } from 'typeorm';
 import type {
+  DirectoryRow,
   EmployeeFilters,
   EmployeeListQuery,
 } from '../application/ports/employee-directory.js';
+import type { StoredEmployee } from '../application/ports/employee-repository.js';
 import { TITLE_DEPARTMENT, type Department, type JobTitle } from '../domain/job-titles.js';
 import { toStoredEmployee, type EmployeeRow } from './employee-schema.js';
 
@@ -17,7 +19,8 @@ function titlesIn(departments: Department[]) {
 const EMPLOYEE_COLUMNS = `
   id, code, full_name AS "fullName", email, job_title AS "jobTitle", country,
   employment_type AS "employmentType", hire_date::text AS "hireDate", salary,
-  median AS "groupMedian", round((vs_median * 100)::numeric, 1)::float8 AS "vsMedianPercent"
+  median AS "groupMedian", round((vs_median * 100)::numeric, 1)::float8 AS "vsMedianPercent",
+  pay_position AS "payPosition"
 `;
 
 // In a LIKE pattern %, _ and \ have a special meaning. A backslash in front makes them ordinary.
@@ -61,16 +64,24 @@ const SCORED_EMPLOYEES = `
     GROUP BY job_title, country
   ),
   scored AS (
-    SELECT employees.*, median, (salary - median) / median AS vs_median
+    SELECT employees.*, median, (salary - median) / median AS vs_median,
+      -- Compared as salary * 100 against median * 102, which is exact, unlike median * 1.02.
+      -- float8, because a large salary times 100 does not fit in an integer.
+      CASE
+        WHEN salary * 100::float8 > median * 102 THEN 'above'
+        WHEN salary * 100::float8 < median * 98 THEN 'below'
+        ELSE 'at'
+      END AS pay_position
     FROM employees
     JOIN group_stats USING (job_title, country)
   )
 `;
 
-type ScoredRow = EmployeeRow & { groupMedian: number; vsMedianPercent: number };
+type ScoredRow = EmployeeRow & Omit<DirectoryRow, keyof StoredEmployee>;
 
-function toDirectoryRow({ groupMedian, vsMedianPercent, ...employeeRow }: ScoredRow) {
-  return { ...toStoredEmployee(employeeRow), groupMedian, vsMedianPercent };
+function toDirectoryRow(row: ScoredRow): DirectoryRow {
+  const { groupMedian, vsMedianPercent, payPosition, ...employeeRow } = row;
+  return { ...toStoredEmployee(employeeRow), groupMedian, vsMedianPercent, payPosition };
 }
 
 export class TypeormEmployeeDirectory {
