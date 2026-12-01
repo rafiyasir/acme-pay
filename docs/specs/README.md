@@ -10,7 +10,7 @@ Backend first: specs 00 to 07b finish the API (deployed, with Swagger), then 08 
 | 01 | Money and Employee domain | domain | done |
 | 02 | Create and get employee (persistence) | api | done |
 | 03 | Seed 10,000 employees | data | done |
-| 04 | List employees: search, filters, sort, pagination | api | todo |
+| 04 | List employees: search, filters, sort, pagination | api | approved |
 | 05 | Update and delete employee | api | todo |
 | 06 | Gross to net | domain, api | todo |
 | 07 | Pay band statistics | api, sql | todo |
@@ -30,6 +30,7 @@ Every spec lists a "Read first" set of files. Nice to have (after 12): saved vie
   countries with currency, and each job title with its department), and each row's net salary and group median.
 - **Spec 07** returns per group the P2 statistics including whiskers, plus the outlier lists.
 - **Spec 04** also applies the search rule (L1) and the page size rule (L2).
+- **Spec 06** adds net salary and group median to `GET /api/employees/:id`, plus the deduction breakdown and monthly net (spec 04 builds annual net only).
 - **Spec 07b** exports the rows matching the same filters as spec 04 (L3, L4), streamed from SQL.
 - **Spec 09** wires the Export button to spec 07b, and makes the ⌘K pill and shortcut focus the People search box.
 - **Specs 09 to 11** implement the mockups listed in `docs/design/README.md`.
