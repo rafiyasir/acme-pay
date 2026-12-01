@@ -294,4 +294,17 @@ describe('PATCH /api/employees/:id', () => {
     expect(response.status).toBe(400);
     expect(fieldsOf(response)).toEqual(['salary']);
   });
+
+  it("returns 409 naming email for another employee's email", async () => {
+    const { app, path } = await appWithAsha();
+    await request(app)
+      .post('/api/employees')
+      .send({ ...validBody, email: 'ravi.iyer@acme.example' });
+
+    const response = await request(app).patch(path).send({ email: 'ravi.iyer@acme.example' });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('CONFLICT');
+    expect(fieldsOf(response)).toEqual(['email']);
+  });
 });
