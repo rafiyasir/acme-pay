@@ -439,4 +439,16 @@ describe('TypeormEmployeeDirectory', () => {
     expect(result.rows.map((row) => row.employee.salary.amount)).toEqual([300_000, 50_000]);
     expect(result.total).toBe(4);
   });
+
+  it('includes every employment type in a group', async () => {
+    await store(
+      ...group([100_000]),
+      ...group([200_000], { employmentType: 'part-time' }),
+      ...group([600_000], { employmentType: 'contractor' }),
+    );
+
+    const { rows } = await list();
+
+    expect(rows.map((row) => row.groupMedian)).toEqual([200_000, 200_000, 200_000]);
+  });
 });
