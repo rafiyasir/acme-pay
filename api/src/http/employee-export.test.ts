@@ -90,4 +90,21 @@ describe('GET /api/employees/export', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.details).toMatchObject([{ field: name }]);
   });
+
+  it.each([
+    ['country', 'FR'],
+    ['jobTitle', 'Astronaut'],
+    ['department', 'Legal'],
+    ['position', 'middle'],
+    ['outliersOnly', 'yes'],
+    ['sort', 'email'],
+    ['order', 'up'],
+  ])('returns 400 naming %s for a value outside its list', async (parameter, value) => {
+    const response = await request(buildTestApp()).get(
+      `/api/employees/export?${parameter}=${value}`,
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toMatchObject([{ field: parameter }]);
+  });
 });
