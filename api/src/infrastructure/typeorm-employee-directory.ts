@@ -97,6 +97,19 @@ function toDirectoryRow(row: ScoredRow): DirectoryRow {
   return { ...toStoredEmployee(employeeRow), groupMedian, vsMedianPercent, payPosition };
 }
 
+const SORT_COLUMNS: Record<EmployeeListQuery['sort'], string> = {
+  name: 'lower(full_name)',
+  hireDate: 'full_name',
+  salary: 'full_name',
+  vsMedian: 'full_name',
+};
+
+// The code breaks ties, so a row never appears on two pages.
+function orderClause({ sort, order }: EmployeeListQuery) {
+  const direction = order === 'desc' ? 'DESC' : 'ASC';
+  return `ORDER BY ${SORT_COLUMNS[sort]} ${direction}, code`;
+}
+
 export class TypeormEmployeeDirectory {
   constructor(private readonly dataSource: DataSource) {}
 
@@ -109,7 +122,7 @@ export class TypeormEmployeeDirectory {
     const rows: ScoredRow[] = await this.dataSource.query(
       `${SCORED_EMPLOYEES}
        SELECT ${EMPLOYEE_COLUMNS} FROM scored ${where}
-       ORDER BY full_name, code
+       ${orderClause(query)}
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, query.pageSize, (query.page - 1) * query.pageSize],
     );
