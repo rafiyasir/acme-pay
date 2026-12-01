@@ -35,9 +35,10 @@ export const payBandsResponse = z.object({
 });
 
 // Turns plain numbers into amounts with the currency of the country (S2).
+// An average or percentile can fall between two whole units, so it is rounded half up here.
 function amountsIn(country: Country) {
   const currency = COUNTRY_CURRENCY[country];
-  return (amount: number) => ({ amount, currency });
+  return (amount: number) => ({ amount: Math.round(amount), currency });
 }
 
 function toCountryPay(pay: CountryPay): z.infer<typeof countryPayResponse> {
