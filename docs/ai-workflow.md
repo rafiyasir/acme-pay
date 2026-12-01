@@ -81,3 +81,12 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - While reviewing, Claude read the query plans and corrected its own note in the performance doc: Postgres does not always scan the whole table for the statistics.
 - Two review remarks were left as they are because they follow the spec: the total is a separate query, and a row can show 2.0% while counting as above.
 
+## Spec 05 notes
+
+- The draft listed four open questions with proposals, and all were accepted before building: `PATCH` instead of `PUT`, an unchanged salary number with a new country, 400 for an empty body, and last write wins.
+- Many tests passed as soon as they were written, mostly because the domain and the create endpoint already held the rules. Claude broke the code on purpose to see each one fail, then restored it. They have a test commit and no green commit.
+- Following the spec's test order, the port gained `update` and `delete` before the TypeORM repository had them, so the commits in between pass their tests but do not type check.
+- One green step changed only the in-memory repository, which had to refuse a taken email, so it is a `test` commit.
+- In fast mode Claude ran the steps from throwaway scripts. One stopped on an edit that no longer matched after prettier reformatted a line; the half-made edit was reverted and the step run again.
+- The check for an employee deleted between the read and the write has no test, because the spec lists none.
+- No test covers `container.ts`, so Claude ran the built API against the test branch and called both endpoints.
