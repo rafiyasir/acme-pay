@@ -226,4 +226,19 @@ describe('API docs', () => {
       items: { enum: ['IN', 'US', 'GB', 'DE', 'CA', 'SG'] },
     });
   });
+
+  it('shows the limits and defaults of the paging parameters', async () => {
+    const response = await request(buildTestApp()).get('/api/docs.json');
+    const parameters: { name: string; schema: object }[] =
+      response.body.paths['/api/employees'].get.parameters;
+    const schemaOf = (name: string) => parameters.find((one) => one.name === name)?.schema;
+
+    expect(schemaOf('page')).toMatchObject({ type: 'integer', minimum: 1, default: 1 });
+    expect(schemaOf('pageSize')).toEqual({
+      type: 'integer',
+      minimum: 1,
+      maximum: 100,
+      default: 10,
+    });
+  });
 });
