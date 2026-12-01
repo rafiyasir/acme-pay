@@ -166,4 +166,17 @@ describe('people states', () => {
     expect(address()).toHaveTextContent(/\/people\?sort=salary&order=desc$/);
     expect(await screen.findByRole('table')).toBeInTheDocument();
   });
+
+  it('says the employees could not be loaded, in place of the table', async () => {
+    api.answer('/api/employees', () => new Response('Boom', { status: 500 }));
+
+    renderApp();
+
+    const banner = await screen.findByRole('alert');
+    expect(banner).toHaveTextContent('Could not load employees');
+    expect(banner).toHaveTextContent('The server did not respond. Your filters are kept.');
+    expect(within(banner).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(api.requestsTo('/api/employees')).toHaveLength(1);
+  });
 });
