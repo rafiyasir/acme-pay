@@ -1,4 +1,4 @@
-import { COUNTRY_NAMES } from '@/lib/options';
+import { COUNTRY_NAMES, POSITION_NAMES, POSITIONS } from '@/lib/options';
 import { filtersOf } from '@/lib/people-params';
 import { useFilterOptions } from '@/lib/use-filter-options';
 import { usePeopleParams } from '@/lib/use-people-params';
@@ -20,7 +20,7 @@ export function PeopleFilters() {
   const [params, change] = usePeopleParams();
   const options = useFilterOptions(filtersOf(params));
 
-  return menus.map(({ filter, counts, label, searchLabel }) => (
+  const countedMenus = menus.map(({ filter, counts, label, searchLabel }) => (
     <FilterMenu
       key={filter}
       label={label}
@@ -35,4 +35,16 @@ export function PeopleFilters() {
       onApply={(values) => change({ [filter]: values })}
     />
   ));
+
+  return (
+    <>
+      {countedMenus}
+      <FilterMenu
+        label="Pay position"
+        options={POSITIONS.map((value) => ({ value, label: POSITION_NAMES[value]! }))}
+        selected={params.position}
+        onApply={(position) => change({ position })}
+      />
+    </>
+  );
 }
