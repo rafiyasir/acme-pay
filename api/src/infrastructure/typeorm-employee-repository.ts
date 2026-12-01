@@ -35,6 +35,13 @@ export class TypeormEmployeeRepository implements EmployeeRepository {
     }
   }
 
+  async update(employee: Employee) {
+    const result = await this.dataSource
+      .getRepository(employeeSchema)
+      .update({ id: employee.id }, toRow(employee));
+    return result.affected === 1;
+  }
+
   async findById(id: string) {
     const row = await this.dataSource.getRepository(employeeSchema).findOneBy({ id });
     return row ? toStoredEmployee(row) : null;
