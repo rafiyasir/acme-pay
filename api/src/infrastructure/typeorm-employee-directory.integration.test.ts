@@ -382,4 +382,25 @@ describe('TypeormEmployeeDirectory', () => {
       { value: 'SG', count: 0 },
     ]);
   });
+
+  it('counts job titles and departments the same way, listing every value', async () => {
+    await store(
+      { jobTitle: 'Software Engineer' },
+      { jobTitle: 'QA Engineer' },
+      { jobTitle: 'Product Manager' },
+      { jobTitle: 'Product Manager', country: 'US' },
+    );
+
+    const result = await counts({
+      countries: ['IN'],
+      jobTitles: ['Product Manager'],
+      departments: ['Engineering'],
+    });
+
+    expect(result.jobTitles).toHaveLength(8);
+    expect(result.departments).toHaveLength(5);
+    // Job titles apply the department filter, departments apply the job title filter.
+    expect(nonZero(result.jobTitles)).toEqual({ 'Software Engineer': 1, 'QA Engineer': 1 });
+    expect(nonZero(result.departments)).toEqual({ Product: 1 });
+  });
 });
