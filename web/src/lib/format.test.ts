@@ -22,4 +22,8 @@ describe('formatDelta', () => {
   ] as const)('writes %s by %s percent as %s', (position, percent, text) => {
     expect(formatDelta(position, percent)).toBe(text);
   });
+
+  it.each([0, 1.9, -2])('writes "At median" for an at position of %s percent', (percent) => {
+    expect(formatDelta('at', percent)).toBe('At median');
+  });
 });
