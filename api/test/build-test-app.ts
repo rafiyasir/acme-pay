@@ -1,5 +1,6 @@
 import { CreateEmployee } from '../src/application/create-employee.js';
 import { DeleteEmployee } from '../src/application/delete-employee.js';
+import { ExportEmployees } from '../src/application/export-employees.js';
 import { GetEmployee } from '../src/application/get-employee.js';
 import { GetFilterOptions } from '../src/application/get-filter-options.js';
 import { GetPayBands } from '../src/application/get-pay-bands.js';
@@ -25,6 +26,7 @@ export function buildTestApp(overrides: Partial<AppDependencies> = {}) {
     getEmployee: new GetEmployee(new InMemoryEmployeeDirectory({ employees })),
     listEmployees: new ListEmployees(new InMemoryEmployeeDirectory()),
     getFilterOptions: new GetFilterOptions(new InMemoryEmployeeDirectory()),
+    exportEmployees: new ExportEmployees(new InMemoryEmployeeDirectory()),
     updateEmployee: new UpdateEmployee(employees, clock),
     deleteEmployee: new DeleteEmployee(employees),
     getPayBands: new GetPayBands(new InMemoryPayStatistics()),

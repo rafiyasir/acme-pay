@@ -35,6 +35,8 @@ describe('GET /api/employees/export', () => {
 
     const values =
       'asha.rao@acme.example,Software Engineer,Engineering,IN,INR,1840000,1656000,5.1,2024-03-14';
-    expect(response.text).toBe(`﻿${csvHeader}Zoë Müller,${values}\r\nआशा राव,${values}\r\n`);
+    expect(response.text).toBe(
+      `${String.fromCharCode(0xfeff)}${csvHeader}Zoë Müller,${values}\r\nआशा राव,${values}\r\n`,
+    );
   });
 });

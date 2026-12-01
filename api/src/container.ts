@@ -1,6 +1,7 @@
 import type { DataSource } from 'typeorm';
 import { CreateEmployee } from './application/create-employee.js';
 import { DeleteEmployee } from './application/delete-employee.js';
+import { ExportEmployees } from './application/export-employees.js';
 import { GetEmployee } from './application/get-employee.js';
 import { GetFilterOptions } from './application/get-filter-options.js';
 import { GetPayBands } from './application/get-pay-bands.js';
@@ -27,6 +28,7 @@ export function buildApp(dataSource: DataSource, webOrigin: string) {
   const getEmployee = new GetEmployee(directory);
   const listEmployees = new ListEmployees(directory);
   const getFilterOptions = new GetFilterOptions(directory);
+  const exportEmployees = new ExportEmployees(directory);
 
   const payStatistics = new TypeormPayStatistics(dataSource);
   const getPayBands = new GetPayBands(payStatistics);
@@ -39,6 +41,7 @@ export function buildApp(dataSource: DataSource, webOrigin: string) {
     getEmployee,
     listEmployees,
     getFilterOptions,
+    exportEmployees,
     updateEmployee,
     deleteEmployee,
     getPayBands,

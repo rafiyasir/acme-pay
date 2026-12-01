@@ -32,6 +32,17 @@ export const csvHeader = csvLine([
   'Hire date',
 ]);
 
+// Tells Excel that the file is UTF-8. Made from its number, because the character is invisible.
+const BYTE_ORDER_MARK = String.fromCharCode(0xfeff);
+
+// The whole file, one piece per batch.
+export async function* csvFile(batches: AsyncIterable<ListedEmployee[]>) {
+  yield `${BYTE_ORDER_MARK}${csvHeader}`;
+  for await (const batch of batches) {
+    yield batch.map(csvRow).join('');
+  }
+}
+
 // The values follow the order of the header.
 export function csvRow({ employee, netSalary, vsMedianPercent }: ListedEmployee) {
   return csvLine([
