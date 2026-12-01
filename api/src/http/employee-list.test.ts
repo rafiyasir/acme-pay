@@ -145,6 +145,19 @@ describe('GET /api/employees', () => {
   });
 });
 
+describe('GET /api/employees error messages', () => {
+  it.each([
+    ['page=two', 'Page must be a whole number of 1 or more'],
+    ['pageSize=ten', 'Page size must be a whole number from 1 to 100'],
+    ['pageSize=101', 'Page size must be a whole number from 1 to 100'],
+    ['search=a&search=b', 'Search can be given only once'],
+  ])('explains %s in plain words', async (query, message) => {
+    const response = await request(buildTestApp()).get(`/api/employees?${query}`);
+
+    expect(response.body.error.details).toEqual([{ field: query.split('=')[0], message }]);
+  });
+});
+
 describe('GET /api/employees/filter-options', () => {
   it('returns 200 with the three count lists, and is not read as an id', async () => {
     const counts: FilterOptionCounts = {
