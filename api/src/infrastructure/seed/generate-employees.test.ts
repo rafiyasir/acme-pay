@@ -30,4 +30,10 @@ describe('generateEmployees', () => {
       expect(() => Employee.create(input, '2026-11-30')).not.toThrow();
     }
   });
+
+  it('gives every employee a different email, also people with the same name', () => {
+    const emails = employees.map((employee) => employee.email.toLowerCase());
+
+    expect(new Set(emails).size).toBe(emails.length);
+  });
 });
