@@ -10,4 +10,15 @@ describe('netSalary', () => {
   it('takes 12% off the gross salary in the United States', () => {
     expect(netSalary(Money.of(100_000, 'USD'), 'US')).toEqual(Money.of(88_000, 'USD'));
   });
+
+  it.each([
+    ['GB', 'GBP'],
+    ['DE', 'EUR'],
+    ['CA', 'CAD'],
+    ['SG', 'SGD'],
+  ] as const)('leaves the salary in %s unchanged', (country, currency) => {
+    const gross = Money.of(90_000, currency);
+
+    expect(netSalary(gross, country)).toEqual(gross);
+  });
 });
