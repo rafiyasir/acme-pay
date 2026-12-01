@@ -394,4 +394,16 @@ describe('people filters', () => {
 
     expect(address()).toHaveTextContent(/\/people\?position=above$/);
   });
+
+  it('shows on each pill how many of its options are selected', () => {
+    renderApp('/people?country=IN&country=US&department=Sales');
+
+    expect(screen.getByRole('button', { name: /^Country/ })).toHaveAccessibleName(
+      'Country 2 selected',
+    );
+    expect(screen.getByRole('button', { name: /^Department/ })).toHaveAccessibleName(
+      'Department 1 selected',
+    );
+    expect(screen.getByRole('button', { name: /^Job title/ })).toHaveAccessibleName('Job title');
+  });
 });
