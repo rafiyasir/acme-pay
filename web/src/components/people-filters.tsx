@@ -1,15 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
-import { fetchFilterOptions } from '@/api/employees';
 import { COUNTRY_NAMES } from '@/lib/options';
-import { NO_AUTO_RETRY } from '@/lib/query-options';
+import { filtersOf } from '@/lib/people-params';
+import { useFilterOptions } from '@/lib/use-filter-options';
+import { usePeopleParams } from '@/lib/use-people-params';
 import { FilterMenu } from './filter-menu';
 
 export function PeopleFilters() {
-  const options = useQuery({
-    queryKey: ['filter-options'],
-    queryFn: () => fetchFilterOptions(),
-    ...NO_AUTO_RETRY,
-  });
+  const [params] = usePeopleParams();
+  const options = useFilterOptions(filtersOf(params));
 
   const countries = options.data?.countries.map(({ value, count }) => ({
     value,

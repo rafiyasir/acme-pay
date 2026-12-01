@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { config } from '../config';
-import { writePeopleParams, type PeopleParams } from '../lib/people-params';
+import {
+  writeFilterParams,
+  writePeopleParams,
+  type PeopleFilterParams,
+  type PeopleParams,
+} from '../lib/people-params';
 
 const money = z.object({ amount: z.number(), currency: z.string() });
 
@@ -49,7 +54,7 @@ export async function fetchEmployees(params: PeopleParams) {
   return employeePage.parse(await getJson('/api/employees', writePeopleParams(params)));
 }
 
-export async function fetchFilterOptions() {
+export async function fetchFilterOptions(filters: PeopleFilterParams) {
   const path = '/api/employees/filter-options';
-  return filterOptions.parse(await getJson(path, new URLSearchParams()));
+  return filterOptions.parse(await getJson(path, writeFilterParams(filters)));
 }

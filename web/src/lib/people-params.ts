@@ -6,14 +6,18 @@ const SORT_ORDERS = ['asc', 'desc'] as const;
 export type SortField = (typeof SORT_FIELDS)[number];
 export type SortOrder = (typeof SORT_ORDERS)[number];
 
-// The view of the People screen. The names are the ones the API uses.
-export interface PeopleParams {
+// What narrows the list.
+export interface PeopleFilterParams {
   search: string;
   country: string[];
   jobTitle: string[];
   department: string[];
   position: string[];
   outliersOnly: boolean;
+}
+
+// The view of the People screen. The names are the ones the API uses.
+export interface PeopleParams extends PeopleFilterParams {
   sort: SortField;
   order: SortOrder;
   page: number;
@@ -22,7 +26,7 @@ export interface PeopleParams {
 export const LIST_FILTERS = ['country', 'jobTitle', 'department', 'position'] as const;
 
 // What "Clear filters" removes: everything that narrows the list.
-export const NO_FILTERS = {
+export const NO_FILTERS: PeopleFilterParams = {
   search: '',
   country: [],
   jobTitle: [],
@@ -52,6 +56,11 @@ export function readPeopleParams(query: URLSearchParams): PeopleParams {
   };
 }
 
+// The filters alone, as the filter options and the export take them.
+export function writeFilterParams(filters: PeopleFilterParams) {
+  return writePeopleParams({ ...filters, sort: 'name', order: 'asc', page: 1 });
+}
+
 export function writePeopleParams(params: PeopleParams) {
   const query = new URLSearchParams();
 
@@ -76,4 +85,9 @@ export function writePeopleParams(params: PeopleParams) {
     query.set('page', String(params.page));
   }
   return query;
+}
+
+export function filtersOf(params: PeopleParams): PeopleFilterParams {
+  const { search, country, jobTitle, department, position, outliersOnly } = params;
+  return { search, country, jobTitle, department, position, outliersOnly };
 }
