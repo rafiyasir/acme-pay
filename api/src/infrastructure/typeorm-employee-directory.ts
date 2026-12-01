@@ -33,12 +33,17 @@ function escapeLike(text: string) {
   return text.replace(/[\\%_]/g, '\\$&');
 }
 
+// Adds a value to the list and returns its placeholder, such as $3.
+function placeholdersFor(params: unknown[]) {
+  return (value: unknown) => `$${params.push(value)}`;
+}
+
 // Builds the WHERE clause. Values are always passed as parameters, never put into the SQL text.
 function filterClause(filters: EmployeeFilters) {
   const { search, countries, departments, jobTitles, positions, outliersOnly } = filters;
   const params: unknown[] = [];
   const conditions: string[] = [];
-  const param = (value: unknown) => `$${params.push(value)}`;
+  const param = placeholdersFor(params);
 
   if (search) {
     const pattern = param(`%${escapeLike(search)}%`);
@@ -111,19 +116,19 @@ const COUNTRIES_BY_CURRENCY = COUNTRIES.toSorted((a, b) =>
   COUNTRY_CURRENCY[a].localeCompare(COUNTRY_CURRENCY[b]),
 );
 
-// Returns its own parameters, numbered after the ones the WHERE clause already uses.
-function orderClause({ sort, order }: EmployeeListQuery, firstParam: number) {
-  const params: unknown[] = [];
+function orderClause(
+  { sort, order }: EmployeeListQuery,
+  param: ReturnType<typeof placeholdersFor>,
+) {
   const direction = order === 'desc' ? 'DESC' : 'ASC';
   // The code breaks ties, so a row never appears on two pages.
   const columns = [`${SORT_COLUMNS[sort]} ${direction}`, 'code'];
 
   // Amounts in different currencies are not comparable (S6), so each currency stays together.
   if (sort === 'salary') {
-    columns.unshift(`array_position($${firstParam}::text[], country)`);
-    params.push(COUNTRIES_BY_CURRENCY);
+    columns.unshift(`array_position(${param(COUNTRIES_BY_CURRENCY)}::text[], country)`);
   }
-  return { orderBy: `ORDER BY ${columns.join(', ')}`, params };
+  return `ORDER BY ${columns.join(', ')}`;
 }
 
 export class TypeormEmployeeDirectory implements EmployeeDirectory {
@@ -155,14 +160,15 @@ export class TypeormEmployeeDirectory implements EmployeeDirectory {
       `${SCORED_EMPLOYEES} SELECT count(*)::int AS total FROM scored ${where}`,
       params,
     );
-    const order = orderClause(query, params.length + 1);
-    const pageParams = [...params, ...order.params];
+    // The page query takes more parameters than the count query, so it gets its own list.
+    const pageParams = [...params];
+    const param = placeholdersFor(pageParams);
     const rows: ScoredRow[] = await this.dataSource.query(
       `${SCORED_EMPLOYEES}
        SELECT ${EMPLOYEE_COLUMNS} FROM scored ${where}
-       ${order.orderBy}
-       LIMIT $${pageParams.length + 1} OFFSET $${pageParams.length + 2}`,
-      [...pageParams, query.pageSize, (query.page - 1) * query.pageSize],
+       ${orderClause(query, param)}
+       LIMIT ${param(query.pageSize)} OFFSET ${param((query.page - 1) * query.pageSize)}`,
+      pageParams,
     );
 
     return { rows: rows.map(toDirectoryRow), total: total as number };
