@@ -39,4 +39,41 @@ describe('GET /api/employees/export', () => {
       `${String.fromCharCode(0xfeff)}${csvHeader}Zoë Müller,${values}\r\nआशा राव,${values}\r\n`,
     );
   });
+
+  it('passes the search, filters and sort on', async () => {
+    const directory = new InMemoryEmployeeDirectory();
+
+    await request(appWith(directory)).get(
+      '/api/employees/export?search=%20rao%20&country=IN&jobTitle=QA%20Engineer' +
+        '&jobTitle=Data%20Analyst&department=Data&position=above&outliersOnly=true' +
+        '&sort=salary&order=desc',
+    );
+
+    expect(directory.exportQuery).toEqual({
+      search: 'rao',
+      countries: ['IN'],
+      jobTitles: ['QA Engineer', 'Data Analyst'],
+      departments: ['Data'],
+      positions: ['above'],
+      outliersOnly: true,
+      sort: 'salary',
+      order: 'desc',
+    });
+  });
+
+  it('uses the defaults of the list when nothing is asked', async () => {
+    const directory = new InMemoryEmployeeDirectory();
+
+    await request(appWith(directory)).get('/api/employees/export');
+
+    expect(directory.exportQuery).toEqual({
+      countries: [],
+      jobTitles: [],
+      departments: [],
+      positions: [],
+      outliersOnly: false,
+      sort: 'name',
+      order: 'asc',
+    });
+  });
 });
