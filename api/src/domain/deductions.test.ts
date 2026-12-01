@@ -49,4 +49,22 @@ describe('grossToNet', () => {
       netMonthly: 7_333,
     });
   });
+
+  it.each([
+    ['GB', 'GBP'],
+    ['DE', 'EUR'],
+    ['CA', 'CAD'],
+    ['SG', 'SGD'],
+  ] as const)('has no rule in %s, so nothing is deducted', (country, currency) => {
+    const gross = Money.of(90_000, currency);
+
+    const breakdown = grossToNet(gross, country);
+
+    expect(breakdown).toEqual({
+      rule: null,
+      deductionAmount: 0,
+      netAnnual: gross,
+      netMonthly: 7_500,
+    });
+  });
 });
