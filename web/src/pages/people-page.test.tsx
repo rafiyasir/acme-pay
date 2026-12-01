@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeApi } from '../test/fake-api';
 import { renderApp } from '../test/render-app';
@@ -18,5 +18,25 @@ describe('people table', () => {
         '/api/employees?search=rao&country=IN&country=US&sort=salary&order=desc&page=2',
       ),
     );
+  });
+
+  it('shows name, initials, job title, department, country, gross, net and vs median', async () => {
+    renderApp();
+
+    const row = await screen.findByRole('row', { name: /Asha Rao/ });
+
+    expect(
+      within(row)
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent),
+    ).toEqual([
+      'ARAsha Rao',
+      'Software Engineer',
+      'Engineering',
+      'India',
+      'INR 18,40,000',
+      'INR 16,56,000',
+      '+8%',
+    ]);
   });
 });
