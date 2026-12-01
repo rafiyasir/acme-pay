@@ -5,6 +5,7 @@ import type { GetEmployee } from '../application/get-employee.js';
 import type { GetFilterOptions } from '../application/get-filter-options.js';
 import type { ListEmployees } from '../application/list-employees.js';
 import type { UpdateEmployee } from '../application/update-employee.js';
+import { toDetailResponse } from './employee-detail-schemas.js';
 import {
   employeeListQuery,
   filterOptionsQuery,
@@ -61,7 +62,7 @@ export function employeeRoutes(useCases: EmployeeUseCases) {
     const { id } = employeeParams.parse(req.params);
     const found = await getEmployee.execute(id);
 
-    res.json(toEmployeeResponse(found));
+    res.json(toDetailResponse(found));
   });
 
   router.patch('/:id', async (req, res) => {
