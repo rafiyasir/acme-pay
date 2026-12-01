@@ -61,6 +61,28 @@ describe('API docs for changing employees', () => {
     expect(Object.keys(body.properties)).toContain('salary');
     expect(body.required ?? []).toEqual([]);
   });
+
+  it('prefills an update with one field, which the API accepts', async () => {
+    const app = buildTestApp();
+    const docs = await request(app).get('/api/docs.json');
+    const { patch } = docs.body.paths['/api/employees/{id}'];
+    const { example } = patch.requestBody.content['application/json'];
+    const created = await request(app).post('/api/employees').send({
+      fullName: 'Ravi Iyer',
+      email: 'ravi.iyer@acme.example',
+      jobTitle: 'Data Analyst',
+      country: 'IN',
+      employmentType: 'full-time',
+      hireDate: '2024-03-14',
+      salary: 1_200_000,
+    });
+
+    const updated = await request(app).patch(`/api/employees/${created.body.id}`).send(example);
+
+    // Swagger sends the example as it stands, so it must not replace a whole record.
+    expect(example).toEqual({ jobTitle: 'Product Manager' });
+    expect(updated.status).toBe(200);
+  });
 });
 
 describe('API docs for the reference data', () => {
