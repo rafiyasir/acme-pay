@@ -59,4 +59,16 @@ describe('seedEmployees', () => {
     await expect(seeding).rejects.toMatchObject({ rowCount: 3 });
     expect(await storedRows()).toEqual(before);
   });
+
+  it('replaces existing rows with force, and starts the codes again', async () => {
+    await seedEmployees(dataSource, employees.slice(0, 3));
+    const replacements = employees.slice(3, 5);
+
+    await seedEmployees(dataSource, replacements, { force: true });
+
+    expect(await storedRows()).toMatchObject([
+      { code: 'EMP-00001', id: replacements[0].id },
+      { code: 'EMP-00002', id: replacements[1].id },
+    ]);
+  });
 });
