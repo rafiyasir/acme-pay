@@ -277,4 +277,26 @@ describe('TypeormEmployeeDirectory', () => {
     expect(ascending.rows.map((row) => row.employee.fullName)).toEqual(['adam', 'bela', 'Carl']);
     expect(descending.rows.map((row) => row.employee.fullName)).toEqual(['Carl', 'bela', 'adam']);
   });
+
+  it('sorts by hire date, in both directions', async () => {
+    await store(
+      { fullName: 'Middle', hireDate: '2022-05-01' },
+      { fullName: 'Newest', hireDate: '2025-01-15' },
+      { fullName: 'Oldest', hireDate: '2018-11-30' },
+    );
+
+    const ascending = await list({ sort: 'hireDate', order: 'asc' });
+    const descending = await list({ sort: 'hireDate', order: 'desc' });
+
+    expect(ascending.rows.map((row) => row.employee.fullName)).toEqual([
+      'Oldest',
+      'Middle',
+      'Newest',
+    ]);
+    expect(descending.rows.map((row) => row.employee.fullName)).toEqual([
+      'Newest',
+      'Middle',
+      'Oldest',
+    ]);
+  });
 });
