@@ -46,8 +46,9 @@ export type FilterOptionCounts = {
   departments: OptionCount<Department>[];
 };
 
-// Read side of the employee data. Writing and single lookups stay in EmployeeRepository.
+// Read side of the employee data, with each employee's standing. Writing stays in EmployeeRepository.
 export interface EmployeeDirectory {
+  findById(id: string): Promise<DirectoryDetail | null>;
   list(query: EmployeeListQuery): Promise<{ rows: DirectoryRow[]; total: number }>;
   countByFilterOption(filters: EmployeeFilters): Promise<FilterOptionCounts>;
 }

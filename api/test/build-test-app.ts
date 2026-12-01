@@ -19,7 +19,7 @@ export function buildTestApp(overrides: Partial<AppDependencies> = {}) {
     databaseHealth: { isUp: async () => true },
     webOrigin,
     createEmployee: new CreateEmployee(employees, clock),
-    getEmployee: new GetEmployee(employees),
+    getEmployee: new GetEmployee(new InMemoryEmployeeDirectory(undefined, undefined, employees)),
     listEmployees: new ListEmployees(new InMemoryEmployeeDirectory()),
     getFilterOptions: new GetFilterOptions(new InMemoryEmployeeDirectory()),
     updateEmployee: new UpdateEmployee(employees, clock),

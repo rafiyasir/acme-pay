@@ -19,9 +19,9 @@ export function buildApp(dataSource: DataSource, webOrigin: string) {
   const createEmployee = new CreateEmployee(employees, clock);
   const updateEmployee = new UpdateEmployee(employees, clock);
   const deleteEmployee = new DeleteEmployee(employees);
-  const getEmployee = new GetEmployee(employees);
 
   const directory = new TypeormEmployeeDirectory(dataSource);
+  const getEmployee = new GetEmployee(directory);
   const listEmployees = new ListEmployees(directory);
   const getFilterOptions = new GetFilterOptions(directory);
 
