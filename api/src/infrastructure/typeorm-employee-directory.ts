@@ -27,7 +27,9 @@ function filterClause({ search, departments, jobTitles }: EmployeeFilters) {
 
   if (search) {
     const pattern = param(`%${search}%`);
-    conditions.push(`(full_name ILIKE ${pattern} OR email ILIKE ${pattern})`);
+    conditions.push(
+      `(full_name ILIKE ${pattern} OR email ILIKE ${pattern} OR code ILIKE ${pattern})`,
+    );
   }
   if (departments.length > 0) {
     conditions.push(`job_title = ANY(${param(titlesIn(departments))})`);
