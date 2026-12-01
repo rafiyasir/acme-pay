@@ -331,4 +331,14 @@ describe('TypeormEmployeeDirectory', () => {
     expect(ascending.rows.map((row) => row.vsMedianPercent)).toEqual([-20, -10, 0, 0, 10, 30]);
     expect(descending.rows.map((row) => row.vsMedianPercent)).toEqual([30, 10, 0, 0, -10, -20]);
   });
+
+  it('orders equal sort values by code across two pages', async () => {
+    await store(...[1, 2, 3, 4].map(() => ({ fullName: 'Same Name' })));
+
+    const first = await list({ order: 'desc', page: 1, pageSize: 2 });
+    const second = await list({ order: 'desc', page: 2, pageSize: 2 });
+
+    const codes = [...first.rows, ...second.rows].map((row) => row.code);
+    expect(codes).toEqual(['EMP-00001', 'EMP-00002', 'EMP-00003', 'EMP-00004']);
+  });
 });
