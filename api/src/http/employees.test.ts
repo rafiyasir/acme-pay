@@ -335,4 +335,18 @@ describe('DELETE /api/employees/:id', () => {
     const found = await request(app).get(path);
     expect(found.status).toBe(404);
   });
+
+  it('returns 404 for an unknown id and 400 naming id for one that is not a UUID', async () => {
+    const app = buildTestApp();
+
+    const unknown = await request(app).delete(
+      '/api/employees/0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11',
+    );
+    const malformed = await request(app).delete('/api/employees/abc');
+
+    expect(unknown.status).toBe(404);
+    expect(unknown.body.error.code).toBe('NOT_FOUND');
+    expect(malformed.status).toBe(400);
+    expect(fieldsOf(malformed)).toEqual(['id']);
+  });
 });
