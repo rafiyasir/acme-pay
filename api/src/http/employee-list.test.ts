@@ -91,4 +91,11 @@ describe('GET /api/employees', () => {
     expect(response.status).toBe(400);
     expect(fieldsOf(response)).toEqual(['pageSize']);
   });
+
+  it.each(['0', '1.5', 'two'])('returns 400 naming page for "%s"', async (page) => {
+    const response = await request(buildTestApp()).get(`/api/employees?page=${page}`);
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual(['page']);
+  });
 });
