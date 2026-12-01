@@ -13,7 +13,8 @@ export class UpdateEmployee {
     const { country, ...otherChanges } = changes;
 
     let employee = found.employee;
-    if (country) {
+    // Sending the current country is not a change, so it needs no new salary.
+    if (country && country !== employee.country) {
       employee = employee.changeCountry(country, otherChanges.salary);
     }
     employee = employee.update(otherChanges, this.clock.today());
