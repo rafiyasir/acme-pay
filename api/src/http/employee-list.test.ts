@@ -48,4 +48,28 @@ describe('GET /api/employees', () => {
       },
     ]);
   });
+
+  it('passes one value or several of each parameter on', async () => {
+    const directory = new InMemoryEmployeeDirectory();
+
+    const response = await request(appWith(directory)).get(
+      '/api/employees?search=rao&country=IN&jobTitle=QA%20Engineer&jobTitle=Data%20Analyst' +
+        '&department=Engineering&department=Data&position=above&position=below' +
+        '&outliersOnly=true&sort=salary&order=desc&page=2&pageSize=25',
+    );
+
+    expect(response.status).toBe(200);
+    expect(directory.listQuery).toEqual({
+      search: 'rao',
+      countries: ['IN'],
+      jobTitles: ['QA Engineer', 'Data Analyst'],
+      departments: ['Engineering', 'Data'],
+      positions: ['above', 'below'],
+      outliersOnly: true,
+      sort: 'salary',
+      order: 'desc',
+      page: 2,
+      pageSize: 25,
+    });
+  });
 });
