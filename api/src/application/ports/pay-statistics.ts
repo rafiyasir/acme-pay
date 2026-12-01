@@ -1,5 +1,6 @@
 import type { Country } from '../../domain/countries.js';
 import type { JobTitle } from '../../domain/job-titles.js';
+import type { PayPosition } from '../../domain/pay-position.js';
 
 // Amounts are in the country's currency (S2). Average and median are not rounded.
 export type PayFigures = {
@@ -27,7 +28,20 @@ export type PayGroup = PayFigures & {
 
 export type PayBands = { countries: CountryPay[]; groups: PayGroup[] };
 
+export type Outlier = {
+  id: string;
+  code: string;
+  fullName: string;
+  salary: number;
+  vsMedianPercent: number;
+  payPosition: PayPosition;
+};
+
+// One group with its outliers, highest salary first.
+export type PayGroupDetail = PayGroup & { outliers: Outlier[] };
+
 // Pay figures worked out over many employees. Employees are read through EmployeeDirectory.
 export interface PayStatistics {
   payBands(): Promise<PayBands>;
+  findGroup(country: Country, jobTitle: JobTitle): Promise<PayGroupDetail | null>;
 }
