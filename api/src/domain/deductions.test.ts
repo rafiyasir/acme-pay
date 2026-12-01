@@ -67,4 +67,11 @@ describe('grossToNet', () => {
       netMonthly: 7_500,
     });
   });
+
+  it.each([
+    [50_010, 4_168],
+    [50_009, 4_167],
+  ])('rounds net monthly half up: %i a year gives %i a month', (gross, netMonthly) => {
+    expect(grossToNet(Money.of(gross, 'GBP'), 'GB').netMonthly).toBe(netMonthly);
+  });
 });
