@@ -1,9 +1,20 @@
 import type { ListedEmployee } from '@/api/employees';
 import { Avatar } from './avatar';
 import { DeltaPill } from './delta-pill';
+import { SKELETON_ROWS, SkeletonRow } from './skeleton-row';
 
-// The People table on a narrow screen.
-export function EmployeeList({ employees }: { employees: ListedEmployee[] }) {
+// The People table on a narrow screen. Without employees they are still loading.
+export function EmployeeList({ employees }: { employees?: ListedEmployee[] }) {
+  if (!employees) {
+    return (
+      <div aria-hidden="true">
+        {SKELETON_ROWS.map((row) => (
+          <SkeletonRow key={row} />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <ul aria-label="Employees" className="flex flex-col gap-0.5">
       {employees.map((employee) => (

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Navigate } from 'react-router';
 import { fetchEmployees } from '@/api/employees';
 import { NO_FILTERS, writePeopleParams } from '@/lib/people-params';
@@ -10,7 +10,6 @@ import { EmployeeTable } from './employee-table';
 import { EmptyResults } from './empty-results';
 import { ErrorBanner } from './error-banner';
 import { Pager } from './pager';
-import { TableSkeleton } from './table-skeleton';
 
 // The employees of the current view: loading, failed, nobody, or a page of them.
 export function EmployeeResults() {
@@ -20,12 +19,11 @@ export function EmployeeResults() {
   const list = useQuery({
     queryKey: ['employees', params],
     queryFn: () => fetchEmployees(params),
+    // Kept only for the pager, so that it stays on screen while another view loads.
+    placeholderData: keepPreviousData,
     ...NO_AUTO_RETRY,
   });
 
-  if (list.isPending) {
-    return <TableSkeleton />;
-  }
   if (list.isError) {
     return (
       <div className="py-2">
@@ -38,36 +36,47 @@ export function EmployeeResults() {
     );
   }
 
-  const { items, page, pageSize, total } = list.data;
+  const isLoading = list.isPending || list.isPlaceholderData;
+  // The last answer. While loading it belongs to the view before, or there is none yet.
+  const answer = list.data;
 
-  // A page past the end has no employees, for example after some were deleted.
-  if (items.length === 0 && params.page > 1) {
-    const lastPage = Math.max(1, Math.ceil(total / pageSize));
-    const query = writePeopleParams({ ...params, page: lastPage });
-    return <Navigate to={{ search: query.toString() }} replace />;
-  }
-  if (total === 0) {
-    return <EmptyResults params={params} onClear={() => change(NO_FILTERS)} />;
+  if (answer && !isLoading) {
+    // A page past the end has no employees, for example after some were deleted.
+    if (answer.items.length === 0 && params.page > 1) {
+      const lastPage = Math.max(1, Math.ceil(answer.total / answer.pageSize));
+      const query = writePeopleParams({ ...params, page: lastPage });
+      return <Navigate to={{ search: query.toString() }} replace />;
+    }
+    if (answer.total === 0) {
+      return <EmptyResults params={params} onClear={() => change(NO_FILTERS)} />;
+    }
   }
 
+  const employees = isLoading ? undefined : answer?.items;
+
+  // The headers and the pager stay while loading, so the keyboard focus stays on them.
   return (
     <>
+      {isLoading && <div role="status" aria-label="Loading employees" />}
       {isMobile ? (
-        <EmployeeList employees={items} />
+        <EmployeeList employees={employees} />
       ) : (
         <EmployeeTable
-          employees={items}
+          employees={employees}
           sort={params.sort}
           order={params.order}
           onSort={(sort, order) => change({ sort, order })}
         />
       )}
-      <Pager
-        page={page}
-        pageSize={pageSize}
-        total={total}
-        onPageChange={(next) => change({ page: next })}
-      />
+      {answer && answer.total > 0 && (
+        <Pager
+          page={params.page}
+          pageSize={answer.pageSize}
+          total={answer.total}
+          isLoading={isLoading}
+          onPageChange={(page) => change({ page })}
+        />
+      )}
     </>
   );
 }

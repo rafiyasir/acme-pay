@@ -4,6 +4,7 @@ import { COUNTRY_NAMES } from '@/lib/options';
 import type { SortField, SortOrder } from '@/lib/people-params';
 import { Avatar } from './avatar';
 import { DeltaPill } from './delta-pill';
+import { SKELETON_ROWS, SkeletonRow } from './skeleton-row';
 
 interface Column {
   label: string;
@@ -33,7 +34,7 @@ interface Sorting {
 export function EmployeeTable({
   employees,
   ...sorting
-}: { employees: ListedEmployee[] } & Sorting) {
+}: { employees?: ListedEmployee[] } & Sorting) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[860px] border-separate border-spacing-x-0 border-spacing-y-0.5">
@@ -45,7 +46,15 @@ export function EmployeeTable({
           </tr>
         </thead>
         <tbody>
-          {employees.map((employee) => (
+          {!employees &&
+            SKELETON_ROWS.map((row) => (
+              <tr key={row} aria-hidden="true">
+                <td colSpan={columns.length}>
+                  <SkeletonRow />
+                </td>
+              </tr>
+            ))}
+          {employees?.map((employee) => (
             <tr key={employee.id}>
               <td className={cell}>
                 <div className="flex min-h-11 items-center gap-3">
