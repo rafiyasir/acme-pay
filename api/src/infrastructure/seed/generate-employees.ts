@@ -1,5 +1,6 @@
 import { Employee, type EmployeeInput } from '../../domain/employee.js';
 import { createRandom } from './random.js';
+import { COUNTRY_SHARES, NAMES } from './seed-data.js';
 
 const EMPLOYEE_COUNT = 10_000;
 const RANDOM_SEED = 20261130;
@@ -15,6 +16,21 @@ function randomUuid(random: () => number) {
   return `${hex(8)}-${hex(4)}-4${hex(3)}-${variant}${hex(3)}-${hex(12)}`;
 }
 
+function pickOne<Item>(items: Item[], random: () => number) {
+  return items[Math.floor(random() * items.length)];
+}
+
+// Picks each key about as often as its percentage says.
+function pickByShare<Key extends string>(shares: Record<Key, number>, random: () => number) {
+  let remaining = random() * 100;
+
+  for (const [key, share] of Object.entries(shares) as [Key, number][]) {
+    remaining -= share;
+    if (remaining < 0) return key;
+  }
+  throw new Error('Shares must add up to 100');
+}
+
 // The second Asha Rao becomes asha.rao2, so emails stay unique (E2, SD3).
 function nextEmail(fullName: string, timesUsed: Map<string, number>) {
   const name = fullName.toLowerCase().replace(' ', '.');
@@ -25,12 +41,14 @@ function nextEmail(fullName: string, timesUsed: Map<string, number>) {
 }
 
 function generateEmployee(random: () => number, timesUsed: Map<string, number>) {
-  const fullName = 'Asha Rao';
+  const country = pickByShare(COUNTRY_SHARES, random);
+  const { first, last } = NAMES[country];
+  const fullName = `${pickOne(first, random)} ${pickOne(last, random)}`;
   const input: EmployeeInput = {
     fullName,
     email: nextEmail(fullName, timesUsed),
     jobTitle: 'Software Engineer',
-    country: 'IN',
+    country,
     employmentType: 'full-time',
     hireDate: '2024-03-14',
     salary: 1_800_000,

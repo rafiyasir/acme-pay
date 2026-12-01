@@ -1,0 +1,67 @@
+import type { Country } from '../../domain/countries.js';
+
+// Percent of all employees in each country.
+export const COUNTRY_SHARES: Record<Country, number> = {
+  IN: 40,
+  US: 25,
+  GB: 12,
+  DE: 10,
+  CA: 7,
+  SG: 6,
+};
+
+function words(text: string) {
+  return text.split(' ');
+}
+
+// Plain ASCII and one word each, so an email can be built from any name (SD3).
+export const NAMES: Record<Country, { first: string[]; last: string[] }> = {
+  IN: {
+    first: words(
+      'Aarav Aditi Amit Ananya Anil Anjali Arjun Asha Deepak Divya Farhan Gaurav Isha Kavya Kiran Lakshmi Manish Meera Mohit Neha Nikhil Pooja Priya Rahul Rajesh Ravi Rohan Sandeep Sanjay Shreya Sneha Sunil Suresh Swati Tanvi Varun Vikram Vivek Yash Zoya',
+    ),
+    last: words(
+      'Agarwal Ahmed Banerjee Bhat Bose Chatterjee Chopra Das Desai Dutta Ghosh Gupta Iyer Jain Joshi Kapoor Khan Kulkarni Kumar Malhotra Mehta Menon Mishra Mukherjee Nair Pandey Patel Pillai Rao Reddy Roy Saxena Shah Sharma Shetty Singh Sinha Srinivasan Verma Yadav',
+    ),
+  },
+  US: {
+    first: words(
+      'Aaliyah Aiden Alex Amanda Andrew Ashley Benjamin Brandon Brianna Carlos Chloe Christopher Daniel Destiny Dylan Elijah Emily Ethan Grace Hannah Isabella Jacob Jasmine Jordan Joshua Julia Kayla Kevin Lauren Logan Madison Marcus Megan Michael Nathan Olivia Rachel Samantha Tyler Zachary',
+    ),
+    last: words(
+      'Adams Allen Anderson Bailey Baker Brooks Brown Campbell Carter Clark Collins Cooper Davis Diaz Evans Flores Garcia Gonzalez Green Hall Harris Hernandez Jackson Johnson Jones Lee Lewis Lopez Martinez Miller Mitchell Moore Nelson Parker Perez Ramirez Rivera Robinson Walker Williams',
+    ),
+  },
+  GB: {
+    first: words(
+      'Abigail Adam Alfie Alice Amelia Archie Arthur Bethany Callum Charlie Charlotte Connor Daisy Eleanor Elliot Ellie Finley Freddie Freya George Harriet Harry Holly Imogen Isla Jack James Jessica Lewis Lily Louis Lucy Matilda Millie Oliver Oscar Phoebe Poppy Rosie Thomas',
+    ),
+    last: words(
+      'Ashworth Barker Bennett Booth Bradshaw Carr Chapman Clarke Cole Dawson Dixon Ellis Fletcher Foster Fraser Gibson Graham Harrison Holmes Hughes Hunt Jenkins Kaur Lloyd Marsh Mason Matthews Murray Palmer Pearson Poole Reid Shaw Simpson Stevens Sutton Turner Walsh Watts Whitehead',
+    ),
+  },
+  DE: {
+    first: words(
+      'Alexander Andreas Anja Anna Benjamin Birgit Christian Clara Daniel David Elena Elias Emma Felix Finn Florian Hanna Jan Jana Johanna Jonas Julia Katharina Lara Lea Lena Leon Lukas Marie Markus Martin Maximilian Mia Moritz Niklas Paul Sabine Sofia Stefan Tobias',
+    ),
+    last: words(
+      'Albrecht Arnold Bauer Beck Becker Berger Braun Brandt Busch Dietrich Engel Fischer Frank Franke Friedrich Graf Hartmann Haas Hoffmann Horn Huber Keller Klein Koch Kraus Kuhn Lang Lehmann Meyer Neumann Peters Pohl Richter Roth Schmidt Schneider Schulz Vogel Wagner Weber',
+    ),
+  },
+  CA: {
+    first: words(
+      'Abby Adrien Alexis Amelie Antoine Ava Brayden Brooke Caleb Camille Carter Chantal Cole Danielle Elise Emile Evelyn Gabriel Gavin Hailey Hunter Jade Jerome Julien Keira Liam Luc Mackenzie Maelle Mathieu Maya Nadia Noah Owen Paige Sebastien Simone Tristan Vanessa Xavier',
+    ),
+    last: words(
+      'Beaulieu Bergeron Bouchard Boucher Boyd Campbell Chan Cloutier Cote Desjardins Dube Fontaine Fortin Gagnon Gauthier Girard Grant Hamilton Lapointe Lavoie Leblanc Leclerc MacDonald Martel McKay Morin Nadeau Nguyen Ouellet Pelletier Poirier Roy Sandhu Savard Sinclair Stewart Thibault Tremblay Wong Young',
+    ),
+  },
+  SG: {
+    first: words(
+      'Adeline Aisha Alvin Amirah Benjamin Bryan Charmaine Cheryl Daniel Darren Desmond Divya Eileen Farah Faizal Gerald Hafiz Hui Irfan Ivan Jasmine Jia Joel Karthik Kelvin Li Mei Marcus Nadiah Nicholas Priya Rachel Ravi Serene Shanti Siti Terence Vanessa Wei Xin',
+    ),
+    last: words(
+      'Abdullah Ang Aziz Chan Chen Cheong Chew Chia Chong Chua Goh Hamid Heng Ho Ibrahim Ismail Koh Krishnan Kwek Lau Lee Leong Lim Loh Low Menon Nair Ng Ong Pillai Quek Rahman Seah Sim Tan Tay Teo Toh Wong Yeo',
+    ),
+  },
+};
