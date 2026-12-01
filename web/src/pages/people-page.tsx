@@ -3,6 +3,7 @@ import { Navigate } from 'react-router';
 import { fetchEmployees } from '@/api/employees';
 import { EmployeeTable } from '@/components/employee-table';
 import { EmptyResults } from '@/components/empty-results';
+import { ExportLink } from '@/components/export-link';
 import { ErrorBanner } from '@/components/error-banner';
 import { HeadcountBar } from '@/components/headcount-bar';
 import { NotchedPanel } from '@/components/notched-panel';
@@ -37,6 +38,7 @@ export function PeoplePage() {
       <HeadcountBar />
       <NotchedPanel
         label="Employees"
+        actions={<ExportLink />}
         tab={
           <>
             <PeopleFilters />

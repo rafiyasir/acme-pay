@@ -58,3 +58,9 @@ export async function fetchFilterOptions(filters: PeopleFilterParams) {
   const path = '/api/employees/filter-options';
   return filterOptions.parse(await getJson(path, writeFilterParams(filters)));
 }
+
+// The same rows in the same order as the list, all of them (L3).
+export function exportUrl(params: PeopleParams) {
+  const query = writePeopleParams({ ...params, page: 1 });
+  return `${config.apiUrl}/api/employees/export?${query}`;
+}
