@@ -172,7 +172,30 @@ describe('GET /api/employees/:id', () => {
     const response = await request(app).get(`/api/employees/${created.body.id}`);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual(created.body);
+    expect(response.body).toMatchObject(created.body);
+  });
+
+  it('adds the net pay, the deduction and the standing in the group, with currencies', async () => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app).get(path);
+
+    expect(response.body).toEqual({
+      ...validBody,
+      id: expect.any(String),
+      code: 'EMP-00001',
+      department: 'Engineering',
+      salary: { amount: 1_840_000, currency: 'INR' },
+      netSalary: { amount: 1_656_000, currency: 'INR' },
+      netMonthlySalary: { amount: 138_000, currency: 'INR' },
+      deduction: { name: 'TDS', percent: 10, amount: { amount: 184_000, currency: 'INR' } },
+      groupMedian: { amount: 1_750_000, currency: 'INR' },
+      vsMedianPercent: 5.1,
+      payPosition: 'above',
+      groupHeadcount: 3,
+      groupMin: { amount: 910_000, currency: 'INR' },
+      groupMax: { amount: 3_100_000, currency: 'INR' },
+    });
   });
 
   it('returns 404 NOT_FOUND for an unknown id', async () => {
@@ -229,7 +252,7 @@ describe('PATCH /api/employees/:id', () => {
       salary: { amount: 1_840_000, currency: 'INR' },
     });
     const found = await request(app).get(path);
-    expect(found.body).toEqual(response.body);
+    expect(found.body).toMatchObject(response.body);
   });
 
   it('returns 400 naming body when no field is sent', async () => {
