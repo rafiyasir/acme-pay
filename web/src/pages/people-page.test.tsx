@@ -285,7 +285,7 @@ describe('people filters', () => {
     const user = renderApp();
     await user.click(screen.getByRole('button', { name: /^Country/ }));
     await user.click(await screen.findByRole('checkbox', { name: /India/ }));
-    const search = screen.getByRole('searchbox', { name: 'Search country' });
+    const search = screen.getByRole('searchbox', { name: 'Search countries' });
 
     await user.type(search, 'united');
 

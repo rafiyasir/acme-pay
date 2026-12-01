@@ -14,5 +14,5 @@ export function PeopleFilters() {
     count,
   }));
 
-  return <FilterMenu label="Country" options={countries ?? []} />;
+  return <FilterMenu label="Country" searchLabel="Search countries" options={countries ?? []} />;
 }
