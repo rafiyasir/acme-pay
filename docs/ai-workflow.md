@@ -127,6 +127,7 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - The draft listed five open questions with proposals, and all were accepted before building. One added a test: the line about the cold start.
 - The package setup (tooling, tokens, root scripts) is one `chore` commit before the first test, because the tests need it to run.
 - Tests that passed as soon as they were written: the current page link (the router marks it itself) and three of the four unexpected health answers. Claude broke the code on purpose to see them fail, then restored it. The first break for the link changed nothing, so a second one was needed. The link test has a test commit and no green commit.
-- In fast mode two long shell commands failed to parse and ran nothing. The steps were redone in smaller pieces.
+- In fast mode a long shell command failed to parse and ran nothing. The steps were redone in smaller pieces.
 - jsdom does not apply the styles, so Claude took headless Chrome screenshots of People and Status at desktop width and at 390px and compared them with the mockup header. The error banner was only checked by tests.
+- `/review` found that the status page could show an old "OK" on a second visit while asking again, that the cold start line was too faint on the frame, and that the offline and no retry options had no test. It also found a wrong count of failed commands in these notes. All were fixed, the behaviour changes test first. The new option tests passed at once, so Claude removed each option to see them fail. That showed the reconnect option did nothing the network mode did not already do, so it was removed.
 

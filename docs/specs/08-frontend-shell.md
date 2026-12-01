@@ -20,7 +20,7 @@ In:
 - Design tokens: all colours of the design system in `web/src/styles/tokens.css`, mapped into the Tailwind theme
 - `AppFrame` and `TopBar` (logo pill, nav pills, profile circle), with the mobile rules of the design system. Below 640px: the logo with the two nav pills under it, no menu and no profile circle
 - Routes: `/people` and `/pay-bands` (page title only), `/status` (health check, not in the navigation). `/` and unknown paths redirect to `/people`
-- Health check page, built from existing components only (no mockup, on purpose): title "Status" and one white card with an "API" row and a "Database" row. `Skeleton` while loading with the muted line "The server can take about a minute to wake up." under it (no timeout), `ErrorBanner` with "Try again" in place of the card on failure
+- Health check page, built from existing components only (no mockup, on purpose): title "Status" and one white card with an "API" row and a "Database" row. `Skeleton` while loading with the muted line "The server can take about a minute to wake up." under it, inside the same card (no timeout), `ErrorBanner` with "Try again" in place of the card on failure
 - `VITE_API_URL` validated with Zod at startup; `web/.env.example`
 - Root `dev`, `test`, `build` and `lint` cover both packages; CI also builds `web/`. Render is unaffected because it uses `--filter api`
 - Vercel deploy (root directory `web/`), with a rewrite so a deep link or reload serves the app
@@ -58,6 +58,9 @@ No change. The page reads `GET /api/health` (spec 00): 200 `{ "status": "ok", "d
 - [x] a network failure shows "The server did not respond." with a "Try again" button
 - [x] another status or an unexpected body shows "The server did not respond."
 - [x] "Try again" requests health again and shows the card when it succeeds
+- [x] a new visit asks again and shows the skeleton, not the last answer
+- [x] an offline browser shows "The server did not respond."
+- [x] a failed check is not retried when the window gets focus or the browser reconnects
 
 ## Implementation notes
 - `web/src`: `styles/`, `components/` (ours), `components/ui/` (shadcn), `pages/`, `api/` (health request).
