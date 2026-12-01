@@ -179,4 +179,19 @@ describe('people states', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(api.requestsTo('/api/employees')).toHaveLength(1);
   });
+
+  it('requests the same list again on "Try again"', async () => {
+    api.answer('/api/employees', () => new Response('Boom', { status: 500 }));
+    const user = renderApp('/people?country=IN&sort=salary');
+    const tryAgain = await screen.findByRole('button', { name: 'Try again' });
+    api.list({});
+
+    await user.click(tryAgain);
+
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(api.requestsTo('/api/employees')).toEqual([
+      '/api/employees?country=IN&sort=salary',
+      '/api/employees?country=IN&sort=salary',
+    ]);
+  });
 });
