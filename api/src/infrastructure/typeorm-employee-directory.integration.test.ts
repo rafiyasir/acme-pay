@@ -568,4 +568,22 @@ describe('TypeormEmployeeDirectory', () => {
     ]);
     expect(exported).toEqual(listed.rows);
   });
+
+  it('exports in the requested order across batches, with ties by code', async () => {
+    await store(
+      ...group([100_000, 300_000, 200_000, 300_000]),
+      ...group([50_000], { country: 'US' }),
+    );
+
+    const exported = (await exportBatches({ sort: 'salary', order: 'desc' })).flat();
+
+    // Each currency stays together: INR, then USD.
+    expect(exported.map((row) => row.code)).toEqual([
+      'EMP-00002',
+      'EMP-00004',
+      'EMP-00003',
+      'EMP-00001',
+      'EMP-00005',
+    ]);
+  });
 });
