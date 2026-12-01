@@ -635,7 +635,7 @@ describe('TypeormEmployeeDirectory', () => {
 
     await endExportConnection('FETCH 2 FROM export_rows');
 
-    await expect(batches.next()).rejects.toThrow(/terminat/i);
+    await expect(batches.next()).rejects.toThrow(/terminating connection due to administrator command/);
   });
 
   it('reports why when the connection is lost during a query', async () => {
@@ -644,7 +644,7 @@ describe('TypeormEmployeeDirectory', () => {
     await locker.startTransaction();
     try {
       await locker.query('LOCK TABLE employees');
-      const failure = expect(exportBatches()).rejects.toThrow(/terminat/i);
+      const failure = expect(exportBatches()).rejects.toThrow(/terminating connection due to administrator command/);
 
       await endExportConnection('DECLARE export_rows');
 
