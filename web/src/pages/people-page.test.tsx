@@ -1,5 +1,5 @@
-import { screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { employeePage, fakeApi, filterOptions, tenEmployees } from '../test/fake-api';
 import { renderApp } from '../test/render-app';
 
@@ -197,31 +197,51 @@ describe('people states', () => {
 });
 
 describe('people search', () => {
+  // The search waits for the typing to pause, so these tests move the clock themselves.
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   const searches = () =>
     api.requestsTo('/api/employees').filter((request) => request.includes('search='));
+  const searchBox = () => screen.getByRole('searchbox', { name: 'Search employees' });
+  const type = (text: string) => fireEvent.change(searchBox(), { target: { value: text } });
+  const wait = (milliseconds: number) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(milliseconds);
+    });
 
   it('searches once, 300 ms after the last key, without a history entry per search', async () => {
-    const user = renderApp('/pay-bands', '/people');
-    const started = Date.now();
+    renderApp('/pay-bands', '/people');
 
-    await user.type(screen.getByRole('searchbox', { name: 'Search employees' }), 'rao');
+    type('r');
+    await wait(200);
+    type('ra');
+    await wait(200);
+    type('rao');
+    await wait(299);
     expect(searches()).toEqual([]);
 
-    await waitFor(() => expect(searches()).toEqual(['/api/employees?search=rao']));
-    expect(Date.now() - started).toBeGreaterThanOrEqual(300);
+    await wait(1);
+    expect(searches()).toEqual(['/api/employees?search=rao']);
     expect(address()).toHaveTextContent('/people?search=rao');
 
-    await user.click(screen.getByRole('button', { name: 'Browser back' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Browser back' }));
     expect(address()).toHaveTextContent('/pay-bands');
   });
 
   it('starts a new search at page 1', async () => {
     api.list({ items: tenEmployees(), page: 3, total: 40 });
-    const user = renderApp('/people?country=IN&page=3');
+    renderApp('/people?country=IN&page=3');
 
-    await user.type(screen.getByRole('searchbox', { name: 'Search employees' }), 'rao');
+    type('rao');
+    await wait(300);
 
-    await waitFor(() => expect(address()).toHaveTextContent(/search=rao&country=IN$/));
+    expect(address()).toHaveTextContent(/search=rao&country=IN$/);
   });
 
   it('fills the search box from the URL, also while the list is loading', () => {
@@ -229,20 +249,18 @@ describe('people search', () => {
 
     renderApp('/people?search=rao');
 
-    const box = screen.getByRole('searchbox', { name: 'Search employees' });
-    expect(box).toHaveValue('rao');
-    expect(box).toBeEnabled();
+    expect(searchBox()).toHaveValue('rao');
+    expect(searchBox()).toBeEnabled();
   });
 
   it('updates the search box when the browser goes back', async () => {
-    const user = renderApp('/people', '/people?search=rao');
+    renderApp('/people', '/people?search=rao');
 
-    await user.click(screen.getByRole('button', { name: 'Browser back' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Browser back' }));
 
-    const box = screen.getByRole('searchbox', { name: 'Search employees' });
-    expect(box).toHaveValue('');
+    expect(searchBox()).toHaveValue('');
     // The old text must not be searched again.
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await wait(1000);
     expect(address()).toHaveTextContent(/\/people$/);
   });
 });
