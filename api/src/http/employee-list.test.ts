@@ -113,4 +113,11 @@ describe('GET /api/employees', () => {
     expect(response.status).toBe(400);
     expect(fieldsOf(response)).toEqual([parameter]);
   });
+
+  it('returns 400 naming an unknown parameter', async () => {
+    const response = await request(buildTestApp()).get('/api/employees?salaryAbove=5');
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual(['salaryAbove']);
+  });
 });
