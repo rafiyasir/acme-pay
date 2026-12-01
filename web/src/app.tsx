@@ -7,9 +7,10 @@ export function App() {
   return (
     <AppFrame>
       <Routes>
-        <Route path="/" element={<Navigate to="/people" replace />} />
         <Route path="/people" element={<PeoplePage />} />
         <Route path="/pay-bands" element={<PayBandsPage />} />
+        {/* Covers "/" too. */}
+        <Route path="*" element={<Navigate to="/people" replace />} />
       </Routes>
     </AppFrame>
   );
