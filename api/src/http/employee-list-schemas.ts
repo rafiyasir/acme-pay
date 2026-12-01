@@ -1,4 +1,3 @@
-import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import type { ListedEmployee } from '../application/list-employees.js';
 import { SORT_FIELDS, SORT_ORDERS } from '../application/ports/employee-directory.js';
@@ -7,19 +6,18 @@ import { DEPARTMENTS, JOB_TITLES } from '../domain/job-titles.js';
 import { PAY_POSITIONS } from '../domain/pay-position.js';
 import { employeeResponse, money, toEmployeeResponse } from './employee-schemas.js';
 
-// Adds .openapi(), which describes a parameter in the docs. It must run before the schemas below.
-extendZodWithOpenApi(z);
-
 // A filter sent once arrives as text and sent several times as a list. Both become a list.
 function oneOrMany<Value extends string>(values: readonly Value[]) {
-  const value = z.enum(values as Value[]);
+  const value = z.enum(values);
 
-  return z
-    .union([value, z.array(value)], { error: `Allowed values: ${values.join(', ')}` })
-    .transform((given): Value[] => [given].flat() as Value[])
-    .optional()
-    .transform((given) => given ?? [])
-    .openapi({ type: 'array', items: { type: 'string', enum: [...values] } });
+  return (
+    z
+      .union([value, z.array(value)], { error: `Allowed values: ${values.join(', ')}` })
+      .default([])
+      .transform((given) => [given].flat())
+      // The docs cannot be read from a transform, so this says what the query string takes.
+      .meta({ type: 'array', items: { type: 'string', enum: values }, default: undefined })
+  );
 }
 
 // One message for every way a number can be wrong.
@@ -44,7 +42,7 @@ const filterParams = {
     .enum(['true', 'false'])
     .default('false')
     .transform((text) => text === 'true')
-    .openapi({ type: 'string', enum: ['true', 'false'], default: 'false' }),
+    .meta({ type: 'string', enum: ['true', 'false'], default: 'false' }),
 };
 
 // The query string uses singular names, the application uses plural ones for its lists.
@@ -66,10 +64,10 @@ export const employeeListParams = z.strictObject({
   // The docs do not take the limits from a coerced number, so they are repeated for them.
   page: wholeNumber('Page must be a whole number of 1 or more')
     .default(1)
-    .openapi({ type: 'integer', minimum: 1, default: 1 }),
+    .meta({ type: 'integer', minimum: 1, default: 1 }),
   pageSize: wholeNumber('Page size must be a whole number from 1 to 100', 100)
     .default(10)
-    .openapi({ type: 'integer', minimum: 1, maximum: 100, default: 10 }),
+    .meta({ type: 'integer', minimum: 1, maximum: 100, default: 10 }),
 });
 
 export const employeeListQuery = employeeListParams.transform((params) => ({
