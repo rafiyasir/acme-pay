@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
+import { Navigate } from 'react-router';
 import { fetchEmployees } from '@/api/employees';
 import { EmployeeTable } from '@/components/employee-table';
 import { PageTitle } from '@/components/page-title';
 import { Pager } from '@/components/pager';
 import { TableSkeleton } from '@/components/table-skeleton';
+import { writePeopleParams } from '@/lib/people-params';
 import { usePeopleParams } from '@/lib/use-people-params';
 
 export function PeoplePage() {
@@ -13,6 +15,13 @@ export function PeoplePage() {
     queryKey: ['employees', params],
     queryFn: () => fetchEmployees(params),
   });
+
+  // A page past the end has no employees, for example after some were deleted.
+  if (list.data && list.data.items.length === 0 && params.page > 1) {
+    const lastPage = Math.max(1, Math.ceil(list.data.total / list.data.pageSize));
+    const query = writePeopleParams({ ...params, page: lastPage });
+    return <Navigate to={{ search: query.toString() }} replace />;
+  }
 
   return (
     <>
