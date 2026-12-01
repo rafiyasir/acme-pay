@@ -1,8 +1,10 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './app';
+import { fakeApi } from './test/fake-api';
 
 function CurrentPath() {
   return <output aria-label="Current path">{useLocation().pathname}</output>;
@@ -10,14 +12,21 @@ function CurrentPath() {
 
 function renderApp(path = '/people') {
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-      <CurrentPath />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+        <CurrentPath />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
 describe('app shell', () => {
+  // The People page asks the API for employees.
+  beforeEach(() => {
+    fakeApi();
+  });
+
   it('shows "acme pay" and a primary navigation with People and Pay bands', () => {
     renderApp();
 
