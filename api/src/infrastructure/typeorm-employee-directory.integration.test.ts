@@ -49,6 +49,11 @@ async function namesFor(changes: Partial<EmployeeListQuery>) {
   return rows.map((row) => row.employee.fullName).sort();
 }
 
+// One person per salary, named after it.
+function group(salaries: number[], changes: Partial<EmployeeInput> = {}) {
+  return salaries.map((salary) => ({ fullName: `Paid ${salary}`, salary, ...changes }));
+}
+
 beforeAll(async () => {
   dataSource = await connectTestDatabase();
   directory = new TypeormEmployeeDirectory(dataSource);
@@ -178,5 +183,30 @@ describe('TypeormEmployeeDirectory', () => {
     });
 
     expect(names).toEqual(['Asha Match']);
+  });
+
+  it('computes the median per job title and country, averaging an even group', async () => {
+    await store(
+      ...group([1_000_000, 1_200_000, 1_400_000, 2_000_000]),
+      ...group([900_000], { jobTitle: 'QA Engineer' }),
+      ...group([100_000, 100_001], { country: 'US' }),
+    );
+
+    const { rows } = await list({ sort: 'name' });
+
+    const standings = rows.map((row) => [
+      row.employee.salary.amount,
+      row.groupMedian,
+      row.vsMedianPercent,
+    ]);
+    expect(standings).toEqual([
+      [100_000, 100_000.5, 0],
+      [100_001, 100_000.5, 0],
+      [1_000_000, 1_300_000, -23.1],
+      [1_200_000, 1_300_000, -7.7],
+      [1_400_000, 1_300_000, 7.7],
+      [2_000_000, 1_300_000, 53.8],
+      [900_000, 900_000, 0],
+    ]);
   });
 });
