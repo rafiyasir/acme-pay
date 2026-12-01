@@ -107,4 +107,16 @@ describe('GET /api/employees/export', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.details).toMatchObject([{ field: parameter }]);
   });
+
+  it('returns 500 in the standard shape when reading fails before the first row', async () => {
+    const directory = new InMemoryEmployeeDirectory({ exportFailure: new Error('db is gone') });
+
+    const response = await request(appWith(directory)).get('/api/employees/export');
+
+    expect(response.status).toBe(500);
+    expect(response.headers['content-disposition']).toBeUndefined();
+    expect(response.body).toEqual({
+      error: { code: 'INTERNAL_ERROR', message: 'Something went wrong', details: [] },
+    });
+  });
 });

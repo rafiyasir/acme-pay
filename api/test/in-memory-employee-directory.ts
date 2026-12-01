@@ -42,6 +42,8 @@ type Setup = {
   counts?: FilterOptionCounts;
   // What the export reads, one batch after another.
   batches?: DirectoryRow[][];
+  // Thrown by the export once the batches have been read.
+  exportFailure?: Error;
   // Where findById looks employees up.
   employees?: InMemoryEmployeeRepository;
 };
@@ -78,6 +80,7 @@ export class InMemoryEmployeeDirectory implements EmployeeDirectory {
   async *exportRows(query: EmployeeExportQuery) {
     this.exportQuery = query;
     yield* this.setup.batches ?? [];
+    if (this.setup.exportFailure) throw this.setup.exportFailure;
   }
 
   async countByFilterOption(filters: EmployeeFilters) {
