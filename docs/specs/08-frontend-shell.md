@@ -1,6 +1,6 @@
 # Spec 08: Frontend shell, design tokens, health check page, Vercel deploy
 
-- Status: approved
+- Status: done
 - Branch: feat/08-frontend-shell
 
 ## Goal
@@ -42,22 +42,22 @@ No change. The page reads `GET /api/health` (spec 00): 200 `{ "status": "ok", "d
 - `design-system.md`: no new colours, radii or components. Status is always written as text, never colour alone. Touch targets at least 44px.
 
 ## Test cases (red list)
-- [ ] config rejects a missing `VITE_API_URL` with a message that names the variable
-- [ ] config rejects a `VITE_API_URL` that is not an http or https URL
-- [ ] config removes a trailing slash from `VITE_API_URL`
-- [ ] the top bar shows "acme pay" and a primary navigation with the links People and Pay bands
-- [ ] the link of the current page is marked `aria-current="page"`, and the other is not
-- [ ] choosing Pay bands shows the page titled "Pay bands"
-- [ ] `/` redirects to `/people`
-- [ ] an unknown path redirects to `/people`
-- [ ] the status page shows a loading skeleton while the health request is pending
-- [ ] the pending status page shows "The server can take about a minute to wake up."
-- [ ] the status page requests `/api/health` on the configured API address
-- [ ] a healthy response shows API "OK" and Database "OK"
-- [ ] a 503 degraded response shows "The database is not responding." with a "Try again" button
-- [ ] a network failure shows "The server did not respond." with a "Try again" button
-- [ ] another status or an unexpected body shows "The server did not respond."
-- [ ] "Try again" requests health again and shows the card when it succeeds
+- [x] config rejects a missing `VITE_API_URL` with a message that names the variable
+- [x] config rejects a `VITE_API_URL` that is not an http or https URL
+- [x] config removes a trailing slash from `VITE_API_URL`
+- [x] the top bar shows "acme pay" and a primary navigation with the links People and Pay bands
+- [x] the link of the current page is marked `aria-current="page"`, and the other is not
+- [x] choosing Pay bands shows the page titled "Pay bands"
+- [x] `/` redirects to `/people`
+- [x] an unknown path redirects to `/people`
+- [x] the status page shows a loading skeleton while the health request is pending
+- [x] the pending status page shows "The server can take about a minute to wake up."
+- [x] the status page requests `/api/health` on the configured API address
+- [x] a healthy response shows API "OK" and Database "OK"
+- [x] a 503 degraded response shows "The database is not responding." with a "Try again" button
+- [x] a network failure shows "The server did not respond." with a "Try again" button
+- [x] another status or an unexpected body shows "The server did not respond."
+- [x] "Try again" requests health again and shows the card when it succeeds
 
 ## Implementation notes
 - `web/src`: `styles/`, `components/` (ours), `components/ui/` (shadcn), `pages/`, `api/` (health request).
@@ -81,4 +81,4 @@ No change. The page reads `GET /api/health` (spec 00): 200 `{ "status": "ok", "d
 ## Definition of done
 - [ ] Tests green, lint clean, CI green
 - [ ] Manual test passed, including on the deployed URL
-- [ ] Docs updated (README, architecture, ai-workflow)
+- [x] Docs updated (README, architecture, ai-workflow)
