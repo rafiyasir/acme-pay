@@ -231,4 +231,13 @@ describe('PATCH /api/employees/:id', () => {
     const found = await request(app).get(path);
     expect(found.body).toEqual(response.body);
   });
+
+  it('returns 400 naming body when no field is sent', async () => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app).patch(path).send({});
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual(['body']);
+  });
 });
