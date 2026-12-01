@@ -170,4 +170,13 @@ describe('TypeormPayStatistics', () => {
       { country: 'US', min: 90_000, max: 90_001, average: 90_000.5, median: 90_000.5 },
     ]);
   });
+
+  it('gives an exact total payroll above the 32-bit integer limit', async () => {
+    // 43 times the highest INR salary is 2,150,000,000, and the limit is 2,147,483,647.
+    await store(...group(Array<number>(43).fill(50_000_000)));
+
+    const { countries } = await statistics.payBands();
+
+    expect(countries[0].totalPayroll).toBe(2_150_000_000);
+  });
 });
