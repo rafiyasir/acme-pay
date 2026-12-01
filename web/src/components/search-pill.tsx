@@ -3,6 +3,11 @@ import { useEffect, useEffectEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { SEARCH_BOX_ID } from './search-box';
 
+// Only the label depends on it: both key combinations work everywhere.
+function isAppleDevice() {
+  return /Mac|iPhone|iPad/.test(navigator.platform);
+}
+
 export function SearchPill() {
   const navigate = useNavigate();
 
@@ -38,7 +43,7 @@ export function SearchPill() {
       className="hidden min-h-[52px] items-center gap-2 rounded-full bg-glass px-[18px] sm:flex"
     >
       <Search aria-hidden="true" size={18} strokeWidth={1.7} />
-      Search <span className="text-[12.5px] text-muted">⌘K</span>
+      Search <span className="text-[12.5px] text-muted">{isAppleDevice() ? '⌘K' : 'Ctrl K'}</span>
     </button>
   );
 }
