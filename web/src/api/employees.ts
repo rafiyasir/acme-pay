@@ -28,6 +28,14 @@ const employeePage = z.object({
 export type ListedEmployee = z.infer<typeof listedEmployee>;
 export type EmployeePage = z.infer<typeof employeePage>;
 
+const optionCounts = z.array(z.object({ value: z.string(), count: z.number() }));
+
+const filterOptions = z.object({
+  countries: optionCounts,
+  jobTitles: optionCounts,
+  departments: optionCounts,
+});
+
 async function getJson(path: string, query: URLSearchParams) {
   const response = await fetch(`${config.apiUrl}${path}?${query}`);
   if (!response.ok) {
@@ -39,4 +47,9 @@ async function getJson(path: string, query: URLSearchParams) {
 export async function fetchEmployees(params: PeopleParams) {
   // The URL of the screen and the API share names and defaults.
   return employeePage.parse(await getJson('/api/employees', writePeopleParams(params)));
+}
+
+export async function fetchFilterOptions() {
+  const path = '/api/employees/filter-options';
+  return filterOptions.parse(await getJson(path, new URLSearchParams()));
 }

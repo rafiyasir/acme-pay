@@ -7,6 +7,7 @@ import { ErrorBanner } from '@/components/error-banner';
 import { NotchedPanel } from '@/components/notched-panel';
 import { PageTitle } from '@/components/page-title';
 import { Pager } from '@/components/pager';
+import { PeopleFilters } from '@/components/people-filters';
 import { SearchBox } from '@/components/search-box';
 import { TableSkeleton } from '@/components/table-skeleton';
 import { NO_FILTERS, writePeopleParams } from '@/lib/people-params';
@@ -35,10 +36,13 @@ export function PeoplePage() {
       <NotchedPanel
         label="Employees"
         tab={
-          <SearchBox
-            value={params.search}
-            onSearch={(search) => change({ search }, { replace: true })}
-          />
+          <>
+            <PeopleFilters />
+            <SearchBox
+              value={params.search}
+              onSearch={(search) => change({ search }, { replace: true })}
+            />
+          </>
         }
       >
         <div className="rounded-[26px] bg-surface px-[18px] pt-2.5 pb-3.5">

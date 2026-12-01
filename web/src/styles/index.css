@@ -39,6 +39,9 @@
   --radius-frame: 40px;
   --radius-card: 28px;
   --radius-panel: 32px;
+  --radius-menu: 24px;
+  --radius-tile: 14px;
+  --shadow-menu: var(--menu-shadow);
   --radius-banner: 20px;
 }
 
