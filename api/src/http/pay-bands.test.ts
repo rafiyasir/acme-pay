@@ -5,11 +5,16 @@ import {
   countryPay,
   InMemoryPayStatistics,
   payGroup,
+  payGroupDetail,
 } from '../../test/in-memory-pay-statistics.js';
 import { GetPayBands } from '../application/get-pay-bands.js';
+import { GetPayGroup } from '../application/get-pay-group.js';
 
 function appWith(statistics: InMemoryPayStatistics) {
-  return buildTestApp({ getPayBands: new GetPayBands(statistics) });
+  return buildTestApp({
+    getPayBands: new GetPayBands(statistics),
+    getPayGroup: new GetPayGroup(statistics),
+  });
 }
 
 describe('GET /api/pay-bands', () => {
@@ -100,5 +105,35 @@ describe('GET /api/pay-bands', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.error.details).toMatchObject([{ field: 'country' }]);
+  });
+});
+
+const softwareEngineers = '/api/pay-bands/group?country=IN&jobTitle=Software%20Engineer';
+
+describe('GET /api/pay-bands/group', () => {
+  it('returns 200 with the statistics and outliers of the group asked for', async () => {
+    const statistics = new InMemoryPayStatistics({ group: payGroupDetail() });
+
+    const response = await request(appWith(statistics)).get(softwareEngineers);
+
+    expect(response.status).toBe(200);
+    expect(statistics.groupAsked).toEqual({ country: 'IN', jobTitle: 'Software Engineer' });
+    expect(response.body).toMatchObject({
+      country: 'IN',
+      jobTitle: 'Software Engineer',
+      headcount: 6,
+      median: { amount: 1_700_000, currency: 'INR' },
+      outlierCount: 1,
+    });
+    expect(response.body.outliers).toEqual([
+      {
+        id: '0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11',
+        code: 'EMP-00001',
+        fullName: 'Asha Rao',
+        salary: { amount: 3_100_000, currency: 'INR' },
+        vsMedianPercent: 82.4,
+        payPosition: 'above',
+      },
+    ]);
   });
 });
