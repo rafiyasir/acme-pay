@@ -36,10 +36,17 @@ export class TypeormEmployeeRepository implements EmployeeRepository {
   }
 
   async update(employee: Employee) {
-    const result = await this.dataSource
-      .getRepository(employeeSchema)
-      .update({ id: employee.id }, toRow(employee));
-    return result.affected === 1;
+    try {
+      const result = await this.dataSource
+        .getRepository(employeeSchema)
+        .update({ id: employee.id }, toRow(employee));
+      return result.affected === 1;
+    } catch (error) {
+      if (isDuplicateEmail(error)) {
+        throw new ConflictError('email', 'Work email is already used');
+      }
+      throw error;
+    }
   }
 
   async findById(id: string) {
