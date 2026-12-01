@@ -78,6 +78,9 @@ API (Supertest, in-memory fake)
 - [ ] a failure after the first batch cuts the connection and is logged
 - [ ] `/api/docs.json` lists the endpoint with its parameters, a `text/csv` response and the error responses
 
+Added while building
+- [ ] a client that leaves during a download is not logged as an error
+
 ## Implementation notes
 - `application/export-employees.ts`: takes batches from the read port and adds net salary, as `ListEmployees` does.
 - Port: `EmployeeDirectory.exportRows(query)` returns an `AsyncIterable` of row batches. The query is the list query without paging.
