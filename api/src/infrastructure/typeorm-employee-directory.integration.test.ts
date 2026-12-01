@@ -600,4 +600,16 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(await exportBatches({ search: 'nobody' })).toEqual([]);
   });
+
+  it('releases the connection when the reader stops after the first batch', async () => {
+    await store({}, {}, {});
+
+    // The pool has 5 connections, so a sixth export would wait forever if one were kept.
+    for (let attempt = 1; attempt <= 6; attempt += 1) {
+      for await (const batch of exportRows()) {
+        expect(batch).toHaveLength(2);
+        break;
+      }
+    }
+  });
 });
