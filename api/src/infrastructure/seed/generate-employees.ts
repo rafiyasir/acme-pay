@@ -1,6 +1,7 @@
 import { Employee, type EmployeeInput } from '../../domain/employee.js';
 import { createRandom } from './random.js';
 import {
+  BASE_SALARY,
   COUNTRY_SHARES,
   EMPLOYMENT_TYPE_SHARES,
   FIRST_HIRE_DATE,
@@ -61,14 +62,15 @@ function generateEmployee(random: () => number, timesUsed: Map<string, number>) 
   const country = pickByShare(COUNTRY_SHARES, random);
   const { first, last } = NAMES[country];
   const fullName = `${pickOne(first, random)} ${pickOne(last, random)}`;
+  const jobTitle = pickByShare(JOB_TITLE_SHARES, random);
   const input: EmployeeInput = {
     fullName,
     email: nextEmail(fullName, timesUsed),
-    jobTitle: pickByShare(JOB_TITLE_SHARES, random),
+    jobTitle,
     country,
     employmentType: pickByShare(EMPLOYMENT_TYPE_SHARES, random),
     hireDate: randomHireDate(random),
-    salary: 1_800_000,
+    salary: BASE_SALARY[country][jobTitle],
   };
 
   // create checks every business rule but picks a random id, so it only validates here.

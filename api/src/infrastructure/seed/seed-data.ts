@@ -31,6 +31,70 @@ export const EMPLOYMENT_TYPE_SHARES: Record<EmploymentType, number> = {
   contractor: 8,
 };
 
+// Illustrative gross annual salaries in the local currency (S1, S2, SD2).
+export const BASE_SALARY: Record<Country, Record<JobTitle, number>> = {
+  IN: {
+    'Engineering Manager': 4_500_000,
+    'Senior Software Engineer': 3_200_000,
+    'Software Engineer': 1_800_000,
+    'QA Engineer': 1_200_000,
+    'Product Manager': 3_000_000,
+    'Data Analyst': 1_300_000,
+    'Sales Executive': 1_000_000,
+    'HR Business Partner': 1_600_000,
+  },
+  US: {
+    'Engineering Manager': 190_000,
+    'Senior Software Engineer': 160_000,
+    'Software Engineer': 120_000,
+    'QA Engineer': 95_000,
+    'Product Manager': 150_000,
+    'Data Analyst': 90_000,
+    'Sales Executive': 80_000,
+    'HR Business Partner': 100_000,
+  },
+  GB: {
+    'Engineering Manager': 105_000,
+    'Senior Software Engineer': 85_000,
+    'Software Engineer': 60_000,
+    'QA Engineer': 45_000,
+    'Product Manager': 78_000,
+    'Data Analyst': 45_000,
+    'Sales Executive': 42_000,
+    'HR Business Partner': 55_000,
+  },
+  DE: {
+    'Engineering Manager': 110_000,
+    'Senior Software Engineer': 90_000,
+    'Software Engineer': 65_000,
+    'QA Engineer': 55_000,
+    'Product Manager': 85_000,
+    'Data Analyst': 55_000,
+    'Sales Executive': 52_000,
+    'HR Business Partner': 65_000,
+  },
+  CA: {
+    'Engineering Manager': 165_000,
+    'Senior Software Engineer': 135_000,
+    'Software Engineer': 100_000,
+    'QA Engineer': 80_000,
+    'Product Manager': 125_000,
+    'Data Analyst': 78_000,
+    'Sales Executive': 70_000,
+    'HR Business Partner': 85_000,
+  },
+  SG: {
+    'Engineering Manager': 180_000,
+    'Senior Software Engineer': 140_000,
+    'Software Engineer': 95_000,
+    'QA Engineer': 72_000,
+    'Product Manager': 130_000,
+    'Data Analyst': 75_000,
+    'Sales Executive': 68_000,
+    'HR Business Partner': 90_000,
+  },
+};
+
 function words(text: string) {
   return text.split(' ');
 }
