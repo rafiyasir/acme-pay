@@ -55,7 +55,7 @@ describe('people table', () => {
 
     renderApp();
 
-    expect(await screen.findByText('1–10 of 10,000')).toBeInTheDocument();
+    expect(await screen.findByText('1â€“10 of 10,000')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled();
   });
@@ -69,14 +69,14 @@ describe('people table', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Next page' }));
 
-    expect(await screen.findByText('11–20 of 20')).toBeInTheDocument();
+    expect(await screen.findByText('11â€“20 of 20')).toBeInTheDocument();
     expect(address()).toHaveTextContent('/people?page=2');
     expect(api.requestsTo('/api/employees').at(-1)).toBe('/api/employees?page=2');
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
 
     await user.click(screen.getByRole('button', { name: 'Previous page' }));
 
-    expect(await screen.findByText('1–10 of 20')).toBeInTheDocument();
+    expect(await screen.findByText('1â€“10 of 20')).toBeInTheDocument();
     expect(address()).toHaveTextContent(/\/people$/);
   });
 
@@ -89,7 +89,7 @@ describe('people table', () => {
 
     renderApp('/people?country=IN&page=9');
 
-    expect(await screen.findByText('21–30 of 30')).toBeInTheDocument();
+    expect(await screen.findByText('21â€“30 of 30')).toBeInTheDocument();
     expect(address()).toHaveTextContent('/people?country=IN&page=3');
   });
 });
