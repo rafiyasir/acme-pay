@@ -59,4 +59,13 @@ describe('UpdateEmployee', () => {
       salary: { amount: 120_000, currency: 'USD' },
     });
   });
+
+  it('rejects a new country without a salary and saves nothing', async () => {
+    const { repository, updateEmployee, asha, id } = await setUp();
+
+    const updating = updateEmployee.execute(id, { country: 'US', fullName: 'Asha Iyer' });
+
+    await expect(updating).rejects.toMatchObject({ field: 'salary' });
+    expect(await repository.findById(id)).toEqual(asha);
+  });
 });
