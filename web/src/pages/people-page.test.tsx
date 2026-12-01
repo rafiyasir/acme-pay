@@ -233,4 +233,16 @@ describe('people search', () => {
     expect(box).toHaveValue('rao');
     expect(box).toBeEnabled();
   });
+
+  it('updates the search box when the browser goes back', async () => {
+    const user = renderApp('/people', '/people?search=rao');
+
+    await user.click(screen.getByRole('button', { name: 'Browser back' }));
+
+    const box = screen.getByRole('searchbox', { name: 'Search employees' });
+    expect(box).toHaveValue('');
+    // The old text must not be searched again.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(address()).toHaveTextContent(/\/people$/);
+  });
 });
