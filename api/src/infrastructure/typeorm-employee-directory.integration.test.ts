@@ -403,4 +403,19 @@ describe('TypeormEmployeeDirectory', () => {
     expect(nonZero(result.jobTitles)).toEqual({ 'Software Engineer': 1, 'QA Engineer': 1 });
     expect(nonZero(result.departments)).toEqual({ Product: 1 });
   });
+
+  it('applies search, pay position and outliers only to the filter counts', async () => {
+    await store(
+      ...group([100_000, 100_000, 100_000, 100_000, 600_000]),
+      ...group([200_000], { country: 'US' }),
+    );
+
+    const searched = await counts({ search: 'Paid 200000' });
+    const atMedian = await counts({ positions: ['at'] });
+    const outliers = await counts({ outliersOnly: true });
+
+    expect(nonZero(searched.countries)).toEqual({ US: 1 });
+    expect(nonZero(atMedian.countries)).toEqual({ IN: 4, US: 1 });
+    expect(nonZero(outliers.countries)).toEqual({ IN: 1 });
+  });
 });
