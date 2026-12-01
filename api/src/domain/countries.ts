@@ -9,4 +9,5 @@ export const COUNTRY_CURRENCY = {
 } as const;
 
 export type Country = keyof typeof COUNTRY_CURRENCY;
+export const COUNTRIES = Object.keys(COUNTRY_CURRENCY) as Country[];
 export type Currency = (typeof COUNTRY_CURRENCY)[Country];

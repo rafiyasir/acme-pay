@@ -1,10 +1,7 @@
 import { z } from 'zod';
 import type { StoredEmployee } from '../application/ports/employee-repository.js';
-import { COUNTRY_CURRENCY, type Country } from '../domain/countries.js';
-import { EMPLOYMENT_TYPES, TITLE_DEPARTMENT, type JobTitle } from '../domain/job-titles.js';
-
-const countries = Object.keys(COUNTRY_CURRENCY) as Country[];
-const jobTitles = Object.keys(TITLE_DEPARTMENT) as JobTitle[];
+import { COUNTRIES, COUNTRY_CURRENCY } from '../domain/countries.js';
+import { EMPLOYMENT_TYPES, JOB_TITLES, TITLE_DEPARTMENT } from '../domain/job-titles.js';
 
 // Shape and allowed values only. Lengths, email, dates and salary range are domain rules.
 // Strict, so a client that sends a derived field like currency learns it is not accepted.
@@ -13,8 +10,8 @@ export const createEmployeeBody = z.strictObject(
     // The meta values only describe the fields in the API docs. They check nothing.
     fullName: z.string().meta({ example: 'Asha Rao' }),
     email: z.string().meta({ example: 'asha.rao@acme.example' }),
-    jobTitle: z.enum(jobTitles).meta({ example: 'Software Engineer' }),
-    country: z.enum(countries).meta({ example: 'IN' }),
+    jobTitle: z.enum(JOB_TITLES).meta({ example: 'Software Engineer' }),
+    country: z.enum(COUNTRIES).meta({ example: 'IN' }),
     employmentType: z.enum(EMPLOYMENT_TYPES).meta({ example: 'full-time' }),
     hireDate: z.string().meta({ format: 'date', example: '2024-03-14' }),
     salary: z.number().meta({ type: 'integer', example: 1_840_000 }),
@@ -39,9 +36,9 @@ export const employeeResponse = z.object({
   code: z.string(),
   fullName: z.string(),
   email: z.string(),
-  jobTitle: z.enum(jobTitles),
+  jobTitle: z.enum(JOB_TITLES),
   department: z.enum(Object.values(TITLE_DEPARTMENT)),
-  country: z.enum(countries),
+  country: z.enum(COUNTRIES),
   employmentType: z.enum(EMPLOYMENT_TYPES),
   hireDate: z.string().meta({ format: 'date' }),
   salary: money,

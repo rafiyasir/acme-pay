@@ -2,16 +2,13 @@ import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import type { ListedEmployee } from '../application/list-employees.js';
 import { SORT_FIELDS, SORT_ORDERS } from '../application/ports/employee-directory.js';
-import { COUNTRY_CURRENCY, type Country } from '../domain/countries.js';
-import { DEPARTMENTS, TITLE_DEPARTMENT, type JobTitle } from '../domain/job-titles.js';
+import { COUNTRIES } from '../domain/countries.js';
+import { DEPARTMENTS, JOB_TITLES } from '../domain/job-titles.js';
 import { PAY_POSITIONS } from '../domain/pay-position.js';
 import { employeeResponse, money, toEmployeeResponse } from './employee-schemas.js';
 
 // Adds .openapi(), which describes a parameter in the docs. It must run before the schemas below.
 extendZodWithOpenApi(z);
-
-const countries = Object.keys(COUNTRY_CURRENCY) as Country[];
-const jobTitles = Object.keys(TITLE_DEPARTMENT) as JobTitle[];
 
 // A filter sent once arrives as text and sent several times as a list. Both become a list.
 function oneOrMany<Value extends string>(values: readonly Value[]) {
@@ -33,8 +30,8 @@ const filterParams = {
     // Postgres cannot store or compare this character in text.
     .refine((text) => !text.includes('\u0000'), 'Search cannot contain a NUL character')
     .optional(),
-  country: oneOrMany(countries),
-  jobTitle: oneOrMany(jobTitles),
+  country: oneOrMany(COUNTRIES),
+  jobTitle: oneOrMany(JOB_TITLES),
   department: oneOrMany(DEPARTMENTS),
   position: oneOrMany(PAY_POSITIONS),
   outliersOnly: z
@@ -80,8 +77,8 @@ function optionCounts<Value extends string>(values: readonly Value[]) {
 }
 
 export const filterOptionsResponse = z.object({
-  countries: optionCounts(countries),
-  jobTitles: optionCounts(jobTitles),
+  countries: optionCounts(COUNTRIES),
+  jobTitles: optionCounts(JOB_TITLES),
   departments: optionCounts(DEPARTMENTS),
 });
 

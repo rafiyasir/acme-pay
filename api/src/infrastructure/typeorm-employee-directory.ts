@@ -6,16 +6,14 @@ import type {
   EmployeeListQuery,
 } from '../application/ports/employee-directory.js';
 import type { StoredEmployee } from '../application/ports/employee-repository.js';
-import { COUNTRY_CURRENCY, type Country } from '../domain/countries.js';
+import { COUNTRIES, COUNTRY_CURRENCY } from '../domain/countries.js';
 import {
   DEPARTMENTS,
+  JOB_TITLES,
   TITLE_DEPARTMENT,
   type Department,
-  type JobTitle,
 } from '../domain/job-titles.js';
 import { toStoredEmployee, type EmployeeRow } from './employee-schema.js';
-
-const JOB_TITLES = Object.keys(TITLE_DEPARTMENT) as JobTitle[];
 
 // Departments are not stored, so they are filtered through their job titles (E4).
 function titlesIn(departments: Department[]) {
@@ -109,7 +107,6 @@ const SORT_COLUMNS: Record<EmployeeListQuery['sort'], string> = {
   vsMedian: 'vs_median',
 };
 
-const COUNTRIES = Object.keys(COUNTRY_CURRENCY) as Country[];
 const COUNTRIES_BY_CURRENCY = COUNTRIES.toSorted((a, b) =>
   COUNTRY_CURRENCY[a].localeCompare(COUNTRY_CURRENCY[b]),
 );
