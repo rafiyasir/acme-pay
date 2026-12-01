@@ -245,4 +245,15 @@ describe('TypeormEmployeeDirectory', () => {
     expect(outside.total).toBe(2);
     expect(at.total).toBe(3);
   });
+
+  it('keeps only salaries beyond 1.5 × IQR, not those exactly on a limit', async () => {
+    // P25 is 100,000 and P75 is 110,000, so the limits are 85,000 and 125,000.
+    await store(
+      ...group([84_999, 85_000, 100_000, 100_000, 105_000, 110_000, 110_000, 125_000, 125_001]),
+    );
+
+    const names = await namesFor({ outliersOnly: true });
+
+    expect(names).toEqual(['Paid 125001', 'Paid 84999']);
+  });
 });
