@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../app';
@@ -63,5 +63,15 @@ describe('status page', () => {
     expect((await screen.findByText('API')).closest('div')).toHaveTextContent('APIOK');
     expect(screen.getByText('Database').closest('div')).toHaveTextContent('DatabaseOK');
     expect(screen.queryByRole('status', { name: 'Loading status' })).not.toBeInTheDocument();
+  });
+
+  it('says the database is not responding for a 503 degraded response', async () => {
+    respondWith(503, { status: 'degraded', db: 'down' });
+
+    renderStatusPage();
+
+    const banner = await screen.findByRole('alert');
+    expect(banner).toHaveTextContent('The database is not responding.');
+    expect(within(banner).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 });
