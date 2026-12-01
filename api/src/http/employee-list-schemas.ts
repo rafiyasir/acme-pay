@@ -44,7 +44,7 @@ function toFilters(params: z.infer<z.ZodObject<typeof filterParams>>) {
   };
 }
 
-export const employeeListParams = z.object({
+export const employeeListParams = z.strictObject({
   ...filterParams,
   sort: z.enum(SORT_FIELDS).default('name'),
   order: z.enum(SORT_ORDERS).default('asc'),
