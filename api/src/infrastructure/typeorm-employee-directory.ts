@@ -41,11 +41,17 @@ export class TypeormEmployeeDirectory {
 
   async list(query: EmployeeListQuery) {
     const { where, params } = filterClause(query);
-    const rows: EmployeeRow[] = await this.dataSource.query(
-      `SELECT ${EMPLOYEE_COLUMNS} FROM employees ${where}`,
+    const [{ total }] = await this.dataSource.query(
+      `SELECT count(*)::int AS total FROM employees ${where}`,
       params,
     );
+    const rows: EmployeeRow[] = await this.dataSource.query(
+      `SELECT ${EMPLOYEE_COLUMNS} FROM employees ${where}
+       ORDER BY full_name, code
+       LIMIT $${params.length + 1}`,
+      [...params, query.pageSize],
+    );
 
-    return { rows: rows.map(toStoredEmployee) };
+    return { rows: rows.map(toStoredEmployee), total: total as number };
   }
 }
