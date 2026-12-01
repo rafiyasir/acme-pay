@@ -4,8 +4,21 @@ import { employeeSchema, toRow } from '../employee-schema.js';
 
 const BATCH_SIZE = 1_000;
 
+// Seeding deletes every employee, so existing rows need an explicit go-ahead.
+export class TableNotEmptyError extends Error {
+  constructor(readonly rowCount: number) {
+    super(`The employees table already has ${rowCount} rows`);
+    this.name = 'TableNotEmptyError';
+  }
+}
+
 // Inserted in the given order, so the database hands out the same codes on every run.
 export async function seedEmployees(dataSource: DataSource, employees: Employee[]) {
+  const rowCount = await dataSource.getRepository(employeeSchema).count();
+  if (rowCount > 0) {
+    throw new TableNotEmptyError(rowCount);
+  }
+
   for (let start = 0; start < employees.length; start += BATCH_SIZE) {
     const batch = employees.slice(start, start + BATCH_SIZE);
 
