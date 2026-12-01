@@ -185,7 +185,7 @@ export class TypeormEmployeeDirectory implements EmployeeDirectory {
       `${SCORED_GROUP_OF_ID} SELECT ${DETAIL_COLUMNS} FROM scored WHERE id = $1`,
       [id],
     );
-    return toDirectoryDetail(rows[0]);
+    return rows.length > 0 ? toDirectoryDetail(rows[0]) : null;
   }
 
   async list(query: EmployeeListQuery) {
