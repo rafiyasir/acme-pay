@@ -23,6 +23,7 @@ function oneOrMany<Value extends string>(values: readonly Value[]) {
 const filterParams = {
   search: z
     .string()
+    .trim()
     .max(254)
     // Postgres cannot store or compare this character in text.
     .refine((text) => !text.includes('\u0000'), 'Search cannot contain a NUL character')
@@ -40,7 +41,7 @@ const filterParams = {
 // The query string uses singular names, the application uses plural ones for its lists.
 function toFilters(params: z.infer<z.ZodObject<typeof filterParams>>) {
   return {
-    search: params.search,
+    search: params.search || undefined,
     countries: params.country,
     jobTitles: params.jobTitle,
     departments: params.department,
