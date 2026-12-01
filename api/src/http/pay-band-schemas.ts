@@ -1,7 +1,13 @@
 import { z } from 'zod';
-import type { CountryPay, PayBands, PayGroup } from '../application/ports/pay-statistics.js';
+import type {
+  CountryPay,
+  PayBands,
+  PayGroup,
+  PayGroupDetail,
+} from '../application/ports/pay-statistics.js';
 import { COUNTRIES, COUNTRY_CURRENCY, type Country } from '../domain/countries.js';
 import { JOB_TITLES } from '../domain/job-titles.js';
+import { PAY_POSITIONS } from '../domain/pay-position.js';
 import { money } from './employee-schemas.js';
 
 const payFigures = {
@@ -35,6 +41,24 @@ export const payBandsQuery = z.strictObject({});
 export const payBandsResponse = z.object({
   countries: z.array(countryPayResponse),
   groups: z.array(payGroupResponse),
+});
+
+export const payGroupQuery = z.object({
+  country: z.enum(COUNTRIES, { error: `Give one of: ${COUNTRIES.join(', ')}` }),
+  jobTitle: z.enum(JOB_TITLES, { error: `Give one of: ${JOB_TITLES.join(', ')}` }),
+});
+
+const outlierResponse = z.object({
+  id: z.uuid(),
+  code: z.string(),
+  fullName: z.string(),
+  salary: money,
+  vsMedianPercent: z.number(),
+  payPosition: z.enum(PAY_POSITIONS),
+});
+
+export const payGroupDetailResponse = payGroupResponse.extend({
+  outliers: z.array(outlierResponse),
 });
 
 // Turns plain numbers into amounts with the currency of the country (S2).
@@ -82,5 +106,16 @@ export function toPayBandsResponse(bands: PayBands): z.infer<typeof payBandsResp
   return {
     countries: bands.countries.map(toCountryPay),
     groups: bands.groups.map(toPayGroup),
+  };
+}
+
+export function toPayGroupDetailResponse(
+  group: PayGroupDetail,
+): z.infer<typeof payGroupDetailResponse> {
+  const money = amountsIn(group.country);
+
+  return {
+    ...toPayGroup(group),
+    outliers: group.outliers.map((outlier) => ({ ...outlier, salary: money(outlier.salary) })),
   };
 }

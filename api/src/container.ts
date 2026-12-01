@@ -4,6 +4,7 @@ import { DeleteEmployee } from './application/delete-employee.js';
 import { GetEmployee } from './application/get-employee.js';
 import { GetFilterOptions } from './application/get-filter-options.js';
 import { GetPayBands } from './application/get-pay-bands.js';
+import { GetPayGroup } from './application/get-pay-group.js';
 import { ListEmployees } from './application/list-employees.js';
 import { UpdateEmployee } from './application/update-employee.js';
 import { createApp } from './http/app.js';
@@ -29,6 +30,7 @@ export function buildApp(dataSource: DataSource, webOrigin: string) {
 
   const payStatistics = new TypeormPayStatistics(dataSource);
   const getPayBands = new GetPayBands(payStatistics);
+  const getPayGroup = new GetPayGroup(payStatistics);
 
   return createApp({
     databaseHealth,
@@ -40,5 +42,6 @@ export function buildApp(dataSource: DataSource, webOrigin: string) {
     updateEmployee,
     deleteEmployee,
     getPayBands,
+    getPayGroup,
   });
 }
