@@ -83,6 +83,11 @@ API (Supertest, in-memory fake)
 - [x] `DELETE` with a well-formed unknown id returns 404, and with a non-UUID id returns 400 naming `id`
 - [x] `/api/docs.json` lists both endpoints with their responses and error responses
 
+Added after review
+- [x] the API docs prefill an update with one field, which the API accepts
+- [x] raises not found when the employee is deleted before the change is saved
+- [x] rejects a new country with a salary above the cap of the new currency (S4, S5)
+
 ## Implementation notes
 - `application/update-employee.ts`: find the employee (or `NotFoundError`); if `country` differs, call `changeCountry`; then call `update` with the other fields; save. `application/delete-employee.ts`.
 - `changeCountry` takes the salary as optional, so the domain keeps the S5 error when it is missing.

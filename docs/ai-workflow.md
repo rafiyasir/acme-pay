@@ -88,5 +88,5 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - Following the spec's test order, the port gained `update` and `delete` before the TypeORM repository had them, so the commits in between pass their tests but do not type check.
 - One green step changed only the in-memory repository, which had to refuse a taken email, so it is a `test` commit.
 - In fast mode Claude ran the steps from throwaway scripts. One stopped on an edit that no longer matched after prettier reformatted a line; the half-made edit was reverted and the step run again.
-- The check for an employee deleted between the read and the write has no test, because the spec lists none.
 - No test covers `container.ts`, so Claude ran the built API against the test branch and called both endpoints.
+- `/review` found that Swagger prefilled a `PATCH` with every field, so "Execute" would overwrite a record with the example, although every test passed. It also found a check written without a test (an employee deleted during an update) and no test for the cap of a new country. All three were fixed. The last two tests passed at once, so Claude broke the code to see each one fail.
