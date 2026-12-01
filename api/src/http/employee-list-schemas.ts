@@ -66,7 +66,7 @@ export const employeeListQuery = employeeListParams.transform((params) => ({
   pageSize: params.pageSize,
 }));
 
-export const filterOptionsQuery = z.object(filterParams).transform(toFilters);
+export const filterOptionsQuery = z.strictObject(filterParams).transform(toFilters);
 
 function optionCounts<Value extends string>(values: readonly Value[]) {
   return z.array(z.object({ value: z.enum(values as Value[]), count: z.int() }));
