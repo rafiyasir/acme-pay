@@ -18,6 +18,7 @@ import {
   updateEmployeeBody,
 } from './employee-schemas.js';
 import { errorResponse } from './error-body.js';
+import { payBandsResponse, payGroupDetailResponse, payGroupQuery } from './pay-band-schemas.js';
 import { referenceDataResponse } from './reference-data.js';
 
 extendZodWithOpenApi(z);
@@ -152,6 +153,32 @@ registry.registerPath({
     204: { description: 'The employee was deleted' },
     400: jsonResponse('The id is not a UUID', errorResponse),
     404: jsonResponse('No employee with that id', errorResponse),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/pay-bands',
+  summary: 'Get pay statistics per country and per job title in each country',
+  description:
+    'Amounts are in the currency of the country. Countries and groups without employees are left out. ' +
+    'A group of fewer than 5 people has no band, whiskers or outlier count.',
+  responses: {
+    200: jsonResponse('Figures per country and per group', payBandsResponse),
+    400: jsonResponse('A parameter was sent, and none is accepted', errorResponse),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/pay-bands/group',
+  summary: 'Get one job title in one country, with its outliers',
+  description: 'Outliers are listed from the highest salary to the lowest, all on one page.',
+  request: { query: payGroupQuery },
+  responses: {
+    200: jsonResponse('The group and its outliers', payGroupDetailResponse),
+    400: jsonResponse('A parameter is missing, unknown or invalid', errorResponse),
+    404: jsonResponse('No employee in that group', errorResponse),
   },
 });
 
