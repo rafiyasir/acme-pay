@@ -111,4 +111,17 @@ describe('TypeormEmployeeRepository', () => {
     expect(saved).toBe(true);
     expect(await repository.findById(employee.id)).toEqual({ employee: changed, code });
   });
+
+  it("reports an update to another employee's email as a conflict", async () => {
+    await repository.add(newEmployee());
+    const ravi = newEmployee({ email: 'ravi.iyer@acme.example' });
+    await repository.add(ravi);
+
+    const updating = repository.update(
+      ravi.update({ email: 'asha.rao@acme.example' }, '2026-11-30'),
+    );
+
+    await expect(updating).rejects.toThrow(ConflictError);
+    await expect(updating).rejects.toMatchObject({ field: 'email' });
+  });
 });
