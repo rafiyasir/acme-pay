@@ -197,3 +197,33 @@ describe('GET /api/reference-data', () => {
     expect(response.body.employmentTypes).toEqual(['full-time', 'part-time', 'contractor']);
   });
 });
+
+describe('API docs', () => {
+  it('lists the three endpoints with their parameters and error responses', async () => {
+    const response = await request(buildTestApp()).get('/api/docs.json');
+    const { paths } = response.body;
+    const parameterNames = (path: string) =>
+      paths[path].get.parameters.map((parameter: { name: string }) => parameter.name);
+
+    const filters = ['search', 'country', 'jobTitle', 'department', 'position', 'outliersOnly'];
+    expect(parameterNames('/api/employees')).toEqual([
+      ...filters,
+      'sort',
+      'order',
+      'page',
+      'pageSize',
+    ]);
+    expect(parameterNames('/api/employees/filter-options')).toEqual(filters);
+    expect(Object.keys(paths['/api/employees'].get.responses)).toEqual(['200', '400']);
+    expect(Object.keys(paths['/api/employees/filter-options'].get.responses)).toEqual([
+      '200',
+      '400',
+    ]);
+    expect(Object.keys(paths['/api/reference-data'].get.responses)).toEqual(['200']);
+    // A filter can be repeated, so the docs offer it as a list.
+    expect(paths['/api/employees'].get.parameters[1].schema).toMatchObject({
+      type: 'array',
+      items: { enum: ['IN', 'US', 'GB', 'DE', 'CA', 'SG'] },
+    });
+  });
+});
