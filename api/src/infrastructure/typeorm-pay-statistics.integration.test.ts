@@ -120,4 +120,24 @@ describe('TypeormPayStatistics', () => {
       outlierCount: 1,
     });
   });
+
+  it('lists groups by country and job title in lookup order, leaving out empty ones', async () => {
+    await store(
+      { country: 'SG', jobTitle: 'Data Analyst' },
+      { country: 'US', jobTitle: 'QA Engineer' },
+      { country: 'IN', jobTitle: 'Sales Executive' },
+      { country: 'US', jobTitle: 'Engineering Manager' },
+      { country: 'IN', jobTitle: 'Product Manager' },
+    );
+
+    const { groups } = await statistics.payBands();
+
+    expect(groups.map(({ country, jobTitle }) => `${country} ${jobTitle}`)).toEqual([
+      'IN Product Manager',
+      'IN Sales Executive',
+      'US Engineering Manager',
+      'US QA Engineer',
+      'SG Data Analyst',
+    ]);
+  });
 });
