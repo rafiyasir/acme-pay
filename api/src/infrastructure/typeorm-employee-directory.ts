@@ -3,6 +3,7 @@ import type {
   DirectoryDetail,
   DirectoryRow,
   EmployeeDirectory,
+  EmployeeExportQuery,
   EmployeeFilters,
   EmployeeListQuery,
 } from '../application/ports/employee-directory.js';
@@ -126,7 +127,10 @@ function orderClause(
 }
 
 export class TypeormEmployeeDirectory implements EmployeeDirectory {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly exportBatchSize = 1000,
+  ) {}
 
   async countByFilterOption(filters: EmployeeFilters) {
     // Each list applies every filter except its own.
@@ -174,6 +178,36 @@ export class TypeormEmployeeDirectory implements EmployeeDirectory {
     );
 
     return { rows: rows.map(toDirectoryRow), total: total as number };
+  }
+
+  // A cursor reads one result bit by bit: all batches see the same data, and only one is in memory.
+  async *exportRows(query: EmployeeExportQuery) {
+    const { where, params } = filterClause(query);
+    const runner = this.dataSource.createQueryRunner();
+    try {
+      // A cursor only lives inside a transaction.
+      await runner.startTransaction();
+      await runner.query(
+        `DECLARE export_rows NO SCROLL CURSOR FOR
+         ${SCORED_EMPLOYEES} SELECT ${EMPLOYEE_COLUMNS} FROM scored ${where} ORDER BY code`,
+        params,
+      );
+      while (true) {
+        const rows: ScoredRow[] = await runner.query(
+          `FETCH ${this.exportBatchSize} FROM export_rows`,
+        );
+        if (rows.length === 0) return;
+        yield rows.map(toDirectoryRow);
+      }
+    } finally {
+      // Nothing was changed, so rolling back only closes the cursor. It also runs when the
+      // reader stops early.
+      try {
+        if (runner.isTransactionActive) await runner.rollbackTransaction();
+      } finally {
+        await runner.release();
+      }
+    }
   }
 
   private async countBy(column: 'country' | 'job_title', filters: EmployeeFilters) {

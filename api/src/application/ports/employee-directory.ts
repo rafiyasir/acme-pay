@@ -16,9 +16,13 @@ export type EmployeeFilters = {
   outliersOnly: boolean;
 };
 
-export type EmployeeListQuery = EmployeeFilters & {
+// Every matching employee in order, without pages (L3).
+export type EmployeeExportQuery = EmployeeFilters & {
   sort: (typeof SORT_FIELDS)[number];
   order: (typeof SORT_ORDERS)[number];
+};
+
+export type EmployeeListQuery = EmployeeExportQuery & {
   page: number;
   pageSize: number;
 };
@@ -50,5 +54,7 @@ export type FilterOptionCounts = {
 export interface EmployeeDirectory {
   findById(id: string): Promise<DirectoryDetail | null>;
   list(query: EmployeeListQuery): Promise<{ rows: DirectoryRow[]; total: number }>;
+  // In batches, so the caller never holds every employee at once.
+  exportRows(query: EmployeeExportQuery): AsyncIterable<DirectoryRow[]>;
   countByFilterOption(filters: EmployeeFilters): Promise<FilterOptionCounts>;
 }
