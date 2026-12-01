@@ -28,4 +28,10 @@ describe('employee CSV', () => {
 
     expect(row).toContain(',INR,12345678,11111110,');
   });
+
+  it('writes a negative vs median as a number, without an apostrophe', () => {
+    const row = rowFor({}, { vsMedianPercent: -23.1 });
+
+    expect(row).toContain(',-23.1,');
+  });
 });
