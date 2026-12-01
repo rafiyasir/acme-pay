@@ -1,6 +1,6 @@
 # Spec 07: Pay band statistics
 
-- Status: approved
+- Status: done
 - Branch: feat/07-pay-band-statistics
 
 ## Goal
@@ -71,36 +71,36 @@ Errors: 400 `VALIDATION_ERROR` naming each missing, bad or unknown parameter. 40
 
 ## Test cases (red list)
 Use cases (unit, in-memory fake)
-- [ ] getting the pay bands returns the countries and groups as read
-- [ ] getting a group returns its statistics and outliers
-- [ ] getting a group with no employees raises not found
+- [x] getting the pay bands returns the countries and groups as read
+- [x] getting a group returns its statistics and outliers
+- [x] getting a group with no employees raises not found
 
 Repository (integration)
-- [ ] gives headcount, min, max and average per job title and country, whatever the employment type (P1, P2)
-- [ ] interpolates P25, median and P75: 100 to 600 in steps of 100 gives 225, 350 and 475 (P2)
-- [ ] whiskers are the lowest and highest salary that are not outliers, and min and max still include the outliers (P2, P5)
-- [ ] salaries exactly on 1.5 × IQR below and above are not outliers and are the whiskers (P5)
-- [ ] counts the outliers on both sides of a group (P5)
-- [ ] a group of 4 has no band, whiskers or outlier count, and a group of 5 has them (P6)
-- [ ] lists groups by country and job title in lookup order, leaving out empty ones
-- [ ] gives headcount and total payroll per country, never adding across countries (P7, S6)
-- [ ] gives min, max, average and median per country across all its job titles
-- [ ] total payroll above the 32-bit integer limit is exact
-- [ ] finds one group with its outliers, highest salary first, each with vs median and pay position (P3, P4, P5)
-- [ ] a group's outliers are the employees the list returns with outliers only (P5)
-- [ ] returns nothing for a group with no employees
-- [ ] with no employees, returns empty country and group lists
+- [x] gives headcount, min, max and average per job title and country, whatever the employment type (P1, P2)
+- [x] interpolates P25, median and P75: 100 to 600 in steps of 100 gives 225, 350 and 475 (P2)
+- [x] whiskers are the lowest and highest salary that are not outliers, and min and max still include the outliers (P2, P5)
+- [x] salaries exactly on 1.5 × IQR below and above are not outliers and are the whiskers (P5)
+- [x] counts the outliers on both sides of a group (P5)
+- [x] a group of 4 has no band, whiskers or outlier count, and a group of 5 has them (P6)
+- [x] lists groups by country and job title in lookup order, leaving out empty ones
+- [x] gives headcount and total payroll per country, never adding across countries (P7, S6)
+- [x] gives min, max, average and median per country across all its job titles
+- [x] total payroll above the 32-bit integer limit is exact
+- [x] finds one group with its outliers, highest salary first, each with vs median and pay position (P3, P4, P5)
+- [x] a group's outliers are the employees the list returns with outliers only (P5)
+- [x] returns nothing for a group with no employees
+- [x] with no employees, returns empty country and group lists
 
 API (Supertest, in-memory fake)
-- [ ] `GET /api/pay-bands` returns 200 with countries and groups, each amount with the country's currency (S2, DP2)
-- [ ] average, median, P25 and P75 ending in .5 are rounded half up
-- [ ] a group of fewer than 5 has `null` band, whiskers and outlier count (P6)
-- [ ] `GET /api/pay-bands` with any parameter returns 400 naming it
-- [ ] `GET /api/pay-bands/group` returns 200 with the statistics and outliers, and passes country and job title on
-- [ ] a missing, unknown or repeated `country` or `jobTitle` returns 400 naming it
-- [ ] an unknown extra parameter on the group returns 400 naming it
-- [ ] a group with no employees returns 404 `NOT_FOUND`
-- [ ] `/api/docs.json` lists both endpoints with their parameters, nullable fields and error responses
+- [x] `GET /api/pay-bands` returns 200 with countries and groups, each amount with the country's currency (S2, DP2)
+- [x] average, median, P25 and P75 ending in .5 are rounded half up
+- [x] a group of fewer than 5 has `null` band, whiskers and outlier count (P6)
+- [x] `GET /api/pay-bands` with any parameter returns 400 naming it
+- [x] `GET /api/pay-bands/group` returns 200 with the statistics and outliers, and passes country and job title on
+- [x] a missing, unknown or repeated `country` or `jobTitle` returns 400 naming it
+- [x] an unknown extra parameter on the group returns 400 naming it
+- [x] a group with no employees returns 404 `NOT_FOUND`
+- [x] `/api/docs.json` lists both endpoints with their parameters, nullable fields and error responses
 
 ## Implementation notes
 - `application/`: `get-pay-bands.ts`, `get-pay-group.ts` and a read port `ports/pay-statistics.ts`, separate from `EmployeeDirectory`.
@@ -121,10 +121,10 @@ API (Supertest, in-memory fake)
 7. After the merge: repeat steps 2 and 5 on the deployed URL.
 
 ## Definition of done
-- [ ] Tests green, lint clean
-- [ ] Swagger updated
+- [x] Tests green, lint clean
+- [x] Swagger updated
 - [ ] Manual test passed
-- [ ] Docs updated (performance, architecture, ai-workflow; ADR if a decision needs one)
+- [x] Docs updated (performance, architecture, ai-workflow; ADR if a decision needs one)
 
 ## Decisions
 1. Each country has headcount, total payroll, min, max, average and median, because requirements question 1 asks for them. P7 is updated to match. A country figure mixes all job titles, so it is an overview and not a peer comparison.
