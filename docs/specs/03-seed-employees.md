@@ -89,7 +89,7 @@ Writer (integration)
 ## Definition of done
 - [x] Tests green (unit and integration), lint clean
 - [x] Swagger: not applicable
-- [ ] Manual test passed
+- [x] Manual test passed
 - [x] Docs updated (README, ai-workflow; ADR or architecture only if a decision changes them)
 
 ## Decisions
