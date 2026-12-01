@@ -127,4 +127,17 @@ describe('search shortcut', () => {
 
     expect(screen.getByRole('button', { name: /^Search/ })).toHaveTextContent(`Search ${label}`);
   });
+
+  it.each([
+    ['Ctrl+Shift+K', { key: 'K', ctrlKey: true, shiftKey: true }],
+    // AltGr arrives as Ctrl with Alt on Windows, and types characters on some keyboards.
+    ['Ctrl+Alt+K', { key: 'k', ctrlKey: true, altKey: true }],
+  ])('leaves %s to the browser', (_name, keys) => {
+    renderApp('/people');
+
+    const defaultAllowed = fireEvent.keyDown(document.body, keys);
+
+    expect(defaultAllowed).toBe(true);
+    expect(searchBox()).not.toHaveFocus();
+  });
 });
