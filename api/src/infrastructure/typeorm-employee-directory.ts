@@ -30,7 +30,7 @@ function escapeLike(text: string) {
 
 // Builds the WHERE clause. Values are always passed as parameters, never put into the SQL text.
 function filterClause(filters: EmployeeFilters) {
-  const { search, countries, departments, jobTitles } = filters;
+  const { search, countries, departments, jobTitles, positions } = filters;
   const params: unknown[] = [];
   const conditions: string[] = [];
   const param = (value: unknown) => `$${params.push(value)}`;
@@ -49,6 +49,10 @@ function filterClause(filters: EmployeeFilters) {
   }
   if (jobTitles.length > 0) {
     conditions.push(`job_title = ANY(${param(jobTitles)})`);
+  }
+
+  if (positions.length > 0) {
+    conditions.push(`pay_position = ANY(${param(positions)})`);
   }
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
