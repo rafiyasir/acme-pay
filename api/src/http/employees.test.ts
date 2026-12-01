@@ -240,4 +240,20 @@ describe('PATCH /api/employees/:id', () => {
     expect(response.status).toBe(400);
     expect(fieldsOf(response)).toEqual(['body']);
   });
+
+  it.each([
+    ['id', '0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11'],
+    ['code', 'EMP-00999'],
+    ['department', 'Sales'],
+    ['currency', 'USD'],
+  ])('returns 400 naming %s when it is sent', async (field, value) => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app)
+      .patch(path)
+      .send({ fullName: 'Asha Iyer', [field]: value });
+
+    expect(response.status).toBe(400);
+    expect(fieldsOf(response)).toEqual([field]);
+  });
 });
