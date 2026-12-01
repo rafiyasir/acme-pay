@@ -323,3 +323,16 @@ describe('PATCH /api/employees/:id', () => {
     expect(fieldsOf(malformed)).toEqual(['id']);
   });
 });
+
+describe('DELETE /api/employees/:id', () => {
+  it('returns 204 with no body, after which the employee is not found', async () => {
+    const { app, path } = await appWithAsha();
+
+    const response = await request(app).delete(path);
+
+    expect(response.status).toBe(204);
+    expect(response.text).toBe('');
+    const found = await request(app).get(path);
+    expect(found.status).toBe(404);
+  });
+});
