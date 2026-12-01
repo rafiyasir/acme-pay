@@ -75,4 +75,11 @@ describe('TypeormPayStatistics', () => {
       whiskerHigh: 240_000,
     });
   });
+
+  it('keeps salaries exactly on 1.5 × IQR as the whiskers', async () => {
+    // P25 is 100,000 and P75 is 110,000, so the limits are 85,000 and 125,000.
+    await store(...group([85_000, 100_000, 100_000, 105_000, 110_000, 110_000, 125_000]));
+
+    expect(await onlyGroup()).toMatchObject({ whiskerLow: 85_000, whiskerHigh: 125_000 });
+  });
 });
