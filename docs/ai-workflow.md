@@ -99,3 +99,4 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - The API docs test first expected the wrong form of a nullable field. It was fixed in its own test commit before the green commit.
 - One scripted step hung on a stray command that waited for input. Claude stopped it, checked the repository and redid the step. A formatting fix to a test file followed as a `style` commit.
 - No test covers `container.ts`, so Claude ran the built API on the reseeded test branch, compared three employees with the list and with SQL, and read the query plan.
+- `/review` found no wrong behaviour. It found that net monthly was rounded outside `Money`, against ADR-004, and that tests built the fake directory with positional `undefined` arguments. The rounding moved into `Money`, test first, and the fake now takes named options.
