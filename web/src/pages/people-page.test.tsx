@@ -467,4 +467,14 @@ describe('headcount bar', () => {
     expect(await bar()).toHaveAccessibleName('Headcount by country: India 75%, Germany 25%');
     expect((await bar()).textContent).toBe('India75%Germany25%');
   });
+
+  it('asks for filter options without parameters, whatever the view filters', async () => {
+    renderApp('/people?search=rao&country=IN');
+
+    await waitFor(() =>
+      expect(api.requestsTo('/api/employees/filter-options')).toContain(
+        '/api/employees/filter-options',
+      ),
+    );
+  });
 });
