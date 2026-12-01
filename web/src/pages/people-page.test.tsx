@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { employeePage, fakeApi, filterOptions, tenEmployees } from '../test/fake-api';
 import { renderApp } from '../test/render-app';
 
@@ -487,5 +487,25 @@ describe('export', () => {
       'href',
       'http://api.test/api/employees/export?search=rao&country=IN&outliersOnly=true&sort=salary&order=desc',
     );
+  });
+});
+
+describe('mobile', () => {
+  // Answers the one media query the app asks: is the screen narrower than 640px?
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(width < 640px)',
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+  });
+
+  it('lists each employee with name, job title and vs median instead of the table', async () => {
+    renderApp();
+
+    const list = await screen.findByRole('list', { name: 'Employees' });
+
+    expect(within(list).getByRole('listitem').textContent).toBe('ARAsha RaoSoftware Engineer+8%');
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });
