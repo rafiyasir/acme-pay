@@ -81,7 +81,10 @@ function MenuBody({ searchLabel, options, selected, onApply }: Omit<FilterMenuPr
           onToggle={() => toggle(option.value)}
         />
       ))}
-      <div className="mt-1 flex shrink-0 justify-end gap-2 border-t border-row-line px-1 pt-2 pb-0.5">
+      <div className="mt-1 flex shrink-0 justify-between gap-2 border-t border-row-line px-1 pt-2 pb-0.5">
+        <button type="button" onClick={() => setTicked([])} className="min-h-11 rounded-full px-4">
+          Clear
+        </button>
         <button
           type="button"
           // In the order of the menu, so the same ticks always give the same URL.
