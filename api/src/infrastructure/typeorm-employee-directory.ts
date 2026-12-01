@@ -20,11 +20,15 @@ const EMPLOYEE_COLUMNS = `
 `;
 
 // Builds the WHERE clause. Values are always passed as parameters, never put into the SQL text.
-function filterClause({ departments, jobTitles }: EmployeeFilters) {
+function filterClause({ search, departments, jobTitles }: EmployeeFilters) {
   const params: unknown[] = [];
   const conditions: string[] = [];
   const param = (value: unknown) => `$${params.push(value)}`;
 
+  if (search) {
+    const pattern = param(`%${search}%`);
+    conditions.push(`full_name ILIKE ${pattern}`);
+  }
   if (departments.length > 0) {
     conditions.push(`job_title = ANY(${param(titlesIn(departments))})`);
   }
