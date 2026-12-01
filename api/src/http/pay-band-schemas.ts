@@ -43,7 +43,7 @@ export const payBandsResponse = z.object({
   groups: z.array(payGroupResponse),
 });
 
-export const payGroupQuery = z.object({
+export const payGroupQuery = z.strictObject({
   country: z.enum(COUNTRIES, { error: `Give one of: ${COUNTRIES.join(', ')}` }),
   jobTitle: z.enum(JOB_TITLES, { error: `Give one of: ${JOB_TITLES.join(', ')}` }),
 });
