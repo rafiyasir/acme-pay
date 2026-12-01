@@ -375,4 +375,23 @@ describe('people filters', () => {
 
     expect(address()).toHaveTextContent('/people?position=above&position=below');
   });
+
+  it('turns "Outliers only" on and off from the Pay position menu, counted on the pill', async () => {
+    const user = renderApp('/people?position=above');
+    const pill = () => screen.getByRole('button', { name: /^Pay position/ });
+
+    await user.click(pill());
+    await user.click(screen.getByRole('checkbox', { name: 'Outliers only' }));
+    await user.click(screen.getByRole('button', { name: 'Apply' }));
+
+    expect(address()).toHaveTextContent('/people?position=above&outliersOnly=true');
+    expect(pill()).toHaveAccessibleName('Pay position 2 selected');
+
+    await user.click(pill());
+    expect(screen.getByRole('checkbox', { name: 'Outliers only' })).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: 'Outliers only' }));
+    await user.click(screen.getByRole('button', { name: 'Apply' }));
+
+    expect(address()).toHaveTextContent(/\/people\?position=above$/);
+  });
 });
