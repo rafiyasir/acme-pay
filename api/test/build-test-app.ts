@@ -1,6 +1,8 @@
 import { CreateEmployee } from '../src/application/create-employee.js';
 import { GetEmployee } from '../src/application/get-employee.js';
+import { ListEmployees } from '../src/application/list-employees.js';
 import { createApp, type AppDependencies } from '../src/http/app.js';
+import { InMemoryEmployeeDirectory } from './in-memory-employee-directory.js';
 import { InMemoryEmployeeRepository } from './in-memory-employee-repository.js';
 
 export const webOrigin = 'http://localhost:5173';
@@ -15,6 +17,7 @@ export function buildTestApp(overrides: Partial<AppDependencies> = {}) {
     webOrigin,
     createEmployee: new CreateEmployee(employees, clock),
     getEmployee: new GetEmployee(employees),
+    listEmployees: new ListEmployees(new InMemoryEmployeeDirectory()),
     ...overrides,
   });
 }
