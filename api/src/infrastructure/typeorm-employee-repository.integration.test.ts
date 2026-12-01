@@ -124,4 +124,12 @@ describe('TypeormEmployeeRepository', () => {
     await expect(updating).rejects.toThrow(ConflictError);
     await expect(updating).rejects.toMatchObject({ field: 'email' });
   });
+
+  it('reports that there was nothing to update for an unknown id', async () => {
+    await repository.add(newEmployee());
+
+    const saved = await repository.update(newEmployee({ email: 'ravi.iyer@acme.example' }));
+
+    expect(saved).toBe(false);
+  });
 });
