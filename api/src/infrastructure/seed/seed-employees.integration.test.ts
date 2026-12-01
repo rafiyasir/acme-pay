@@ -1,5 +1,5 @@
 import type { DataSource } from 'typeorm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { connectTestDatabase, emptyTables } from '../../../test/test-database.js';
 import { TypeormEmployeeRepository } from '../typeorm-employee-repository.js';
 import { generateEmployees } from './generate-employees.js';
@@ -23,6 +23,20 @@ afterAll(async () => {
 
 function storedRows() {
   return dataSource.query('SELECT code, id, email, salary FROM employees ORDER BY code');
+}
+
+// Resolves once some statement is waiting for a lock on the employees table.
+async function waitForBlockedStatement() {
+  await vi.waitFor(
+    async () => {
+      const [{ waiting }] = await dataSource.query(`
+        SELECT count(*)::int AS waiting FROM pg_locks
+        WHERE relation = 'employees'::regclass AND NOT granted
+      `);
+      expect(waiting).toBeGreaterThan(0);
+    },
+    { timeout: 10_000 },
+  );
 }
 
 describe('seedEmployees', () => {
@@ -91,5 +105,27 @@ describe('seedEmployees', () => {
 
     await expect(seeding).rejects.toThrow(/duplicate key/);
     expect(await storedRows()).toEqual(before);
+  });
+
+  it('refuses when a row is being added while the seed starts', async () => {
+    const writer = dataSource.createQueryRunner();
+    await writer.startTransaction();
+    try {
+      await writer.query(`
+        INSERT INTO employees
+          (id, full_name, email, job_title, country, employment_type, hire_date, salary)
+        VALUES (gen_random_uuid(), 'Asha Rao', 'asha@acme.example', 'QA Engineer', 'IN',
+          'full-time', '2024-03-14', 1200000)
+      `);
+      const seeding = seedEmployees(dataSource, employees.slice(0, 3)).catch((error) => error);
+      await waitForBlockedStatement();
+      await writer.commitTransaction();
+
+      expect(await seeding).toBeInstanceOf(TableNotEmptyError);
+      expect(await storedRows()).toMatchObject([{ email: 'asha@acme.example' }]);
+    } finally {
+      if (writer.isTransactionActive) await writer.rollbackTransaction();
+      await writer.release();
+    }
   });
 });
