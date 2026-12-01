@@ -102,7 +102,7 @@ const SORT_COLUMNS: Record<EmployeeListQuery['sort'], string> = {
   name: 'lower(full_name)',
   hireDate: 'hire_date',
   salary: 'salary',
-  vsMedian: 'full_name',
+  vsMedian: 'vs_median',
 };
 
 const COUNTRIES = Object.keys(COUNTRY_CURRENCY) as Country[];
