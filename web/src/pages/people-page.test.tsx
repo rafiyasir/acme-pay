@@ -48,6 +48,10 @@ describe('people table', () => {
     renderApp();
 
     expect(screen.getByRole('status', { name: 'Loading employees' })).toBeInTheDocument();
+    for (const filter of ['Country', 'Job title', 'Department', 'Pay position']) {
+      expect(screen.getByRole('button', { name: filter })).toBeEnabled();
+    }
+    expect(screen.getByRole('searchbox', { name: 'Search employees' })).toBeEnabled();
   });
 
   it('shows which of the employees are listed, with Previous disabled on the first page', async () => {
