@@ -1,18 +1,63 @@
 import { z } from 'zod';
 import type { ListedEmployee } from '../application/list-employees.js';
+import { SORT_FIELDS, SORT_ORDERS } from '../application/ports/employee-directory.js';
+import { COUNTRY_CURRENCY, type Country } from '../domain/countries.js';
+import { DEPARTMENTS, TITLE_DEPARTMENT, type JobTitle } from '../domain/job-titles.js';
 import { PAY_POSITIONS } from '../domain/pay-position.js';
 import { employeeResponse, money, toEmployeeResponse } from './employee-schemas.js';
 
-export const employeeListQuery = z.object({}).transform(() => ({
-  countries: [],
-  jobTitles: [],
-  departments: [],
-  positions: [],
-  outliersOnly: false,
-  sort: 'name' as const,
-  order: 'asc' as const,
-  page: 1,
-  pageSize: 10,
+const countries = Object.keys(COUNTRY_CURRENCY) as Country[];
+const jobTitles = Object.keys(TITLE_DEPARTMENT) as JobTitle[];
+
+// A filter sent once arrives as text and sent several times as a list. Both become a list.
+function oneOrMany<Value extends string>(values: readonly Value[]) {
+  const value = z.enum(values as Value[]);
+
+  return z
+    .union([value, z.array(value)], { error: `Allowed values: ${values.join(', ')}` })
+    .transform((given): Value[] => [given].flat() as Value[])
+    .optional()
+    .transform((given) => given ?? []);
+}
+
+const filterParams = {
+  search: z.string().optional(),
+  country: oneOrMany(countries),
+  jobTitle: oneOrMany(jobTitles),
+  department: oneOrMany(DEPARTMENTS),
+  position: oneOrMany(PAY_POSITIONS),
+  outliersOnly: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((text) => text === 'true'),
+};
+
+// The query string uses singular names, the application uses plural ones for its lists.
+function toFilters(params: z.infer<z.ZodObject<typeof filterParams>>) {
+  return {
+    search: params.search,
+    countries: params.country,
+    jobTitles: params.jobTitle,
+    departments: params.department,
+    positions: params.position,
+    outliersOnly: params.outliersOnly,
+  };
+}
+
+export const employeeListParams = z.object({
+  ...filterParams,
+  sort: z.enum(SORT_FIELDS).default('name'),
+  order: z.enum(SORT_ORDERS).default('asc'),
+  page: z.coerce.number().default(1),
+  pageSize: z.coerce.number().default(10),
+});
+
+export const employeeListQuery = employeeListParams.transform((params) => ({
+  ...toFilters(params),
+  sort: params.sort,
+  order: params.order,
+  page: params.page,
+  pageSize: params.pageSize,
 }));
 
 export const employeeListItem = employeeResponse.extend({
