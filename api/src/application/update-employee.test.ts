@@ -140,4 +140,14 @@ describe('UpdateEmployee', () => {
 
     await expect(updating).rejects.toThrow(NotFoundError);
   });
+
+  it('rejects a new country with a salary above the cap of the new currency', async () => {
+    const { repository, updateEmployee, asha, id } = await setUp();
+
+    // Allowed in INR, so only the USD cap can reject it.
+    const updating = updateEmployee.execute(id, { country: 'US', salary: 2_000_001 });
+
+    await expect(updating).rejects.toMatchObject({ field: 'salary' });
+    expect(await repository.findById(id)).toEqual(asha);
+  });
 });
