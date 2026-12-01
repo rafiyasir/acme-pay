@@ -198,6 +198,16 @@ describe('GET /api/employees/:id', () => {
     });
   });
 
+  it('gives a null deduction and the gross as net in a country without a rule', async () => {
+    const { app, path } = await appWithAsha({ country: 'GB', salary: 60_000 });
+
+    const response = await request(app).get(path);
+
+    expect(response.body.deduction).toBeNull();
+    expect(response.body.netSalary).toEqual({ amount: 60_000, currency: 'GBP' });
+    expect(response.body.netMonthlySalary).toEqual({ amount: 5_000, currency: 'GBP' });
+  });
+
   it('returns 404 NOT_FOUND for an unknown id', async () => {
     const app = buildTestApp();
 
