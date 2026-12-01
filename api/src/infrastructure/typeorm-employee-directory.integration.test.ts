@@ -107,4 +107,10 @@ describe('TypeormEmployeeDirectory', () => {
     expect(second.rows.map((row) => row.employee.fullName)).toEqual(['Person 3', 'Person 4']);
     expect(pastTheEnd).toEqual({ rows: [], total: 5 });
   });
+
+  it('searches for part of a full name, ignoring case', async () => {
+    await store({ fullName: 'Asha Rao' }, { fullName: 'Ravi Iyer' });
+
+    expect(await namesFor({ search: 'SHA R' })).toEqual(['Asha Rao']);
+  });
 });
