@@ -28,7 +28,8 @@ export function HeadcountBar() {
 
 function CountryShares({ countries }: { countries: { value: string; count: number }[] }) {
   const total = countries.reduce((sum, country) => sum + country.count, 0);
-  const shares = countries.map(({ value, count }) => ({
+  const withEmployees = countries.filter((country) => country.count > 0);
+  const shares = withEmployees.map(({ value, count }) => ({
     code: value,
     share: count,
     text: `${Math.round((count / total) * 100)}%`,
