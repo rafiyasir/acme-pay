@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Navigate } from 'react-router';
 import { fetchEmployees } from '@/api/employees';
+import { EmptyResults } from '@/components/empty-results';
 import { EmployeeTable } from '@/components/employee-table';
 import { PageTitle } from '@/components/page-title';
 import { Pager } from '@/components/pager';
@@ -28,7 +29,8 @@ export function PeoplePage() {
       <PageTitle>People</PageTitle>
       <div className="rounded-[26px] bg-surface px-[18px] pt-2.5 pb-3.5">
         {list.isPending && <TableSkeleton />}
-        {list.isSuccess && (
+        {list.data?.total === 0 && <EmptyResults params={params} />}
+        {list.data && list.data.total > 0 && (
           <>
             <EmployeeTable
               employees={list.data.items}
