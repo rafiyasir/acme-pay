@@ -21,6 +21,10 @@ function requestStaysPending() {
   fakeFetch.mockReturnValue(new Promise(() => {}));
 }
 
+function respondWith(status: number, body: unknown) {
+  fakeFetch.mockResolvedValue(Response.json(body, { status }));
+}
+
 describe('status page', () => {
   beforeEach(() => {
     fakeFetch.mockReset();
@@ -49,5 +53,15 @@ describe('status page', () => {
     renderStatusPage();
 
     expect(fakeFetch).toHaveBeenCalledWith('http://api.test/api/health');
+  });
+
+  it('shows API "OK" and Database "OK" for a healthy response', async () => {
+    respondWith(200, { status: 'ok', db: 'ok' });
+
+    renderStatusPage();
+
+    expect((await screen.findByText('API')).closest('div')).toHaveTextContent('APIOK');
+    expect(screen.getByText('Database').closest('div')).toHaveTextContent('DatabaseOK');
+    expect(screen.queryByRole('status', { name: 'Loading status' })).not.toBeInTheDocument();
   });
 });
