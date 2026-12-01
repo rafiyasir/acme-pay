@@ -4,6 +4,17 @@ import { employeeSchema, toRow } from '../employee-schema.js';
 
 const BATCH_SIZE = 1_000;
 
+// The only part of the URL that is safe to print. The error never repeats the URL,
+// because it holds the password.
+export function databaseHost(url: string) {
+  const parsed = URL.canParse(url) ? new URL(url) : null;
+  // An @ without a user name means a special character in the password cut the address short.
+  if (!parsed?.host || (url.includes('@') && !parsed.username)) {
+    throw new Error('DATABASE_URL is not a valid database URL. Encode special characters.');
+  }
+  return parsed.host;
+}
+
 // Seeding deletes every employee, so existing rows need an explicit go-ahead.
 export class TableNotEmptyError extends Error {
   constructor(readonly rowCount: number) {

@@ -1,7 +1,7 @@
 import { logger } from '../../logger.js';
 import { createDataSource } from '../data-source.js';
 import { generateEmployees } from './generate-employees.js';
-import { seedEmployees, TableNotEmptyError } from './seed-employees.js';
+import { databaseHost, seedEmployees, TableNotEmptyError } from './seed-employees.js';
 
 // Entry point of `pnpm seed:reset`.
 const url = process.env.DATABASE_URL;
@@ -12,8 +12,7 @@ if (!url) {
 }
 const force = process.argv.includes('--force');
 
-// Only the host: the URL contains the password.
-logger.info(`Seeding the database on ${new URL(url).host}`);
+logger.info(`Seeding the database on ${databaseHost(url)}`);
 const dataSource = createDataSource(url);
 await dataSource.initialize();
 
