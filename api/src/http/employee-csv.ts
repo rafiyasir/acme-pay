@@ -35,12 +35,18 @@ export const csvHeader = csvLine([
 // Tells Excel that the file is UTF-8. Made from its number, because the character is invisible.
 const BYTE_ORDER_MARK = String.fromCharCode(0xfeff);
 
-// The whole file, one piece per batch.
-export async function* csvFile(batches: AsyncIterable<ListedEmployee[]>) {
-  yield `${BYTE_ORDER_MARK}${csvHeader}`;
+// The whole file, one piece per batch. The header goes out with the first batch, so nothing is
+// produced until the first read has worked.
+export async function* csvFile(
+  batches: AsyncIterable<ListedEmployee[]>,
+): AsyncGenerator<string, void> {
+  let header = `${BYTE_ORDER_MARK}${csvHeader}`;
   for await (const batch of batches) {
-    yield batch.map(csvRow).join('');
+    yield header + batch.map(csvRow).join('');
+    header = '';
   }
+  // Still unsent when nobody matched.
+  if (header) yield header;
 }
 
 // The values follow the order of the header.

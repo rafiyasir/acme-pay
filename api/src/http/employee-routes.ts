@@ -67,12 +67,22 @@ export function employeeRoutes(useCases: EmployeeUseCases) {
   // Also before /:id.
   router.get('/export', async (req, res) => {
     const batches = exportEmployees.execute(employeeExportQuery.parse(req.query));
+    const pieces = csvFile(batches);
 
-    res.set({
-      'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': 'attachment; filename="employees.csv"',
-    });
-    await pipeline(Readable.from(csvFile(batches)), res);
+    // Read before anything is sent, so that a failing database still gets a proper error response.
+    const first = await pieces.next();
+    try {
+      res.set({
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="employees.csv"',
+      });
+      if (!first.done) res.write(first.value);
+      // One piece ahead of the client, not the default of 16, which could be the whole file.
+      await pipeline(Readable.from(pieces, { highWaterMark: 1 }), res);
+    } finally {
+      // Stops the reading, which frees the database connection, even if the client has left.
+      await pieces.return();
+    }
   });
 
   router.get('/:id', async (req, res) => {
