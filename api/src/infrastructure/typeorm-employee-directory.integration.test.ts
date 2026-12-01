@@ -140,4 +140,14 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(await namesFor({ search })).toEqual([expected]);
   });
+
+  it('matches any of several countries', async () => {
+    await store(
+      { fullName: 'In Person', country: 'IN' },
+      { fullName: 'Us Person', country: 'US' },
+      { fullName: 'De Person', country: 'DE' },
+    );
+
+    expect(await namesFor({ countries: ['IN', 'US'] })).toEqual(['In Person', 'Us Person']);
+  });
 });
