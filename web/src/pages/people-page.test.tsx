@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeApi, tenEmployees } from '../test/fake-api';
+import { employeePage, fakeApi, tenEmployees } from '../test/fake-api';
 import { renderApp } from '../test/render-app';
 
 let api: ReturnType<typeof fakeApi>;
@@ -8,6 +8,8 @@ let api: ReturnType<typeof fakeApi>;
 beforeEach(() => {
   api = fakeApi();
 });
+
+const address = () => screen.getByLabelText('Current address');
 
 describe('people table', () => {
   it('requests the employees with the parameters in the URL', async () => {
@@ -56,5 +58,25 @@ describe('people table', () => {
     expect(await screen.findByText('1–10 of 10,000')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled();
+  });
+
+  it('moves between pages with Next and Previous, and stops at the last one', async () => {
+    api.answer('/api/employees', (query) => {
+      const page = Number(query.get('page') ?? 1);
+      return Response.json(employeePage({ items: tenEmployees(), page, total: 20 }));
+    });
+    const user = renderApp();
+
+    await user.click(await screen.findByRole('button', { name: 'Next page' }));
+
+    expect(await screen.findByText('11–20 of 20')).toBeInTheDocument();
+    expect(address()).toHaveTextContent('/people?page=2');
+    expect(api.requestsTo('/api/employees').at(-1)).toBe('/api/employees?page=2');
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Previous page' }));
+
+    expect(await screen.findByText('1–10 of 20')).toBeInTheDocument();
+    expect(address()).toHaveTextContent(/\/people$/);
   });
 });

@@ -28,6 +28,8 @@
   --color-row-line: var(--row-line);
   --color-sand: var(--avatar-sand);
   --color-lavender: var(--avatar-lavender);
+  --color-pager-line: var(--pager-line);
+  --color-pager-disabled: var(--pager-disabled);
 
   --font-sans: 'Outfit', system-ui, sans-serif;
 

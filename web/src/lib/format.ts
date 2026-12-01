@@ -20,3 +20,8 @@ export function formatDelta(position: PayPosition, percent: number) {
   const sign = position === 'above' ? '+' : '−';
   return `${sign}${Math.round(Math.abs(percent))}%`;
 }
+
+// Headcounts, which no currency rule applies to.
+export function formatCount(count: number) {
+  return count.toLocaleString('en-US');
+}
