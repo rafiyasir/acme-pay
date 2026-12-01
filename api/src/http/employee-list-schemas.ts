@@ -48,7 +48,7 @@ export const employeeListParams = z.object({
   ...filterParams,
   sort: z.enum(SORT_FIELDS).default('name'),
   order: z.enum(SORT_ORDERS).default('asc'),
-  page: z.coerce.number().default(1),
+  page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(10),
 });
 
