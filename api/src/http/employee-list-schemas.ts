@@ -21,7 +21,12 @@ function oneOrMany<Value extends string>(values: readonly Value[]) {
 }
 
 const filterParams = {
-  search: z.string().optional(),
+  search: z
+    .string()
+    .max(254)
+    // Postgres cannot store or compare this character in text.
+    .refine((text) => !text.includes('\u0000'), 'Search cannot contain a NUL character')
+    .optional(),
   country: oneOrMany(countries),
   jobTitle: oneOrMany(jobTitles),
   department: oneOrMany(DEPARTMENTS),
