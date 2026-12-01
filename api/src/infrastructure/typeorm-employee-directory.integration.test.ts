@@ -267,4 +267,14 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(names).toEqual(['Paid 600000']);
   });
+
+  it('sorts by name ignoring case, in both directions', async () => {
+    await store({ fullName: 'bela' }, { fullName: 'Carl' }, { fullName: 'adam' });
+
+    const ascending = await list({ sort: 'name', order: 'asc' });
+    const descending = await list({ sort: 'name', order: 'desc' });
+
+    expect(ascending.rows.map((row) => row.employee.fullName)).toEqual(['adam', 'bela', 'Carl']);
+    expect(descending.rows.map((row) => row.employee.fullName)).toEqual(['Carl', 'bela', 'adam']);
+  });
 });
