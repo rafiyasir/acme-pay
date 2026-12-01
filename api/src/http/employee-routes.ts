@@ -11,6 +11,7 @@ import type { UpdateEmployee } from '../application/update-employee.js';
 import { csvFile } from './employee-csv.js';
 import { toDetailResponse } from './employee-detail-schemas.js';
 import {
+  employeeExportQuery,
   employeeListQuery,
   filterOptionsQuery,
   toListItem,
@@ -65,7 +66,7 @@ export function employeeRoutes(useCases: EmployeeUseCases) {
 
   // Also before /:id.
   router.get('/export', async (req, res) => {
-    const batches = exportEmployees.execute(employeeListQuery.parse(req.query));
+    const batches = exportEmployees.execute(employeeExportQuery.parse(req.query));
 
     res.set({
       'Content-Type': 'text/csv; charset=utf-8',
