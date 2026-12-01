@@ -66,7 +66,7 @@ function filterClause(filters: EmployeeFilters) {
 // Group statistics cover the whole table, so search and filters never change a median (P3).
 const SCORED_EMPLOYEES = `
   WITH group_stats AS (
-    SELECT job_title, country,
+    SELECT job_title, country, count(*) AS headcount,
       percentile_cont(0.25) WITHIN GROUP (ORDER BY salary) AS p25,
       percentile_cont(0.5) WITHIN GROUP (ORDER BY salary) AS median,
       percentile_cont(0.75) WITHIN GROUP (ORDER BY salary) AS p75
@@ -82,7 +82,9 @@ const SCORED_EMPLOYEES = `
         WHEN salary * 100::float8 < median * 98 THEN 'below'
         ELSE 'at'
       END AS pay_position,
-      salary < p25 - 1.5 * (p75 - p25) OR salary > p75 + 1.5 * (p75 - p25) AS is_outlier
+      -- A group needs 5 or more people before anyone counts as an outlier (P6).
+      headcount >= 5
+        AND (salary < p25 - 1.5 * (p75 - p25) OR salary > p75 + 1.5 * (p75 - p25)) AS is_outlier
     FROM employees
     JOIN group_stats USING (job_title, country)
   )
