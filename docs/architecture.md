@@ -30,13 +30,13 @@ Build order: the API is built and deployed first (specs 00 to 07b); the web app 
 | Folder in `web/src` | Contains |
 |---|---|
 | `pages` | One component per route |
-| `components` | Our shared components (frame, top bar, error banner) |
+| `components` | Our components: the frame and top bar, shared pieces (notched panel, filter menu, error banner) and the parts of a screen (employee table, headcount bar) |
 | `components/ui` | shadcn/ui components copied into the repo (ADR-010) |
 | `api` | One function per API request. It checks the answer with Zod and throws if it is not what the API documents |
-| `styles` | `tokens.css` (design colours) and its mapping into the Tailwind theme |
-| `lib` | The class name helper shadcn/ui needs |
+| `styles` | `tokens.css` (design colours), its mapping into the Tailwind theme, and `notch.css` (the notch shapes) |
+| `lib` | Plain functions and small hooks: formatting, the People URL parameters, the fixed lists with their screen names, the query settings, the mobile check, and the class name helper shadcn/ui needs |
 
-`config.ts` reads `VITE_API_URL` when the app loads and stops there if it is wrong. Server data goes through TanStack Query; there is no other shared state. The web app declares the shapes of the answers it reads and does not import from `api/`.
+`config.ts` reads `VITE_API_URL` when the app loads and stops there if it is wrong. Server data goes through TanStack Query and what a screen shows (search, filters, sort, page) is kept in the URL; there is no other shared state. The web app declares the shapes of the answers it reads and does not import from `api/`. For the same reason it repeats the fixed lists of rules E3 to E5 (`lib/options.ts`), which it needs to read a URL.
 
 ## Layers and rules
 

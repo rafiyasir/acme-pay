@@ -1,0 +1,27 @@
+export interface Amount {
+  amount: number;
+  currency: string;
+}
+
+export function formatAmount({ amount, currency }: Amount) {
+  // Rupees are grouped in lakhs and crores (DP1).
+  const locale = currency === 'INR' ? 'en-IN' : 'en-US';
+  return `${currency} ${amount.toLocaleString(locale)}`;
+}
+
+export type PayPosition = 'above' | 'at' | 'below';
+
+export function formatDelta(position: PayPosition, percent: number) {
+  // The API decides what counts as "at median" (P4), so the percent is not checked again.
+  if (position === 'at') {
+    return 'At median';
+  }
+  // A real minus sign, as in the design, is easier to see than a hyphen.
+  const sign = position === 'above' ? '+' : '−';
+  return `${sign}${Math.round(Math.abs(percent))}%`;
+}
+
+// Headcounts, which no currency rule applies to.
+export function formatCount(count: number) {
+  return count.toLocaleString('en-US');
+}

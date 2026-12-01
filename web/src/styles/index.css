@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './notch.css';
 
 @theme inline {
   --color-ink: var(--ink);
@@ -24,11 +25,23 @@
   --color-outline: var(--outline);
   --color-glass: var(--glass);
   --color-skeleton: var(--skeleton);
+  --color-ink-soft: var(--ink-soft);
+  --color-row-line: var(--row-line);
+  --color-sand: var(--avatar-sand);
+  --color-lavender: var(--avatar-lavender);
+  --color-sort-arrow: var(--sort-arrow);
+  --color-lime-soft: var(--lime-soft);
+  --color-pager-line: var(--pager-line);
+  --color-pager-disabled: var(--pager-disabled);
 
   --font-sans: 'Outfit', system-ui, sans-serif;
 
   --radius-frame: 40px;
   --radius-card: 28px;
+  --radius-panel: 32px;
+  --radius-menu: 24px;
+  --radius-tile: 14px;
+  --shadow-menu: var(--menu-shadow);
   --radius-banner: 20px;
 }
 

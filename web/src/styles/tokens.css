@@ -29,4 +29,21 @@
   --outline: #9da39f;
   --glass: rgb(255 255 255 / 0.72);
   --skeleton: #eef1ee;
+
+  /* Taken from the mockups: the People table and its avatars */
+  --ink-soft: #3f4440;
+  --row-line: #f1f3f1;
+  --avatar-sand: #f3e3c3;
+  --avatar-lavender: #e2d9f7;
+  --sort-arrow: #8a908c;
+  /* Behind the empty state icon and ticked menu options */
+  --lime-soft: #f0f8df;
+  --stripes: repeating-linear-gradient(
+    120deg,
+    rgb(255 255 255 / 0.95) 0 2px,
+    rgb(255 255 255 / 0.15) 2px 9px
+  );
+  --menu-shadow: 0 18px 40px rgb(43 43 43 / 0.14);
+  --pager-line: #e4e8e5;
+  --pager-disabled: #a9aeaa;
 }

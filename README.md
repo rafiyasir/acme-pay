@@ -51,7 +51,7 @@ If the table already has rows, `pnpm seed:reset` stops without changing them (se
 
 The seed data is made up: salaries are illustrative, and part-time and contractor employees are paid like full-time ones, because the salary is gross annual.
 
-Check it works: open `http://localhost:5173/status`, which shows API and database "OK". The API alone answers `GET http://localhost:3000/api/health` with `{ "status": "ok", "db": "ok" }`, and Swagger UI is at `/api/docs`.
+Check it works: open `http://localhost:5173/people` to search, filter, sort and export the employees. `http://localhost:5173/status` shows API and database "OK". The API alone answers `GET http://localhost:3000/api/health` with `{ "status": "ok", "db": "ok" }`, and Swagger UI is at `/api/docs`.
 
 ## Deploying the API (Render)
 

@@ -1,0 +1,11 @@
+/* The shapes of docs/design/design-system.md, "Notch CSS". */
+
+/* The concave curve where the raised tab meets the lower panel. */
+.notch-fillet {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 32px;
+  height: 32px;
+  background: radial-gradient(circle at 100% 0%, transparent 31.5px, var(--card) 32px);
+}

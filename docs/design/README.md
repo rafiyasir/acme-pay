@@ -34,6 +34,16 @@ The mockups use a template runtime (`support.js`) that is not included, so they 
 ## Change to the mockups
 - In the employee form, Department is read-only and follows the selected job title (rule E4).
 
+## People screen, where it differs from the mockups (spec 09)
+- "Outliers only" is a checkbox at the bottom of the Pay position menu. No mockup shows a control for it.
+- The Pay position menu button reads "Apply", because there are no counts per position.
+- Only Name, Gross salary and vs median can be sorted. The other headers have no arrows.
+- Gross and net both show the currency code (rule DP2).
+- Mobile uses the same notched panel as desktop (wrapping filter pills, search box, icon-only Export), the compact list and the desktop pager. No search icon in the header, and no way to change the sort.
+- The headcount bar always shows the whole organisation.
+- The search shortcut reads `Ctrl K` on devices that are not Apple's.
+- The add button and row click arrive with spec 10.
+
 ## What the ↗ buttons do
 There is no separate record page.
 - Detail card ↗ opens the edit form.
