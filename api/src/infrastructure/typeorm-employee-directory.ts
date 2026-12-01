@@ -1,12 +1,18 @@
 import type { DataSource } from 'typeorm';
 import type {
   DirectoryRow,
+  EmployeeDirectory,
   EmployeeFilters,
   EmployeeListQuery,
 } from '../application/ports/employee-directory.js';
 import type { StoredEmployee } from '../application/ports/employee-repository.js';
 import { COUNTRY_CURRENCY, type Country } from '../domain/countries.js';
-import { TITLE_DEPARTMENT, type Department, type JobTitle } from '../domain/job-titles.js';
+import {
+  DEPARTMENTS,
+  TITLE_DEPARTMENT,
+  type Department,
+  type JobTitle,
+} from '../domain/job-titles.js';
 import { toStoredEmployee, type EmployeeRow } from './employee-schema.js';
 
 const JOB_TITLES = Object.keys(TITLE_DEPARTMENT) as JobTitle[];
@@ -122,14 +128,26 @@ function orderClause({ sort, order }: EmployeeListQuery) {
   return `ORDER BY ${columns.join(', ')}`;
 }
 
-export class TypeormEmployeeDirectory {
+export class TypeormEmployeeDirectory implements EmployeeDirectory {
   constructor(private readonly dataSource: DataSource) {}
 
   async countByFilterOption(filters: EmployeeFilters) {
-    const byCountry = await this.countBy('country', { ...filters, countries: [] });
+    // Each list applies every filter except its own.
+    const [byCountry, byTitle, byTitleForDepartments] = await Promise.all([
+      this.countBy('country', { ...filters, countries: [] }),
+      this.countBy('job_title', { ...filters, jobTitles: [] }),
+      this.countBy('job_title', { ...filters, departments: [] }),
+    ]);
+    const departmentCount = (department: Department) =>
+      titlesIn([department]).reduce(
+        (sum, title) => sum + (byTitleForDepartments.get(title) ?? 0),
+        0,
+      );
 
     return {
       countries: COUNTRIES.map((value) => ({ value, count: byCountry.get(value) ?? 0 })),
+      jobTitles: JOB_TITLES.map((value) => ({ value, count: byTitle.get(value) ?? 0 })),
+      departments: DEPARTMENTS.map((value) => ({ value, count: departmentCount(value) })),
     };
   }
 
