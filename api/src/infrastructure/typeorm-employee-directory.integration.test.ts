@@ -85,4 +85,16 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(names).toEqual([]);
   });
+
+  it('returns the first 10 employees by name and the total when nothing is asked', async () => {
+    const numbers = [12, 3, 7, 1, 11, 5, 9, 2, 10, 4, 8, 6];
+    await store(...numbers.map((n) => ({ fullName: `Person ${String(n).padStart(2, '0')}` })));
+
+    const result = await list({ pageSize: 10 });
+
+    expect(result.rows.map((row) => row.employee.fullName)).toEqual(
+      Array.from({ length: 10 }, (_, i) => `Person ${String(i + 1).padStart(2, '0')}`),
+    );
+    expect(result.total).toBe(12);
+  });
 });
