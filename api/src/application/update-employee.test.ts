@@ -130,4 +130,14 @@ describe('UpdateEmployee', () => {
 
     await expect(updating).rejects.toThrow(NotFoundError);
   });
+
+  it('raises not found when the employee is deleted before the change is saved', async () => {
+    const { repository, updateEmployee, id } = await setUp();
+    // What the repository answers when the row is gone by the time it writes.
+    repository.update = async () => false;
+
+    const updating = updateEmployee.execute(id, { fullName: 'Asha Iyer' });
+
+    await expect(updating).rejects.toThrow(NotFoundError);
+  });
 });
