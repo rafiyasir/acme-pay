@@ -1,5 +1,5 @@
 import type { DataSource } from 'typeorm';
-import type { PayGroup } from '../application/ports/pay-statistics.js';
+import type { CountryPay, PayGroup } from '../application/ports/pay-statistics.js';
 import { COUNTRIES } from '../domain/countries.js';
 import { JOB_TITLES } from '../domain/job-titles.js';
 import { MIN_BAND_HEADCOUNT, scoredEmployees } from './scored-employees.js';
@@ -24,6 +24,14 @@ const GROUPS = `
   GROUP BY country, job_title, headcount, min_salary, max_salary, median, p25, p75
 `;
 
+// float8, because pg returns a bigint sum as text. It holds whole numbers exactly far beyond any payroll.
+const COUNTRY_FIGURES = `
+  SELECT country, count(*)::int AS headcount, sum(salary)::float8 AS "totalPayroll"
+  FROM employees
+  GROUP BY country
+  ORDER BY array_position($1::text[], country)
+`;
+
 export class TypeormPayStatistics {
   constructor(private readonly dataSource: DataSource) {}
 
@@ -33,6 +41,7 @@ export class TypeormPayStatistics {
        ORDER BY array_position($1::text[], country), array_position($2::text[], job_title)`,
       [COUNTRIES, JOB_TITLES],
     );
-    return { countries: [], groups };
+    const countries: CountryPay[] = await this.dataSource.query(COUNTRY_FIGURES, [COUNTRIES]);
+    return { countries, groups };
   }
 }
