@@ -47,4 +47,16 @@ describe('UpdateEmployee', () => {
 
     expect(updated.employee.department).toBe('Product');
   });
+
+  it('saves a new country with its new salary and currency', async () => {
+    const { repository, updateEmployee, id } = await setUp();
+
+    await updateEmployee.execute(id, { country: 'US', salary: 120_000 });
+
+    const saved = await repository.findById(id);
+    expect(saved?.employee).toMatchObject({
+      country: 'US',
+      salary: { amount: 120_000, currency: 'USD' },
+    });
+  });
 });
