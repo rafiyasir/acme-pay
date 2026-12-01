@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { App } from './app';
@@ -29,5 +30,13 @@ describe('app shell', () => {
 
     expect(screen.getByRole('link', { name: 'Pay bands' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'People' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('shows the page titled "Pay bands" when Pay bands is chosen', async () => {
+    renderApp('/people');
+
+    await userEvent.click(screen.getByRole('link', { name: 'Pay bands' }));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Pay bands' })).toBeInTheDocument();
   });
 });
