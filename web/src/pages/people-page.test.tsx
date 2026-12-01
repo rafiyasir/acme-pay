@@ -320,4 +320,18 @@ describe('people filters', () => {
     expect(address()).toHaveTextContent(/\/people\?country=IN&country=US&sort=salary$/);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  it('changes nothing when the menu is closed without applying', async () => {
+    const user = renderApp('/people?country=IN&page=1');
+    await user.click(screen.getByRole('button', { name: /^Country/ }));
+    await user.click(await screen.findByRole('checkbox', { name: /Germany/ }));
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(address()).toHaveTextContent('/people?country=IN&page=1');
+    await user.click(screen.getByRole('button', { name: /^Country/ }));
+    expect(await screen.findByRole('checkbox', { name: /Germany/ })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /India/ })).toBeChecked();
+  });
 });
