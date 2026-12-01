@@ -246,4 +246,10 @@ describe('TypeormPayStatistics', () => {
 
     expect(found).toBeNull();
   });
+
+  it('returns empty country and group lists when there are no employees', async () => {
+    const bands = await statistics.payBands();
+
+    expect(bands).toEqual({ countries: [], groups: [] });
+  });
 });
