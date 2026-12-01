@@ -360,4 +360,19 @@ describe('people filters', () => {
 
     expect(address()).toHaveTextContent(`/people?${query}`);
   });
+
+  it('applies pay positions with "Apply", without counts', async () => {
+    const user = renderApp();
+    await user.click(screen.getByRole('button', { name: /^Pay position/ }));
+    const menu = screen.getByRole('dialog', { name: 'Filter by pay position' });
+
+    expect(optionNames().slice(0, 3)).toEqual(['Above median', 'At median', 'Below median']);
+    expect(within(menu).queryByRole('searchbox')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Below median' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Above median' }));
+    await user.click(within(menu).getByRole('button', { name: 'Apply' }));
+
+    expect(address()).toHaveTextContent('/people?position=above&position=below');
+  });
 });
