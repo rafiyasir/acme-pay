@@ -1,8 +1,10 @@
-import { Employee } from '../../domain/employee.js';
+import { Employee, type EmployeeInput } from '../../domain/employee.js';
 import { createRandom } from './random.js';
 
 const EMPLOYEE_COUNT = 10_000;
 const RANDOM_SEED = 20261130;
+// A fixed "today", so the same hire dates are valid on every run.
+const REFERENCE_DATE = '2026-11-30';
 
 // A version 4 UUID built from the seeded generator. The API rejects ids in any other shape.
 function randomUuid(random: () => number) {
@@ -14,8 +16,7 @@ function randomUuid(random: () => number) {
 }
 
 function generateEmployee(random: () => number) {
-  // Employee.create would give a random id, so a seeded employee is restored with its own (SD1).
-  return Employee.restore(randomUuid(random), {
+  const input: EmployeeInput = {
     fullName: 'Asha Rao',
     email: 'asha.rao@acme.example',
     jobTitle: 'Software Engineer',
@@ -23,6 +24,15 @@ function generateEmployee(random: () => number) {
     employmentType: 'full-time',
     hireDate: '2024-03-14',
     salary: 1_800_000,
+  };
+
+  // create checks every business rule but picks a random id, so it only validates here.
+  // The employee that is kept is restored with a seeded id (SD1).
+  const checked = Employee.create(input, REFERENCE_DATE);
+  return Employee.restore(randomUuid(random), {
+    ...input,
+    fullName: checked.fullName,
+    email: checked.email,
   });
 }
 
