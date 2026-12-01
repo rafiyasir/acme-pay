@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Navigate } from 'react-router';
 import { fetchEmployees } from '@/api/employees';
-import { EmptyResults } from '@/components/empty-results';
 import { EmployeeTable } from '@/components/employee-table';
+import { EmptyResults } from '@/components/empty-results';
+import { ErrorBanner } from '@/components/error-banner';
 import { PageTitle } from '@/components/page-title';
 import { Pager } from '@/components/pager';
 import { TableSkeleton } from '@/components/table-skeleton';
 import { NO_FILTERS, writePeopleParams } from '@/lib/people-params';
+import { NO_AUTO_RETRY } from '@/lib/query-options';
 import { usePeopleParams } from '@/lib/use-people-params';
 
 export function PeoplePage() {
@@ -15,6 +17,7 @@ export function PeoplePage() {
   const list = useQuery({
     queryKey: ['employees', params],
     queryFn: () => fetchEmployees(params),
+    ...NO_AUTO_RETRY,
   });
 
   // A page past the end has no employees, for example after some were deleted.
@@ -29,6 +32,15 @@ export function PeoplePage() {
       <PageTitle>People</PageTitle>
       <div className="rounded-[26px] bg-surface px-[18px] pt-2.5 pb-3.5">
         {list.isPending && <TableSkeleton />}
+        {list.isError && (
+          <div className="py-2">
+            <ErrorBanner
+              title="Could not load employees"
+              message="The server did not respond. Your filters are kept."
+              onRetry={() => list.refetch()}
+            />
+          </div>
+        )}
         {list.data?.total === 0 && <EmptyResults params={params} onClear={() => change(NO_FILTERS)} />}
         {list.data && list.data.total > 0 && (
           <>

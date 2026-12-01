@@ -3,6 +3,7 @@ import { DatabaseDownError, fetchHealth } from '@/api/health';
 import { ErrorBanner } from '@/components/error-banner';
 import { PageTitle } from '@/components/page-title';
 import { Skeleton } from '@/components/ui/skeleton';
+import { NO_AUTO_RETRY } from '@/lib/query-options';
 
 const rows = ['API', 'Database'];
 
@@ -23,12 +24,7 @@ function HealthResult() {
     queryFn: fetchHealth,
     // An old "OK" says nothing about now, so the answer is dropped when the page is left.
     gcTime: 0,
-    // "Try again" is the only retry.
-    retry: false,
-    refetchOnWindowFocus: false,
-    // Without this, a browser that is offline never sends the request and the skeleton stays.
-    // It also stops a retry when the browser reconnects.
-    networkMode: 'always',
+    ...NO_AUTO_RETRY,
   });
 
   if (health.isSuccess) {
