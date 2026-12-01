@@ -594,4 +594,10 @@ describe('TypeormEmployeeDirectory', () => {
 
     expect(exported.map((row) => row.groupMedian)).toEqual([200_000]);
   });
+
+  it('exports no batch at all when nobody matches', async () => {
+    await store({ fullName: 'Asha Rao' });
+
+    expect(await exportBatches({ search: 'nobody' })).toEqual([]);
+  });
 });
