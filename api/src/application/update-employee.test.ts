@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryEmployeeRepository } from '../../test/in-memory-employee-repository.js';
 import { Employee, type EmployeeInput } from '../domain/employee.js';
-import { ConflictError } from '../domain/errors.js';
+import { ConflictError, NotFoundError } from '../domain/errors.js';
 import type { Clock } from './ports/clock.js';
 import { UpdateEmployee } from './update-employee.js';
 
@@ -119,5 +119,15 @@ describe('UpdateEmployee', () => {
     const updated = await updateEmployee.execute(id, { email: 'Asha.Rao@ACME.example' });
 
     expect(updated.employee.email).toBe('asha.rao@acme.example');
+  });
+
+  it('raises not found for an unknown id', async () => {
+    const { updateEmployee } = await setUp();
+
+    const updating = updateEmployee.execute('0b8f6c1e-6a53-4d8e-9a51-3f4d2f0c9b11', {
+      fullName: 'Asha Iyer',
+    });
+
+    await expect(updating).rejects.toThrow(NotFoundError);
   });
 });
