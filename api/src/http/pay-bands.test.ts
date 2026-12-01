@@ -56,4 +56,25 @@ describe('GET /api/pay-bands', () => {
       ],
     });
   });
+
+  it('rounds average, median, P25 and P75 half up', async () => {
+    const group = payGroup({ average: 100.5, median: 101.5, p25: 90.5, p75: 110.5 });
+    const country = countryPay({ average: 100.5, median: 101.5 });
+    const bands = { countries: [country], groups: [group] };
+
+    const response = await request(appWith(new InMemoryPayStatistics({ bands }))).get(
+      '/api/pay-bands',
+    );
+
+    expect(response.body.countries[0]).toMatchObject({
+      average: { amount: 101 },
+      median: { amount: 102 },
+    });
+    expect(response.body.groups[0]).toMatchObject({
+      average: { amount: 101 },
+      median: { amount: 102 },
+      p25: { amount: 91 },
+      p75: { amount: 111 },
+    });
+  });
 });
