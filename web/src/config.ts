@@ -9,5 +9,6 @@ export function readConfig(env: Record<string, unknown>) {
   if (!result.success) {
     throw new Error(`Invalid web configuration:\n${z.prettifyError(result.error)}`);
   }
-  return { apiUrl: result.data.VITE_API_URL };
+  // Request paths start with a slash, so a trailing one here would double it.
+  return { apiUrl: result.data.VITE_API_URL.replace(/\/+$/, '') };
 }
