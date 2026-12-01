@@ -153,4 +153,14 @@ describe('TypeormEmployeeRepository', () => {
 
     expect(deleted).toBe(false);
   });
+
+  it('does not reuse the code of a deleted employee', async () => {
+    const asha = newEmployee();
+    await repository.add(asha);
+    await repository.delete(asha.id);
+
+    const added = await repository.add(newEmployee());
+
+    expect(added.code).toBe('EMP-00002');
+  });
 });
