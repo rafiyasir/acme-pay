@@ -258,4 +258,21 @@ describe('TypeormPayStatistics', () => {
 
     expect(bands).toEqual({ countries: [], groups: [] });
   });
+
+  it('finds a group of 4 with no band and no outliers', async () => {
+    await store(...group([100_000, 100_000, 100_000, 500_000]));
+
+    const found = await statistics.findGroup('IN', 'Software Engineer');
+
+    expect(found).toMatchObject({
+      headcount: 4,
+      median: 100_000,
+      p25: null,
+      p75: null,
+      whiskerLow: null,
+      whiskerHigh: null,
+      outlierCount: null,
+      outliers: [],
+    });
+  });
 });
