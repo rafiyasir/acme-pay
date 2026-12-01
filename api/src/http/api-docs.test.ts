@@ -50,6 +50,19 @@ describe('API docs', () => {
   });
 });
 
+describe('API docs for changing employees', () => {
+  it('lists updating and deleting an employee with their responses', async () => {
+    const response = await request(buildTestApp()).get('/api/docs.json');
+    const { patch, delete: remove } = response.body.paths['/api/employees/{id}'];
+
+    expect(Object.keys(patch.responses)).toEqual(['200', '400', '404', '409']);
+    expect(Object.keys(remove.responses)).toEqual(['204', '400', '404']);
+    const body = patch.requestBody.content['application/json'].schema;
+    expect(Object.keys(body.properties)).toContain('salary');
+    expect(body.required ?? []).toEqual([]);
+  });
+});
+
 describe('API docs for the reference data', () => {
   it('lists the allowed job titles', async () => {
     const response = await request(buildTestApp()).get('/api/docs.json');
