@@ -14,24 +14,32 @@ interface FilterMenuProps {
   label: string;
   searchLabel: string;
   options: FilterOption[];
+  onApply: (values: string[]) => void;
 }
 
-export function FilterMenu({ label, ...menu }: FilterMenuProps) {
+export function FilterMenu({ label, onApply, ...menu }: FilterMenuProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  function apply(values: string[]) {
+    onApply(values);
+    setIsOpen(false);
+  }
+
   return (
-    <Popover>
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger className="flex min-h-11 items-center gap-2 rounded-full bg-surface px-4">
         {label}
         <ChevronDown aria-hidden="true" size={16} strokeWidth={1.7} />
       </PopoverTrigger>
       <PopoverContent aria-label={`Filter by ${label.toLowerCase()}`}>
-        <MenuBody {...menu} />
+        <MenuBody {...menu} onApply={apply} />
       </PopoverContent>
     </Popover>
   );
 }
 
 // Mounted only while the menu is open, so its search and ticks start afresh each time.
-function MenuBody({ searchLabel, options }: Omit<FilterMenuProps, 'label'>) {
+function MenuBody({ searchLabel, options, onApply }: Omit<FilterMenuProps, 'label'>) {
   const [search, setSearch] = useState('');
   const [ticked, setTicked] = useState<string[]>([]);
 
@@ -72,7 +80,14 @@ function MenuBody({ searchLabel, options }: Omit<FilterMenuProps, 'label'>) {
         />
       ))}
       <div className="mt-1 flex shrink-0 justify-end gap-2 border-t border-row-line px-1 pt-2 pb-0.5">
-        <button type="button" className="min-h-11 rounded-full bg-lime px-[22px] font-medium">
+        <button
+          type="button"
+          // In the order of the menu, so the same ticks always give the same URL.
+          onClick={() =>
+            onApply(options.map((o) => o.value).filter((value) => ticked.includes(value)))
+          }
+          className="min-h-11 rounded-full bg-lime px-[22px] font-medium"
+        >
           Show {formatCount(people)} people
         </button>
       </div>

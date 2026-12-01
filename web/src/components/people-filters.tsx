@@ -5,7 +5,7 @@ import { usePeopleParams } from '@/lib/use-people-params';
 import { FilterMenu } from './filter-menu';
 
 export function PeopleFilters() {
-  const [params] = usePeopleParams();
+  const [params, change] = usePeopleParams();
   const options = useFilterOptions(filtersOf(params));
 
   const countries = options.data?.countries.map(({ value, count }) => ({
@@ -14,5 +14,12 @@ export function PeopleFilters() {
     count,
   }));
 
-  return <FilterMenu label="Country" searchLabel="Search countries" options={countries ?? []} />;
+  return (
+    <FilterMenu
+      label="Country"
+      searchLabel="Search countries"
+      options={countries ?? []}
+      onApply={(country) => change({ country })}
+    />
+  );
 }
