@@ -104,7 +104,8 @@ describe('API docs for one employee', () => {
         'groupMax',
       ]),
     );
-    expect(schema.properties.deduction.anyOf).toContainEqual({ type: 'null' });
+    // OpenAPI 3.1 writes a nullable object as two types.
+    expect(schema.properties.deduction.type).toEqual(['object', 'null']);
   });
 });
 
