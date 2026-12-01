@@ -86,4 +86,12 @@ describe('generateEmployees', () => {
       expect(Math.abs(ratio - 1), `${jobTitle} in ${country}`).toBeLessThanOrEqual(0.1);
     }
   });
+
+  it('varies the salaries within every pair', () => {
+    for (const { country, jobTitle, salaries } of pairs) {
+      const spread = percentile(salaries, 0.75) - percentile(salaries, 0.25);
+
+      expect(spread, `${jobTitle} in ${country}`).toBeGreaterThan(0);
+    }
+  });
 });
