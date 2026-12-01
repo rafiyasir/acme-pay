@@ -49,6 +49,17 @@ function randomHireDate(random: () => number) {
   return new Date(day).toISOString().slice(0, 10);
 }
 
+function randomBetween(low: number, high: number, random: () => number) {
+  return low + random() * (high - low);
+}
+
+// Up to 20% either side of the base salary, rounded to a whole thousand.
+function randomSalary(base: number, random: () => number) {
+  const factor = randomBetween(0.8, 1.2, random);
+
+  return Math.round((base * factor) / 1000) * 1000;
+}
+
 // The second Asha Rao becomes asha.rao2, so emails stay unique (E2, SD3).
 function nextEmail(fullName: string, timesUsed: Map<string, number>) {
   const name = fullName.toLowerCase().replace(' ', '.');
@@ -70,7 +81,7 @@ function generateEmployee(random: () => number, timesUsed: Map<string, number>) 
     country,
     employmentType: pickByShare(EMPLOYMENT_TYPE_SHARES, random),
     hireDate: randomHireDate(random),
-    salary: BASE_SALARY[country][jobTitle],
+    salary: randomSalary(BASE_SALARY[country][jobTitle], random),
   };
 
   // create checks every business rule but picks a random id, so it only validates here.
