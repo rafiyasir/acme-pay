@@ -1,6 +1,6 @@
 interface ErrorBannerProps {
   message: string;
-  onRetry?: () => void;
+  onRetry: () => void;
 }
 
 export function ErrorBanner({ message, onRetry }: ErrorBannerProps) {

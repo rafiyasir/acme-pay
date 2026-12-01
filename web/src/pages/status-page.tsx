@@ -37,7 +37,7 @@ function HealthResult() {
       health.error instanceof DatabaseDownError
         ? 'The database is not responding.'
         : 'The server did not respond.';
-    return <ErrorBanner message={message} />;
+    return <ErrorBanner message={message} onRetry={() => health.refetch()} />;
   }
   return (
     <>
