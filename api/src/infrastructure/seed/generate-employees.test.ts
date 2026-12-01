@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { Employee } from '../../domain/employee.js';
 import { generateEmployees } from './generate-employees.js';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -20,5 +21,13 @@ describe('generateEmployees', () => {
 
     expect(ids.every((id) => UUID_V4.test(id))).toBe(true);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('generates only employees that pass the domain checks on the reference date', () => {
+    for (const employee of employees) {
+      const input = { ...employee, salary: employee.salary.amount };
+
+      expect(() => Employee.create(input, '2026-11-30')).not.toThrow();
+    }
   });
 });
