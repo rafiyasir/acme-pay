@@ -318,4 +318,17 @@ describe('TypeormEmployeeDirectory', () => {
       80_000, 1_500_000, 900_000, 100_000, 50_000,
     ]);
   });
+
+  it('sorts by the difference from the median across groups', async () => {
+    await store(
+      ...group([800_000, 1_000_000, 1_300_000]),
+      ...group([90_000, 100_000, 110_000], { country: 'US' }),
+    );
+
+    const ascending = await list({ sort: 'vsMedian', order: 'asc' });
+    const descending = await list({ sort: 'vsMedian', order: 'desc' });
+
+    expect(ascending.rows.map((row) => row.vsMedianPercent)).toEqual([-20, -10, 0, 0, 10, 30]);
+    expect(descending.rows.map((row) => row.vsMedianPercent)).toEqual([30, 10, 0, 0, -10, -20]);
+  });
 });
