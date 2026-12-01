@@ -85,6 +85,29 @@ describe('API docs for changing employees', () => {
   });
 });
 
+describe('API docs for one employee', () => {
+  it('shows the net pay and group fields, with a deduction that can be null', async () => {
+    const response = await request(buildTestApp()).get('/api/docs.json');
+    const { schema } =
+      response.body.paths['/api/employees/{id}'].get.responses['200'].content['application/json'];
+
+    expect(Object.keys(schema.properties)).toEqual(
+      expect.arrayContaining([
+        'netSalary',
+        'netMonthlySalary',
+        'deduction',
+        'groupMedian',
+        'vsMedianPercent',
+        'payPosition',
+        'groupHeadcount',
+        'groupMin',
+        'groupMax',
+      ]),
+    );
+    expect(schema.properties.deduction.anyOf).toContainEqual({ type: 'null' });
+  });
+});
+
 describe('API docs for the reference data', () => {
   it('lists the allowed job titles', async () => {
     const response = await request(buildTestApp()).get('/api/docs.json');
