@@ -16,7 +16,8 @@ function titlesIn(departments: Department[]) {
 // hire_date is read as text, so pg does not turn it into a Date in local time.
 const EMPLOYEE_COLUMNS = `
   id, code, full_name AS "fullName", email, job_title AS "jobTitle", country,
-  employment_type AS "employmentType", hire_date::text AS "hireDate", salary
+  employment_type AS "employmentType", hire_date::text AS "hireDate", salary,
+  median AS "groupMedian", round((vs_median * 100)::numeric, 1)::float8 AS "vsMedianPercent"
 `;
 
 // In a LIKE pattern %, _ and \ have a special meaning. A backslash in front makes them ordinary.
@@ -51,22 +52,44 @@ function filterClause(filters: EmployeeFilters) {
   return { where, params };
 }
 
+// Group statistics cover the whole table, so search and filters never change a median (P3).
+const SCORED_EMPLOYEES = `
+  WITH group_stats AS (
+    SELECT job_title, country,
+      percentile_cont(0.5) WITHIN GROUP (ORDER BY salary) AS median
+    FROM employees
+    GROUP BY job_title, country
+  ),
+  scored AS (
+    SELECT employees.*, median, (salary - median) / median AS vs_median
+    FROM employees
+    JOIN group_stats USING (job_title, country)
+  )
+`;
+
+type ScoredRow = EmployeeRow & { groupMedian: number; vsMedianPercent: number };
+
+function toDirectoryRow({ groupMedian, vsMedianPercent, ...employeeRow }: ScoredRow) {
+  return { ...toStoredEmployee(employeeRow), groupMedian, vsMedianPercent };
+}
+
 export class TypeormEmployeeDirectory {
   constructor(private readonly dataSource: DataSource) {}
 
   async list(query: EmployeeListQuery) {
     const { where, params } = filterClause(query);
     const [{ total }] = await this.dataSource.query(
-      `SELECT count(*)::int AS total FROM employees ${where}`,
+      `${SCORED_EMPLOYEES} SELECT count(*)::int AS total FROM scored ${where}`,
       params,
     );
-    const rows: EmployeeRow[] = await this.dataSource.query(
-      `SELECT ${EMPLOYEE_COLUMNS} FROM employees ${where}
+    const rows: ScoredRow[] = await this.dataSource.query(
+      `${SCORED_EMPLOYEES}
+       SELECT ${EMPLOYEE_COLUMNS} FROM scored ${where}
        ORDER BY full_name, code
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, query.pageSize, (query.page - 1) * query.pageSize],
     );
 
-    return { rows: rows.map(toStoredEmployee), total: total as number };
+    return { rows: rows.map(toDirectoryRow), total: total as number };
   }
 }
