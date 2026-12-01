@@ -21,6 +21,8 @@ function HealthResult() {
   const health = useQuery({
     queryKey: ['health'],
     queryFn: fetchHealth,
+    // An old "OK" says nothing about now, so the answer is dropped when the page is left.
+    gcTime: 0,
     // "Try again" is the only retry.
     retry: false,
     refetchOnWindowFocus: false,
