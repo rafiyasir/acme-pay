@@ -5,6 +5,7 @@ import type {
   EmployeeListQuery,
 } from '../application/ports/employee-directory.js';
 import type { StoredEmployee } from '../application/ports/employee-repository.js';
+import { COUNTRY_CURRENCY, type Country } from '../domain/countries.js';
 import { TITLE_DEPARTMENT, type Department, type JobTitle } from '../domain/job-titles.js';
 import { toStoredEmployee, type EmployeeRow } from './employee-schema.js';
 
@@ -100,14 +101,25 @@ function toDirectoryRow(row: ScoredRow): DirectoryRow {
 const SORT_COLUMNS: Record<EmployeeListQuery['sort'], string> = {
   name: 'lower(full_name)',
   hireDate: 'hire_date',
-  salary: 'full_name',
+  salary: 'salary',
   vsMedian: 'full_name',
 };
 
-// The code breaks ties, so a row never appears on two pages.
+const COUNTRIES = Object.keys(COUNTRY_CURRENCY) as Country[];
+const COUNTRIES_BY_CURRENCY = COUNTRIES.toSorted((a, b) =>
+  COUNTRY_CURRENCY[a].localeCompare(COUNTRY_CURRENCY[b]),
+);
+
 function orderClause({ sort, order }: EmployeeListQuery) {
   const direction = order === 'desc' ? 'DESC' : 'ASC';
-  return `ORDER BY ${SORT_COLUMNS[sort]} ${direction}, code`;
+  // The code breaks ties, so a row never appears on two pages.
+  const columns = [`${SORT_COLUMNS[sort]} ${direction}`, 'code'];
+
+  // Amounts in different currencies are not comparable (S6), so each currency stays together.
+  if (sort === 'salary') {
+    columns.unshift(`array_position('{${COUNTRIES_BY_CURRENCY.join(',')}}'::text[], country)`);
+  }
+  return `ORDER BY ${columns.join(', ')}`;
 }
 
 export class TypeormEmployeeDirectory {
