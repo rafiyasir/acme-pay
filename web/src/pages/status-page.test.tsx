@@ -1,8 +1,13 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import {
+  focusManager,
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../app';
 
 const fakeFetch = vi.fn<typeof fetch>();
@@ -32,6 +37,12 @@ describe('status page', () => {
   beforeEach(() => {
     fakeFetch.mockReset();
     vi.stubGlobal('fetch', fakeFetch);
+  });
+
+  // Both are shared by every query client, so put them back for the next test.
+  afterEach(() => {
+    onlineManager.setOnline(true);
+    focusManager.setFocused(undefined);
   });
 
   it('shows a loading skeleton while the health request is pending', () => {
@@ -126,5 +137,39 @@ describe('status page', () => {
 
     expect(screen.getByRole('status', { name: 'Loading status' })).toBeInTheDocument();
     expect(screen.queryByText('Database')).not.toBeInTheDocument();
+  });
+
+  it('says the server did not respond when the browser is offline', async () => {
+    onlineManager.setOnline(false);
+    fakeFetch.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    renderStatusPage();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The server did not respond.');
+  });
+
+  it.each([
+    [
+      'the window gets focus again',
+      () => {
+        focusManager.setFocused(false);
+        focusManager.setFocused(true);
+      },
+    ],
+    [
+      'the browser reconnects',
+      () => {
+        onlineManager.setOnline(false);
+        onlineManager.setOnline(true);
+      },
+    ],
+  ])('does not retry on its own when %s', async (_case, comeBack) => {
+    fakeFetch.mockRejectedValue(new TypeError('Failed to fetch'));
+    renderStatusPage();
+    await screen.findByRole('alert');
+
+    await act(async () => comeBack());
+
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
   });
 });
