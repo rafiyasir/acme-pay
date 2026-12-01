@@ -94,4 +94,11 @@ describe('GET /api/pay-bands', () => {
 
     expect(response.body.groups[0]).toMatchObject({ headcount: 4, ...noBand });
   });
+
+  it('returns 400 naming any parameter', async () => {
+    const response = await request(buildTestApp()).get('/api/pay-bands?country=IN');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toMatchObject([{ field: 'country' }]);
+  });
 });
