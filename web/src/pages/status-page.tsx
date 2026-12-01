@@ -9,6 +9,7 @@ export function StatusPage() {
       <PageTitle>Status</PageTitle>
       <div className="max-w-md">
         <StatusSkeleton />
+        <p className="mt-3 text-muted">The server can take about a minute to wake up.</p>
       </div>
     </>
   );
