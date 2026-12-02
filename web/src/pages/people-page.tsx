@@ -1,5 +1,6 @@
-import { Plus } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { AddEmployeeButton } from '@/components/add-employee-button';
+import { CountLine } from '@/components/count-line';
 import { DetailCard } from '@/components/detail-card';
 import { EmployeeResults } from '@/components/employee-results';
 import { ExportLink } from '@/components/export-link';
@@ -36,44 +37,70 @@ export function PeoplePage() {
     latestPanel.current = panel;
   });
 
+  const searchBox = (
+    <SearchBox value={params.search} onSearch={(search) => change({ search }, { replace: true })} />
+  );
+  const employees = (
+    <div className="rounded-[26px] bg-surface px-[18px] pt-2.5 pb-3.5">
+      <EmployeeResults />
+    </div>
+  );
+
   return (
     <>
-      <PageTitle>People</PageTitle>
-      <HeadcountBar />
+      {isMobile ? (
+        <div className="flex flex-col gap-1">
+          <PageTitle>People</PageTitle>
+          <CountLine />
+        </div>
+      ) : (
+        <>
+          <PageTitle>People</PageTitle>
+          <HeadcountBar />
+        </>
+      )}
       {/* The card sits beside the table on a wide screen and under it on a narrow one. */}
       {/* On a phone the card and the form are sheets, so their wrapper stays empty and hidden. */}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1">
-          <NotchedPanel
-            label="Employees"
-            actions={
-              <>
-                <button
-                  type="button"
-                  data-add-employee
-                  aria-label="Add employee"
-                  onClick={() => panel.openForm('add')}
-                  className="flex size-12 items-center justify-center rounded-full bg-glass"
+          {isMobile ? (
+            <div className="flex flex-col gap-3">
+              {searchBox}
+              {/* The row scrolls sideways, and the fade says there is more. */}
+              <div data-fade="right" className="relative">
+                <div
+                  role="group"
+                  aria-label="Filters"
+                  className="flex gap-2 overflow-x-auto pr-10 [scrollbar-width:none]"
                 >
-                  <Plus aria-hidden="true" size={20} />
-                </button>
-                <ExportLink />
-              </>
-            }
-            tab={
-              <>
-                <PeopleFilters />
-                <SearchBox
-                  value={params.search}
-                  onSearch={(search) => change({ search }, { replace: true })}
+                  <PeopleFilters />
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-linear-to-l from-[#e8f5dd] to-transparent"
                 />
-              </>
-            }
-          >
-            <div className="rounded-[26px] bg-surface px-[18px] pt-2.5 pb-3.5">
-              <EmployeeResults />
+              </div>
+              {employees}
             </div>
-          </NotchedPanel>
+          ) : (
+            <NotchedPanel
+              label="Employees"
+              actions={
+                <>
+                  <AddEmployeeButton />
+                  <ExportLink />
+                </>
+              }
+              tab={
+                <>
+                  <PeopleFilters />
+                  {searchBox}
+                </>
+              }
+            >
+              {employees}
+            </NotchedPanel>
+          )}
         </div>
         {panel.form && (
           <div className="empty:hidden lg:w-[460px] lg:shrink-0">

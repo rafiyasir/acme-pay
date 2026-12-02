@@ -14,8 +14,8 @@ export function ExportLink() {
       href={exportUrl(params)}
       aria-label={isMobile ? 'Export' : undefined}
       className={cn(
-        'flex min-h-12 items-center justify-center gap-2 rounded-full bg-glass',
-        isMobile ? 'min-w-12' : 'px-[18px]',
+        'flex items-center justify-center gap-2 rounded-full bg-glass',
+        isMobile ? 'size-11' : 'min-h-12 px-[18px]',
       )}
     >
       <Upload aria-hidden="true" size={17} strokeWidth={1.7} />

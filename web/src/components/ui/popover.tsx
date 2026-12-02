@@ -15,9 +15,9 @@ export function PopoverContent({
       <PopoverPrimitive.Content
         align="start"
         sideOffset={8}
-        collisionPadding={12}
+        collisionPadding={16}
         className={cn(
-          'z-50 flex max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-24px)] flex-col gap-1 overflow-y-auto rounded-menu bg-surface p-2.5 shadow-menu',
+          'z-50 flex max-h-(--radix-popover-content-available-height) w-[calc(100vw-32px)] sm:w-80 flex-col gap-1 overflow-y-auto rounded-menu bg-surface p-2.5 shadow-menu',
           className,
         )}
         {...props}
