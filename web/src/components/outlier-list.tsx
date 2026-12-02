@@ -120,18 +120,25 @@ function Outliers({
                     outlier.payPosition === 'above' ? 'bg-amber-soft' : 'bg-sky'
                   }`}
                 />
-                <Avatar name={outlier.fullName} code={outlier.code} className="size-[34px]" />
+                {/* The phone sheet is narrow: it keeps the name, the salary and the pill. */}
+                {!plain && (
+                  <Avatar name={outlier.fullName} code={outlier.code} className="size-[34px]" />
+                )}
                 <div className="flex min-w-0 flex-1 flex-col">
                   <Link to={`/people?employee=${outlier.id}`} className="truncate no-underline">
                     {outlier.fullName}
                   </Link>
-                  <GapToMedian outlier={outlier} median={group.median} />
+                  {!plain && <GapToMedian outlier={outlier} median={group.median} />}
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   <span className="shrink-0 text-[13.5px] whitespace-nowrap">
                     {formatAmount(outlier.salary)}
                   </span>
-                  <DeltaPill position={outlier.payPosition} percent={outlier.vsMedianPercent} />
+                  <DeltaPill
+                    position={outlier.payPosition}
+                    percent={outlier.vsMedianPercent}
+                    className={plain ? 'min-w-0 px-2.5 py-0.5 text-[12px]' : undefined}
+                  />
                 </div>
               </li>
             ))}

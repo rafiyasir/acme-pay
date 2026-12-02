@@ -7,12 +7,21 @@ const looks: Record<PayPosition, string> = {
   below: 'bg-sky text-sky-ink',
 };
 
-export function DeltaPill({ position, percent }: { position: PayPosition; percent: number }) {
+export function DeltaPill({
+  position,
+  percent,
+  className,
+}: {
+  position: PayPosition;
+  percent: number;
+  className?: string;
+}) {
   return (
     <span
       className={cn(
         'inline-block min-w-[72px] rounded-full px-3 py-[7px] text-center text-[13px] font-medium whitespace-nowrap',
         looks[position],
+        className,
       )}
     >
       {formatDelta(position, percent)}
