@@ -1,5 +1,5 @@
 import { User } from 'lucide-react';
-import { NavLink } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { cn } from '@/lib/utils';
 import { SearchPill } from './search-pill';
 
@@ -11,9 +11,12 @@ const pages = [
 export function TopBar() {
   return (
     <header className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-      <div className="flex min-h-[42px] items-center rounded-full border-[1.5px] border-outline px-4 text-[19px] font-light tracking-[-0.01em] sm:min-h-[52px] sm:px-[22px] sm:text-[26px]">
+      <Link
+        to="/people"
+        className="flex min-h-[42px] items-center rounded-full border-[1.5px] border-outline px-4 text-[19px] font-light tracking-[-0.01em] focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none sm:min-h-[52px] sm:px-[22px] sm:text-[26px]"
+      >
         acme pay
-      </div>
+      </Link>
       <div className="flex items-center gap-2">
         <nav aria-label="Primary" className="flex gap-1 rounded-full bg-glass p-[5px]">
           {pages.map((page) => (
