@@ -56,7 +56,7 @@ The mockups use a template runtime (`support.js`) that is not included, so they 
 
 ## What the ↗ buttons do
 There is no separate record page.
-- Detail card ↗ opens the edit form.
+- Detail card: the notch button is a pencil, not ↗, and opens the edit form (spec 10, decision 15). An arrow suggests going elsewhere, and the Edit button does the same.
 - Pay bands drill-down card ↗ opens People filtered to that job title and country.
 - Pay bands outliers card ↗ opens People filtered to that job title and country, outliers only (P5).
 

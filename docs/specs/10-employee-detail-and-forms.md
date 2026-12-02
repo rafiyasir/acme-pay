@@ -164,3 +164,4 @@ Accessibility
 12. The deduction line shows the currency code (`− INR 1,84,000`), as DP2 asks, although the mockup shows the bare number.
 13. Native `<select>` elements for job title and country instead of a shadcn `Select`. They work on every phone and by keyboard, and the mockup draws them as plain boxes.
 14. A toast takes the pointer back (`pointer-events: auto`), because an open dialog switches the pointer off for the rest of the page and "Retry" must work while the delete dialog is open.
+15. The notch button on the detail card shows a pencil instead of ↗. The arrow suggests leaving the screen, while the button opens the edit form like the Edit button.

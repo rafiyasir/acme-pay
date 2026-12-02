@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowUpRight } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { ApiError, type EmployeeDetail } from '@/api/employees';
 import { formatAmount, formatDeduction, formatDelta, positionWord } from '@/lib/format';
@@ -43,7 +43,7 @@ export function DetailCard({ id, onClose, onEdit }: DetailCardProps) {
               onClick={onEdit}
               className="flex size-12 items-center justify-center rounded-full bg-lime text-ink"
             >
-              <ArrowUpRight aria-hidden="true" size={20} />
+              <Pencil aria-hidden="true" size={20} />
             </button>
           )
         }
