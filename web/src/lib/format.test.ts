@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatAmount, formatCompact, formatDeduction, formatDelta, positionWord } from './format';
+import {
+  formatAmount,
+  formatCompact,
+  formatDeduction,
+  formatDelta,
+  formatPeople,
+  positionWord,
+} from './format';
 
 describe('formatAmount', () => {
   it('writes an INR amount with Indian digit grouping and its code', () => {
@@ -68,5 +75,15 @@ describe('formatCompact', () => {
 
   it('writes other currencies in thousands, rounded (DP3)', () => {
     expect(formatCompact({ amount: 134_600, currency: 'USD' })).toBe('135k');
+  });
+});
+
+describe('formatPeople', () => {
+  it('writes a headcount with grouping and the plural', () => {
+    expect(formatPeople(1240)).toBe('1,240 people');
+  });
+
+  it('writes one person in the singular', () => {
+    expect(formatPeople(1)).toBe('1 person');
   });
 });

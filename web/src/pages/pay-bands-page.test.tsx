@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeApi, payBands, payGroupDetail } from '../test/fake-api';
+import { fakeApi, payBands, payGroupDetail, referenceData } from '../test/fake-api';
 import { renderApp } from '../test/render-app';
 
 let api: ReturnType<typeof fakeApi>;
@@ -619,5 +619,43 @@ describe('outlier rows', () => {
     // The group's median is INR 17,00,000.
     expect(within(first!).getByText('INR 13,60,000 above median')).toBeInTheDocument();
     expect(within(second!).getByText('INR 8,00,000 below median')).toBeInTheDocument();
+  });
+});
+
+describe('review fixes', () => {
+  const outliersCard = async () =>
+    within(await screen.findByRole('complementary', { name: 'Outliers' }));
+
+  it('shows no outlier count for a group of fewer than 5, because 0 would say there are none (P6)', async () => {
+    renderApp('/pay-bands?country=US&jobTitle=Software%20Engineer');
+
+    const card = await outliersCard();
+    await card.findByText('Too few people to look for outliers');
+
+    expect(card.queryByText('0')).not.toBeInTheDocument();
+  });
+
+  it('says nothing about the gap of an outlier at the median', async () => {
+    answerGroup(api, [{ ...outliers[0], payPosition: 'at', vsMedianPercent: 1 }]);
+    renderApp('/pay-bands');
+
+    const card = await outliersCard();
+
+    expect(await card.findByText('At median')).toBeInTheDocument();
+    expect(card.queryByText(/INR .* (above|below) median/)).not.toBeInTheDocument();
+  });
+
+  it('asks again only for the reference data when only it failed', async () => {
+    api.answer('/api/reference-data', () => new Response('{}', { status: 500 }));
+    const user = renderApp('/pay-bands');
+
+    expect(await screen.findByText('Could not load pay bands')).toBeInTheDocument();
+
+    api.answer('/api/reference-data', () => Response.json(referenceData));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await tile(/^Software Engineer in India/)).toBeInTheDocument();
+    expect(api.requestsTo('/api/reference-data')).toHaveLength(2);
+    expect(api.requestsTo('/api/pay-bands')).toHaveLength(1);
   });
 });

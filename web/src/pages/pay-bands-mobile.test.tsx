@@ -218,3 +218,45 @@ describe('the sheet of a role', () => {
     );
   });
 });
+
+describe('phone cases the first pass missed', () => {
+  it('says no one works in a country without employees and keeps every role in the list', async () => {
+    const user = renderApp('/pay-bands');
+
+    await user.click(await screen.findByRole('tab', { name: 'Germany · EUR' }));
+
+    expect(await screen.findByText('No one in Germany yet')).toBeInTheDocument();
+    expect(screen.getAllByText('No one')).toHaveLength(8);
+  });
+
+  it('moves to the last tab with ArrowLeft from the first', async () => {
+    const user = renderApp('/pay-bands');
+
+    const india = await screen.findByRole('tab', { name: 'India · INR' });
+    india.focus();
+    await user.keyboard('{ArrowLeft}');
+
+    expect(screen.getByRole('tab', { name: 'Singapore · SGD' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('says in the sheet that the group could not load, when it did not', async () => {
+    api.answer('/api/pay-bands/group', () => new Response('{}', { status: 500 }));
+    renderApp('/pay-bands?country=IN&jobTitle=Software%20Engineer');
+
+    const dialog = within(await screen.findByRole('dialog', { name: 'Software Engineer · India' }));
+
+    expect(await dialog.findByText('Could not load this group')).toBeInTheDocument();
+  });
+
+  it('says in the sheet that the group has no one in it on a 404', async () => {
+    api.answer('/api/pay-bands/group', () => new Response('{}', { status: 404 }));
+    renderApp('/pay-bands?country=IN&jobTitle=Software%20Engineer');
+
+    const dialog = within(await screen.findByRole('dialog', { name: 'Software Engineer · India' }));
+
+    expect(await dialog.findByText('This group has no one in it')).toBeInTheDocument();
+  });
+});
