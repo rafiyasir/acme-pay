@@ -13,6 +13,7 @@ Designed before implementation. Rules for building the UI: [design-system.md](de
 | [filter-menu.html](mockups/filter-menu.html) | Spec 09 |
 | [states.html](mockups/states.html) | Specs 09 to 11 (every screen) |
 | [command-palette.html](mockups/command-palette.html) | Stretch goal |
+| [mobile-v2/](mobile-v2/) | Spec 12 (mobile layout, sheets, logo, favicon, slow loading). Replaces the mobile mockups where they differ |
 
 The mockups use a template runtime (`support.js`) that is not included, so they do not open on their own. Use them as a visual and markup reference only (see `design-system.md`). Numbers and logic inside them are illustrative: `docs/business-rules.md` is the source of truth (for example P4 includes exactly ±2%).
 
@@ -40,8 +41,8 @@ The mockups use a template runtime (`support.js`) that is not included, so they 
 - The Pay position menu button reads "Apply", because there are no counts per position.
 - Only Name, Gross salary and vs median can be sorted. The other headers have no arrows.
 - Gross and net both show the currency code (rule DP2).
-- Mobile uses the same notched panel as desktop (wrapping filter pills, search box, icon-only Export), the compact list and the desktop pager. No search icon in the header, and no way to change the sort.
-- The headcount bar always shows the whole organisation.
+- Mobile (below 640px) was replaced in spec 12, see "Mobile, version 2" below. It keeps the compact list, the desktop pager and no way to change the sort.
+- The headcount bar (desktop) always shows the whole organisation.
 - The search shortcut reads `Ctrl K` on devices that are not Apple's.
 - The add button and row click open the detail card and the form (spec 10).
 
@@ -49,6 +50,7 @@ The mockups use a template runtime (`support.js`) that is not included, so they 
 - The open card or form is in the URL: `employee=<id>` and `form=add|edit`, next to the list's own parameters.
 - The card is beside the table above 1024px, under it from 640 to 1024px, and a bottom sheet below 640px. The form takes the card's place, and on a phone it is a full-height sheet with a sticky Save bar.
 - The card has no email, code, hire date or employment type: they are in the edit form.
+- Its notch button is an X named "Close" (spec 12, decision 4), and there is no Close button at the bottom. Edit and Delete show a pencil and a trash icon with their text.
 - The min to max bar needs a group of 5 or more (P6). A smaller group shows "Too few people for a range" with the median and the delta.
 - The deduction amount shows the currency code (DP2).
 - Closing a changed form asks "Discard changes?". There is no mockup for it; it uses the delete dialog's look.
@@ -68,9 +70,26 @@ The mockups use a template runtime (`support.js`) that is not included, so they 
 
 ## What the ↗ buttons do
 There is no separate record page.
-- Detail card: the notch button is a pencil, not ↗, and opens the edit form (spec 10, decision 15). An arrow suggests going elsewhere, and the Edit button does the same.
+- Detail card: the notch button is an X that closes the card (spec 12, decision 4; it was a pencil in spec 10, decision 15). The Edit button opens the edit form.
 - Pay bands drill-down card ↗ opens People filtered to that job title and country.
 - Pay bands outliers card ↗ opens People filtered to that job title and country, outliers only (P5).
+
+## Mobile, version 2 (spec 12)
+The images in `mobile-v2/` are the reference. Below 640px:
+- **Header:** one row with the "acme pay" logo pill (a link to People) and 44px circles for search, Export and add (+). Export and add are on People only. The People / Pay bands nav pill is on its own full-width row. The same header, with search only, is on Pay bands and Status.
+- **People:** "People" with "N people · M countries" at its right (whole organisation, from the API; a skeleton while loading). No headcount bar, no "Pay bands ↗" link and no notched panel. Then a full-width search box and one scrolling row of filter pills with a fade at the right edge. A pill with a selection is ink with a lime count.
+- **Filter menu:** a white panel under the pill row, 16px from each edge whatever pill opened it.
+- **Notch on the phone sheets:** the detail sheet and the Pay bands sheet keep the corner notch, with the lime X in it, 2px from the top and right of the screen.
+- **Pay bands list:** the country card has Median large and tiles for minimum, maximum, average, people and total payroll. A legend row (middle 50%, median) is above the roles.
+- **Pay bands sheet:** median large, a 2×2 grid (minimum, maximum, 25th and 75th percentile), the plot with a legend, one lime "Show N people ↗" button (the only ↗), then the outliers as a plain section with five rows and "See all N outliers in People" (outliers only). The bottom Close is gone.
+- **Plot axis:** it does not start at 0, on any width. It covers the group's minimum to maximum in four even steps on tidy numbers (for example 6, 14, 22, 30, 38 lakh).
+- **Outlier rows (all widths):** dot, avatar, name and gap to the median on the left, salary and pill stacked on the right. The salary never wraps and the name truncates first.
+
+## Slow loading (spec 12)
+Nothing technical is shown. The skeleton rows show as usual, and after 3 seconds one quiet line, "Still loading, one moment…", is added under the search box (People) or the title (Pay bands). The app also calls the health check once when it opens, so the servers start waking early.
+
+## Logo and favicon (spec 12)
+The logo pill is a link to People with a light grey fill on hover and a 2px ink ring on keyboard focus. The favicon and app icons are a lime circle with an ink "a" (drawn as shapes, so no font is needed).
 
 ## Decisions
 - Amounts always in local currency with the code shown (business rule DP2).

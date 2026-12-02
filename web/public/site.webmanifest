@@ -1,0 +1,12 @@
+{
+  "name": "acme pay",
+  "short_name": "acme pay",
+  "start_url": "/people",
+  "display": "standalone",
+  "background_color": "#D4F36B",
+  "theme_color": "#D4F36B",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

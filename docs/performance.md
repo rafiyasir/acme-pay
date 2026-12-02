@@ -6,6 +6,7 @@
 - Search is a case-insensitive "contains" on three columns. A scan of 10,000 rows is fast; add a `pg_trgm` index only if measured slow.
 
 ## API
+- Browser caching (spec 12): the reference data (`max-age=3600`) and the pay band answers (`max-age=60`) carry `Cache-Control: private` with `stale-while-revalidate`, so a reload can show them while the servers are still waking. Nothing else is cached; errors never are. After a save the web app asks the server again for 60 seconds.
 - Pagination: offset, max page size 100. Keyset pagination is the scaling path beyond ~1M rows.
 - The list and filter counts compute the group statistics on every request. A list request runs this twice (total and page), filter options three times. Postgres narrows the work to the filtered countries and job titles, which are the group columns, so no group's result changes; a search does not narrow it. Fine at 10,000 rows; the scaling path is to cache or materialise the statistics.
 
@@ -54,3 +55,7 @@ The statistics and the sort run once, for the first batch. Each batch of 1,000 r
 
 ## Frontend
 - Server-side pagination and filters, debounced search, query caching.
+
+## Web cache (spec 12)
+
+TanStack Query keeps answers 30 seconds (pay bands and groups 5 minutes, filter options 1 minute) and in memory 10 minutes. The next screen, the next page and the group under the pointer are asked for ahead of time. Opening the app sends one `/api/health` request to wake the API and Neon. A request still pending after 3 seconds shows one quiet line.

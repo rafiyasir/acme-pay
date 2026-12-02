@@ -8,6 +8,7 @@ import {
   type EmployeeFormValues,
   type FieldMessage,
 } from '@/lib/employee-form';
+import { markSaved } from '@/lib/fresh-after-save';
 import { showFailure, showSuccess } from './toast';
 
 interface SaveOptions {
@@ -36,8 +37,11 @@ export function useSaveEmployee({
         ? updateEmployee(employee.id, changesOf(values, employee))
         : createEmployee(newEmployeeOf(values)),
     async onSuccess(saved) {
+      markSaved();
       queryClient.invalidateQueries({ queryKey: ['employees'] });
       queryClient.invalidateQueries({ queryKey: ['filter-options'] });
+      queryClient.invalidateQueries({ queryKey: ['pay-bands'] });
+      queryClient.invalidateQueries({ queryKey: ['pay-group'] });
       // The card shows the new values as it opens, so the form waits for them.
       await queryClient.invalidateQueries({ queryKey: ['employee', saved.id] });
       onSaved();

@@ -14,3 +14,9 @@
 .corner-notch {
   mask: radial-gradient(circle 36px at calc(100% - 24px) 24px, transparent 35.5px, #000 36px);
 }
+
+/* The bite of a phone sheet. Its centre is 26px from the top and right, so the 48px X button
+   sits 2px from the edges of the screen. */
+.sheet-notch {
+  mask: radial-gradient(circle 36px at calc(100% - 26px) 26px, transparent 35.5px, #000 36px);
+}

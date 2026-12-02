@@ -46,6 +46,14 @@ The card and the form share one place beside the table, and the URL says which i
 
 Two requests carry the screen: `GET /api/pay-bands` for the country figures and the matrix, and `GET /api/pay-bands/group` for the selected group (its statistics and outliers). The selected tile is in the URL (`country`, `jobTitle`), so reload, Back and shared links work; on a wide screen the largest group is opened when the URL names none. The web app computes no statistic: it only places values from the API on a scale (`lib/scale.ts`), and every country column has its own scale (`columnTop` in `lib/pay-groups.ts`) because currencies differ. The matrix is built from the reference data, not from the answer, so a role nobody holds in a country stays in the grid as an empty cell. Below 640px `useIsMobile` swaps the matrix and the country table for country tabs, a summary card and a row per role; a row opens a bottom sheet with the same drill-down and outliers cards, and that open is a new history entry, so Back closes the sheet.
 
+### Phone layout, cache and slow loading (spec 12)
+
+Below 640px `TopBar` renders `MobileTopBar` (logo, search, Export and add on one row, the navigation on its own) and People drops the headcount bar and the notched panel for a count line and one scrolling row of filters. `ui/sheet.tsx` can draw the same notch as the desktop cards (`notchClose`): the body is masked and the X is a sibling, because a mask would hide a button inside it. The box plot scale covers the group's minimum to maximum with a little to spare, in four even steps on tidy numbers (`niceAxis`, `placeBetween`), so it does not start at 0; this holds on every screen.
+
+Server data is named once in `lib/queries.ts`, so a screen and the prefetch before it share one cache entry. The query client (`lib/query-client.ts`) keeps answers fresh for 30 seconds and in memory for 10 minutes; pay bands and groups stay fresh for 5 minutes, filter options for 1. People asks for Pay bands, the next page and the group under the pointer ahead of time, and Pay bands asks for the default People view; a failed prefetch is ignored. After a save or a delete the pay band requests use `cache: 'no-cache'` for a minute (`lib/fresh-after-save.ts`), so the browser's copy from the API's `Cache-Control` headers is never shown after a change.
+
+The app asks `/api/health` once when it opens, to wake the API and the database. A request still pending after 3 seconds (`lib/use-slow-loading.ts`) adds one line, "Still loading, one moment…", under the search box or the title. Nothing technical is shown.
+
 ## Layers and rules
 
 | Layer | Contains | May import |

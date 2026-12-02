@@ -53,6 +53,14 @@ function jsonResponse(description: string, schema: z.ZodType) {
   return { description, content: { 'application/json': { schema } } };
 }
 
+// Answers the browser may keep for a while (see `cacheFor`).
+function cachedResponse(description: string, schema: z.ZodType, keep: string) {
+  return {
+    ...jsonResponse(description, schema),
+    headers: { 'Cache-Control': { description: keep, schema: { type: 'string' as const } } },
+  };
+}
+
 registry.registerPath({
   method: 'post',
   path: '/api/employees',
@@ -117,7 +125,13 @@ registry.registerPath({
   method: 'get',
   path: '/api/reference-data',
   summary: 'Get the fixed lists: countries, job titles, departments and employment types',
-  responses: { 200: jsonResponse('The lists', referenceDataResponse) },
+  responses: {
+    200: cachedResponse(
+      'The lists',
+      referenceDataResponse,
+      'private, max-age=3600, stale-while-revalidate=86400',
+    ),
+  },
 });
 
 registry.registerPath({
@@ -183,7 +197,11 @@ registry.registerPath({
     'Amounts are in the currency of the country. Countries and groups without employees are left out. ' +
     'A group of fewer than 5 people has no band, whiskers or outlier count.',
   responses: {
-    200: jsonResponse('Figures per country and per group', payBandsResponse),
+    200: cachedResponse(
+      'Figures per country and per group',
+      payBandsResponse,
+      'private, max-age=60, stale-while-revalidate=600',
+    ),
     400: jsonResponse('A parameter was sent, and none is accepted', errorResponse),
   },
 });
@@ -195,7 +213,11 @@ registry.registerPath({
   description: 'Outliers are listed from the highest salary to the lowest, all on one page.',
   request: { query: payGroupQuery },
   responses: {
-    200: jsonResponse('The group and its outliers', payGroupDetailResponse),
+    200: cachedResponse(
+      'The group and its outliers',
+      payGroupDetailResponse,
+      'private, max-age=60, stale-while-revalidate=600',
+    ),
     400: jsonResponse('A parameter is missing, unknown or invalid', errorResponse),
     404: jsonResponse('No employee in that group', errorResponse),
   },

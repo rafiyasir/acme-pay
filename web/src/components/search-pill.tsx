@@ -1,7 +1,6 @@
 import { Search } from 'lucide-react';
 import { useEffect, useEffectEvent } from 'react';
-import { useNavigate } from 'react-router';
-import { SEARCH_BOX_ID } from './search-box';
+import { useOpenSearch } from '@/lib/use-open-search';
 
 // Only the label depends on it: both key combinations work everywhere.
 function isAppleDevice() {
@@ -9,17 +8,7 @@ function isAppleDevice() {
 }
 
 export function SearchPill() {
-  const navigate = useNavigate();
-
-  function openSearch() {
-    const searchBox = document.getElementById(SEARCH_BOX_ID);
-    if (searchBox) {
-      searchBox.focus();
-    } else {
-      // Only People has the box. It takes the focus when it appears.
-      navigate('/people', { state: { focusSearch: true } });
-    }
-  }
+  const openSearch = useOpenSearch();
 
   const onShortcut = useEffectEvent(openSearch);
 
@@ -43,8 +32,7 @@ export function SearchPill() {
     <button
       type="button"
       onClick={openSearch}
-      // Mobile has no search in the header: the box is on the screen itself.
-      className="hidden min-h-[52px] items-center gap-2 rounded-full bg-glass px-[18px] sm:flex"
+      className="flex min-h-[52px] items-center gap-2 rounded-full bg-glass px-[18px]"
     >
       <Search aria-hidden="true" size={18} strokeWidth={1.7} />
       Search <span className="text-[12.5px] text-muted">{isAppleDevice() ? '⌘K' : 'Ctrl K'}</span>

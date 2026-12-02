@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { payBandFetchOptions } from '../lib/fresh-after-save';
 import { getJson } from './client';
 
 const money = z.object({ amount: z.number(), currency: z.string() });
@@ -49,10 +50,10 @@ export type PayBands = z.infer<typeof payBands>;
 export type PayGroupDetail = z.infer<typeof payGroupDetail>;
 
 export async function fetchPayBands() {
-  return payBands.parse(await getJson('/api/pay-bands'));
+  return payBands.parse(await getJson('/api/pay-bands', undefined, payBandFetchOptions()));
 }
 
 export async function fetchPayGroup(country: string, jobTitle: string) {
   const query = new URLSearchParams({ country, jobTitle });
-  return payGroupDetail.parse(await getJson('/api/pay-bands/group', query));
+  return payGroupDetail.parse(await getJson('/api/pay-bands/group', query, payBandFetchOptions()));
 }

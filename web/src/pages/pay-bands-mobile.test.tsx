@@ -140,7 +140,7 @@ describe('the sheet of a role', () => {
     await user.click(await row(/^Software Engineer in India/));
 
     const dialog = within(await sheet());
-    expect(await dialog.findByText('1,240 people · gross annual, INR')).toBeInTheDocument();
+    expect(await dialog.findByText('Engineering · India · INR · 1,240 people')).toBeInTheDocument();
     expect(dialog.getByRole('heading', { name: 'Outliers' })).toBeInTheDocument();
     expect(address()).toHaveTextContent('/pay-bands?country=IN&jobTitle=Software+Engineer');
     expect(api.requestsTo('/api/pay-bands/group')).toEqual([
@@ -154,7 +154,7 @@ describe('the sheet of a role', () => {
     expect(await sheet('QA Engineer · United States')).toBeInTheDocument();
   });
 
-  it('links to the people of the group and to its outliers', async () => {
+  it('links to the people of the group', async () => {
     api.answer('/api/pay-bands/group', (query) => {
       const group = payBands().groups.find(
         (found) =>
@@ -166,13 +166,9 @@ describe('the sheet of a role', () => {
 
     const dialog = within(await sheet());
 
-    expect(await dialog.findByRole('link', { name: 'View these people' })).toHaveAttribute(
+    expect(await dialog.findByRole('link', { name: 'Show 1,240 people ↗' })).toHaveAttribute(
       'href',
       '/people?country=IN&jobTitle=Software+Engineer',
-    );
-    expect(dialog.getByRole('link', { name: 'View these outliers' })).toHaveAttribute(
-      'href',
-      '/people?country=IN&jobTitle=Software+Engineer&outliersOnly=true',
     );
   });
 

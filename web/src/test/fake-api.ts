@@ -196,6 +196,8 @@ type Answer = (query: URLSearchParams, body?: unknown) => Response | Promise<Res
 // Stands in for the API. Every GET is recorded as its path and query, the others in `writes`.
 export function fakeApi() {
   const requests: string[] = [];
+  // The `cache` mode each GET asked for, in the same order as `requests`.
+  const cacheModes: (RequestCache | undefined)[] = [];
   const answers: Record<string, Answer> = {
     '/api/employees': () => Response.json(employeePage()),
     '/api/employees/filter-options': () => Response.json(filterOptions),
@@ -220,6 +222,7 @@ export function fakeApi() {
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
     if (method === 'GET') {
       requests.push(url.pathname + url.search);
+      cacheModes.push(init?.cache);
     } else {
       writes.push({ request: `${method} ${url.pathname}`, body });
     }
@@ -233,6 +236,9 @@ export function fakeApi() {
   return {
     // The requests made to one path, oldest first.
     requestsTo: (path: string) => requests.filter((request) => request.split('?')[0] === path),
+    // How the browser's own cache was asked to treat the requests to one path.
+    cacheModesTo: (path: string) =>
+      cacheModes.filter((_, index) => requests[index]!.split('?')[0] === path),
     answer(path: string, answer: Answer) {
       answers[path] = answer;
     },

@@ -39,6 +39,22 @@ describe('app shell', () => {
     );
   });
 
+  it('takes you to People when the logo is pressed, from any page', async () => {
+    renderApp('/pay-bands');
+
+    await userEvent.click(
+      within(screen.getByRole('banner')).getByRole('link', { name: 'acme pay' }),
+    );
+
+    expect(screen.getByLabelText('Current path')).toHaveTextContent('/people');
+  });
+
+  it('shows a focus ring on the logo link', () => {
+    renderApp();
+
+    expect(screen.getByRole('link', { name: 'acme pay' })).toHaveClass('focus-visible:ring-2');
+  });
+
   it('marks only the link of the current page with aria-current', () => {
     renderApp('/pay-bands');
 

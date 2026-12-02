@@ -1,8 +1,9 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { Navigate } from 'react-router';
-import { fetchEmployees } from '@/api/employees';
 import { NO_FILTERS, writePeopleParams } from '@/lib/people-params';
-import { NO_AUTO_RETRY } from '@/lib/query-options';
+import { employeesQuery } from '@/lib/queries';
+import { useSlowLoading } from '@/lib/use-slow-loading';
 import { useIsMobile } from '@/lib/use-is-mobile';
 import { usePanel } from '@/lib/use-panel';
 import { usePeopleParams } from '@/lib/use-people-params';
@@ -11,6 +12,7 @@ import { EmployeeTable } from './employee-table';
 import { EmptyResults } from './empty-results';
 import { ErrorBanner } from './error-banner';
 import { Pager } from './pager';
+import { SlowLoadingNote } from './slow-loading-note';
 
 // The employees of the current view: loading, failed, nobody, or a page of them.
 export function EmployeeResults() {
@@ -18,13 +20,26 @@ export function EmployeeResults() {
   const panel = usePanel();
   const isMobile = useIsMobile();
 
+  const queryClient = useQueryClient();
+
   const list = useQuery({
-    queryKey: ['employees', params],
-    queryFn: () => fetchEmployees(params),
+    ...employeesQuery(params),
     // Kept only for the pager, so that it stays on screen while another view loads.
     placeholderData: keepPreviousData,
-    ...NO_AUTO_RETRY,
   });
+  const isSlow = useSlowLoading(list.isPending || list.isPlaceholderData);
+
+  // The last answer. While loading it belongs to the view before, or there is none yet.
+  const answer = list.data;
+
+  // Once this page is up, the next one is asked for, so Next shows it at once.
+  const hasNextPage =
+    !!answer && !list.isPlaceholderData && params.page * answer.pageSize < answer.total;
+  useEffect(() => {
+    if (hasNextPage) {
+      void queryClient.prefetchQuery(employeesQuery({ ...params, page: params.page + 1 }));
+    }
+  }, [hasNextPage, params, queryClient]);
 
   if (list.isError) {
     return (
@@ -39,9 +54,6 @@ export function EmployeeResults() {
   }
 
   const isLoading = list.isPending || list.isPlaceholderData;
-  // The last answer. While loading it belongs to the view before, or there is none yet.
-  const answer = list.data;
-
   if (answer && !isLoading) {
     // A page past the end has no employees, for example after some were deleted.
     if (answer.items.length === 0 && params.page > 1) {
@@ -60,6 +72,7 @@ export function EmployeeResults() {
   return (
     <>
       {isLoading && <div role="status" aria-label="Loading employees" />}
+      {isLoading && isSlow && <SlowLoadingNote />}
       {isMobile ? (
         <EmployeeList employees={employees} onOpen={panel.openCard} />
       ) : (

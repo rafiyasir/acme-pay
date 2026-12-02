@@ -299,25 +299,27 @@ describe('drill-down', () => {
     renderApp('/pay-bands');
 
     const card = within(await drillDown());
-    // The scale ends 8% past the maximum, 30,60,000 × 1.08.
-    const top = 3_060_000 * 1.08;
+    // The scale covers the data with 4% to spare and rounds to tidy steps: 8 to 32 lakh.
+    const low = 800_000;
+    const span = 2_400_000;
+    const at = (amount: number) => ((amount - low) / span) * 100;
     const left = (id: string, index = 0) => parseFloat(card.getAllByTestId(id)[index]!.style.left);
     const width = (id: string) => parseFloat(card.getByTestId(id).style.width);
 
     expect(await card.findByTestId('plot-box')).toBeInTheDocument();
-    expect(left('plot-box')).toBeCloseTo((1_460_000 / top) * 100, 1);
-    expect(width('plot-box')).toBeCloseTo(((1_940_000 - 1_460_000) / top) * 100, 1);
-    expect(left('plot-median')).toBeCloseTo((1_700_000 / top) * 100, 1);
-    expect(left('plot-whisker')).toBeCloseTo((935_000 / top) * 100, 1);
-    expect(width('plot-whisker')).toBeCloseTo(((2_900_000 - 935_000) / top) * 100, 1);
+    expect(left('plot-box')).toBeCloseTo(at(1_460_000), 1);
+    expect(width('plot-box')).toBeCloseTo(at(1_940_000) - at(1_460_000), 1);
+    expect(left('plot-median')).toBeCloseTo(at(1_700_000), 1);
+    expect(left('plot-whisker')).toBeCloseTo(at(935_000), 1);
+    expect(width('plot-whisker')).toBeCloseTo(at(2_900_000) - at(935_000), 1);
     const dots = card.getAllByTestId('plot-outlier');
     expect(dots).toHaveLength(2);
     expect(dots.map((dot) => dot.dataset.position)).toEqual(['above', 'below']);
-    expect(left('plot-outlier', 0)).toBeCloseTo((3_060_000 / top) * 100, 1);
-    expect(left('plot-outlier', 1)).toBeCloseTo((900_000 / top) * 100, 1);
+    expect(left('plot-outlier', 0)).toBeCloseTo(at(3_060_000), 1);
+    expect(left('plot-outlier', 1)).toBeCloseTo(at(900_000), 1);
   });
 
-  it('names the plot with its currency and median, and labels an axis of five compact amounts (DP3)', async () => {
+  it('names the plot with its currency and median, and labels an axis of five compact amounts that does not start at 0 (DP3)', async () => {
     renderApp('/pay-bands');
 
     const card = within(await drillDown());
@@ -327,7 +329,7 @@ describe('drill-down', () => {
         name: /^Box plot of gross salary in INR: median INR 17,00,000/,
       }),
     ).toBeInTheDocument();
-    for (const label of ['0.0L', '8.3L', '16.5L', '24.8L', '33.0L']) {
+    for (const label of ['8.0L', '14.0L', '20.0L', '26.0L', '32.0L']) {
       expect(card.getByText(label)).toBeInTheDocument();
     }
   });

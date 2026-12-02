@@ -29,6 +29,9 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     return;
   }
 
+  // A route may have asked the browser to keep its answer. An error is never kept.
+  res.removeHeader('Cache-Control');
+
   if (error instanceof z.ZodError) {
     const details = toFieldDetails(error);
     res.status(400).json(errorBody('VALIDATION_ERROR', 'Invalid request', details));

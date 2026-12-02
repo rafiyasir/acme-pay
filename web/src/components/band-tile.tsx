@@ -1,6 +1,7 @@
 import type { PayGroup } from '@/api/pay-bands';
 import { formatCompact, formatPeople } from '@/lib/format';
 import { groupLabel } from '@/lib/pay-groups';
+import { usePrefetchGroup } from '@/lib/use-prefetch';
 import { cn } from '@/lib/utils';
 import { MiniBand } from './mini-band';
 
@@ -13,9 +14,11 @@ interface BandTileProps {
 }
 
 export function BandTile({ group, top, selected, onSelect }: BandTileProps) {
+  const prefetch = usePrefetchGroup(group.country, group.jobTitle);
   return (
     <button
       type="button"
+      {...prefetch}
       aria-pressed={selected}
       aria-label={groupLabel(group)}
       onClick={onSelect}

@@ -1,5 +1,5 @@
 import { useQueryClient, type UseQueryResult } from '@tanstack/react-query';
-import { Pencil } from 'lucide-react';
+import { Pencil, X } from 'lucide-react';
 import { useState } from 'react';
 import { isGone } from '@/api/client';
 import type { EmployeeDetail } from '@/api/employees';
@@ -37,16 +37,14 @@ export function DetailCard({ id, onClose, onEdit }: DetailCardProps) {
       <CornerNotchCard
         label="Employee details"
         action={
-          employee.data && (
-            <button
-              type="button"
-              aria-label="Open edit form"
-              onClick={onEdit}
-              className="flex size-12 items-center justify-center rounded-full bg-lime text-ink"
-            >
-              <Pencil aria-hidden="true" size={20} />
-            </button>
-          )
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="flex size-12 items-center justify-center rounded-full bg-lime text-ink"
+          >
+            <X aria-hidden="true" size={20} />
+          </button>
         }
       >
         {body}
@@ -55,7 +53,7 @@ export function DetailCard({ id, onClose, onEdit }: DetailCardProps) {
   }
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent>
+      <SheetContent notchClose>
         <SheetTitle className="sr-only">{employee.data?.fullName ?? 'Employee details'}</SheetTitle>
         {body}
       </SheetContent>
@@ -207,8 +205,9 @@ function EmployeeFacts({ employee, onClose, onEdit, onAlreadyGone }: FactsProps)
           type="button"
           data-edit-employee
           onClick={onEdit}
-          className="min-h-[50px] flex-1 rounded-full bg-lime font-medium text-ink"
+          className="flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-full bg-lime font-medium text-ink"
         >
+          <Pencil aria-hidden="true" size={17} />
           Edit
         </button>
         <DeleteEmployeeButton
@@ -216,13 +215,6 @@ function EmployeeFacts({ employee, onClose, onEdit, onAlreadyGone }: FactsProps)
           onDeleted={onClose}
           onAlreadyGone={onAlreadyGone}
         />
-        <button
-          type="button"
-          onClick={onClose}
-          className="min-h-[50px] rounded-full border border-white/22 px-[18px]"
-        >
-          Close
-        </button>
       </div>
     </>
   );

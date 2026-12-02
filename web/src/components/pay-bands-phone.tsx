@@ -39,6 +39,9 @@ export function PayBandsPhone(props: PayBandsPhoneProps) {
             No one in {COUNTRY_NAMES[country]} yet
           </p>
         )}
+        <p data-testid="role-legend" className="mb-1.5 px-2 text-[12.5px] text-muted">
+          Median · bar is the middle 50% · amber dot is outliers
+        </p>
         <ul className="m-0 flex list-none flex-col gap-0.5 rounded-card bg-surface p-2">
           {reference.jobTitles.map(({ name }) => {
             const found = findGroup(bands, country, name);
@@ -59,21 +62,14 @@ export function PayBandsPhone(props: PayBandsPhoneProps) {
         </ul>
       </div>
       <Sheet open={open !== null} onOpenChange={(isOpen) => !isOpen && onClose()}>
-        <SheetContent>
+        <SheetContent notchClose>
           {open && (
             <>
               <SheetTitle className="sr-only">
                 {`${open.jobTitle} · ${COUNTRY_NAMES[open.country]}`}
               </SheetTitle>
-              <GroupDrillDown group={open} query={group} />
-              <OutlierList group={open} query={group} />
-              <button
-                type="button"
-                onClick={onClose}
-                className="min-h-11 self-stretch rounded-full bg-white/10 px-5 text-on-dark"
-              >
-                Close
-              </button>
+              <GroupDrillDown group={open} query={group} plain />
+              <OutlierList group={open} query={group} plain />
             </>
           )}
         </SheetContent>

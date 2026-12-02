@@ -3,6 +3,7 @@ import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import type { DatabaseHealth } from '../application/ports/database-health.js';
 import { employeeRoutes, type EmployeeUseCases } from './employee-routes.js';
+import { cacheFor } from './middleware/cache-control.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
 import { payBandRoutes, type PayBandUseCases } from './pay-band-routes.js';
@@ -41,7 +42,8 @@ export function createApp(dependencies: AppDependencies) {
 
   app.use('/api/employees', employeeRoutes(dependencies));
   app.use('/api/pay-bands', payBandRoutes(dependencies));
-  app.get('/api/reference-data', (_req, res) => {
+  // Fixed lists: an hour, and a day more while the browser checks again in the background.
+  app.get('/api/reference-data', cacheFor(3600, 86400), (_req, res) => {
     res.json(referenceData);
   });
 

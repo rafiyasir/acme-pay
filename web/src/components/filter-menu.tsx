@@ -43,7 +43,7 @@ export function FilterMenu({ label, onApply, ...menu }: FilterMenuProps) {
       <PopoverTrigger
         aria-label={count > 0 ? `${label} ${count} selected` : undefined}
         className={cn(
-          'flex min-h-11 items-center gap-2 rounded-full bg-surface px-4',
+          'flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-4',
           count > 0 && 'bg-ink text-surface',
         )}
       >

@@ -1,6 +1,5 @@
+import { AVATAR_COLOURS } from '@/lib/avatar-colours';
 import { cn } from '@/lib/utils';
-
-const colours = ['bg-lime', 'bg-mint', 'bg-sky', 'bg-sand', 'bg-lavender'];
 
 // First letters of the first and last word of a name.
 function initials(name: string) {
@@ -25,8 +24,8 @@ export function Avatar({
     <span
       aria-hidden="true"
       className={cn(
-        'flex size-[38px] shrink-0 items-center justify-center rounded-full text-[13px] font-medium',
-        colours[number % colours.length],
+        'flex size-[38px] shrink-0 items-center justify-center rounded-full text-[13px] font-medium text-ink',
+        AVATAR_COLOURS[number % AVATAR_COLOURS.length]!.className,
         className,
       )}
     >

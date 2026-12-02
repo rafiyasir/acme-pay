@@ -41,7 +41,7 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
   }, [text]);
 
   return (
-    <label className="flex min-h-11 flex-[1_1_220px] items-center gap-2.5 rounded-full bg-surface px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
+    <label className="flex min-h-11 sm:flex-[1_1_220px] items-center gap-2.5 rounded-full bg-surface px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
       <Search aria-hidden="true" size={16} strokeWidth={1.8} />
       <span className="sr-only">Search employees</span>
       <input
