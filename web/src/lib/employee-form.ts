@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { ApiError, EmployeeBody, EmployeeDetail } from '@/api/employees';
+import type { ApiError } from '@/api/client';
+import type { EmployeeBody, EmployeeDetail } from '@/api/employees';
 import type { ReferenceData } from '@/api/reference-data';
 
 export const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'contractor'] as const;

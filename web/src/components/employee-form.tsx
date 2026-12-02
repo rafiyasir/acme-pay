@@ -3,7 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { isGone, type EmployeeDetail } from '@/api/employees';
+import { isGone } from '@/api/client';
+import type { EmployeeDetail } from '@/api/employees';
 import type { ReferenceData } from '@/api/reference-data';
 import {
   changesOf,

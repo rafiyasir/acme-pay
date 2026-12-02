@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiError, createEmployee, updateEmployee, type EmployeeDetail } from '@/api/employees';
+import { ApiError } from '@/api/client';
+import { createEmployee, updateEmployee, type EmployeeDetail } from '@/api/employees';
 import {
   changesOf,
   fieldMessages,
@@ -50,15 +51,18 @@ export function useSaveEmployee({
       }
     },
     onError(error, values) {
-      if (!(error instanceof ApiError)) {
-        showFailure('Could not save', 'Your changes are kept. Check the connection.', () =>
-          save.mutate(values),
-        );
-      } else if (error.status === 404) {
+      if (error instanceof ApiError && error.status === 404) {
         onGone();
-      } else {
-        onFieldMessages(fieldMessages(error));
+        return;
       }
+      // The API says which fields are wrong. Without a field to blame, the whole save failed.
+      const messages = error instanceof ApiError ? fieldMessages(error) : [];
+      if (messages.length > 0) {
+        onFieldMessages(messages);
+        return;
+      }
+      const reason = error instanceof ApiError ? 'Try again in a moment.' : 'Check the connection.';
+      showFailure('Could not save', `Your changes are kept. ${reason}`, () => save.mutate(values));
     },
   });
 

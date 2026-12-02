@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
-import { isGone, type EmployeeDetail } from '@/api/employees';
+import { isGone } from '@/api/client';
+import type { EmployeeDetail } from '@/api/employees';
 import { formatAmount, formatDeduction, formatDelta, positionWord } from '@/lib/format';
 import { COUNTRY_NAMES } from '@/lib/options';
 import { useEmployee } from '@/lib/use-employee';

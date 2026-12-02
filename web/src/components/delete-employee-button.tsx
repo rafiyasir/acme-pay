@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ApiError, deleteEmployee } from '@/api/employees';
+import { ApiError } from '@/api/client';
+import { deleteEmployee } from '@/api/employees';
 import { ConfirmDialog } from './confirm-dialog';
 import { showFailure, showSuccess } from './toast';
 
