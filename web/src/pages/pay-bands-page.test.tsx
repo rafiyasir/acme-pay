@@ -399,14 +399,15 @@ describe('outliers', () => {
     renderApp('/pay-bands');
 
     const list = await card();
-    const rohan = within(await list.findByRole('listitem', { name: /Rohan Kapoor/ }));
+    const [first, second] = await list.findAllByRole('listitem');
+    const rohan = within(first!);
 
     expect(list.getByRole('heading', { name: 'Outliers' })).toBeInTheDocument();
     expect(list.getByText('2')).toBeInTheDocument();
     expect(rohan.getByText('RK')).toBeInTheDocument();
     expect(rohan.getByText('INR 30,60,000')).toBeInTheDocument();
     expect(rohan.getByText('+80%')).toBeInTheDocument();
-    const sneha = within(list.getByRole('listitem', { name: /Sneha Reddy/ }));
+    const sneha = within(second!);
     expect(sneha.getByText('INR 9,00,000')).toBeInTheDocument();
     expect(sneha.getByText('−47%')).toBeInTheDocument();
   });
@@ -415,7 +416,7 @@ describe('outliers', () => {
     answerGroup(api);
     renderApp('/pay-bands');
 
-    const names = (await card()).getAllByRole('listitem').map((item) => item.textContent);
+    const names = (await (await card()).findAllByRole('listitem')).map((item) => item.textContent);
 
     expect(names[0]).toContain('Rohan Kapoor');
     expect(names[1]).toContain('Sneha Reddy');
@@ -425,7 +426,7 @@ describe('outliers', () => {
     answerGroup(api);
     renderApp('/pay-bands');
 
-    const link = (await card()).getByRole('link', { name: 'Rohan Kapoor' });
+    const link = await (await card()).findByRole('link', { name: 'Rohan Kapoor' });
 
     expect(link).toHaveAttribute('href', '/people?employee=11111111-0000-4000-8000-000000000001');
   });

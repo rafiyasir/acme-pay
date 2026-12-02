@@ -1,5 +1,6 @@
 import { CountryFigures } from '@/components/country-figures';
 import { GroupDrillDown } from '@/components/group-drill-down';
+import { OutlierList } from '@/components/outlier-list';
 import { PageTitle } from '@/components/page-title';
 import { PayBandMatrix } from '@/components/pay-band-matrix';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -59,6 +60,9 @@ export function PayBandsPage() {
           <div className="flex flex-wrap items-stretch gap-4">
             <div className="flex min-w-0 flex-[3_1_560px]">
               <GroupDrillDown group={selected} query={group} />
+            </div>
+            <div className="flex min-w-0 flex-[2_1_340px]">
+              <OutlierList group={selected} query={group} />
             </div>
           </div>
         )}
