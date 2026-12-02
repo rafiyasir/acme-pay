@@ -47,8 +47,13 @@ export function EmployeeForm({ employeeId, onClose }: EmployeeFormProps) {
     return <div className="rounded-card bg-ink p-6 text-on-dark">{body}</div>;
   }
   return (
-    <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="inset-x-0 top-14 bottom-0 max-h-none rounded-b-none pb-0">
+    <Sheet open>
+      {/* The form decides what Escape does, as it may have to ask first. */}
+      <SheetContent
+        onEscapeKeyDown={(event) => event.preventDefault()}
+        onInteractOutside={(event) => event.preventDefault()}
+        className="inset-x-0 top-14 bottom-0 max-h-none rounded-b-none pb-0"
+      >
         <SheetTitle className="sr-only">{title}</SheetTitle>
         {body}
       </SheetContent>
@@ -257,6 +262,12 @@ function FormBody({ title, reference, employee, onClose }: FormBodyProps) {
       aria-labelledby="employee-form-title"
       noValidate
       onSubmit={handleSubmit(submit)}
+      onKeyDown={(event) => {
+        // The question has its own Escape, which closes only the question.
+        if (event.key === 'Escape' && !isAskingToDiscard) {
+          leave();
+        }
+      }}
       className="flex flex-col gap-4"
     >
       <div className="flex items-start justify-between gap-3">
