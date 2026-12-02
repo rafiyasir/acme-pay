@@ -51,10 +51,10 @@ describe('opening the form', () => {
     expect(fields.getByLabelText('Gross annual salary *')).toHaveValue('18,40,000');
   });
 
-  it('opens the edit form from the ↗ button on the card', async () => {
+  it('opens the edit form from the Edit button on the card', async () => {
     const user = renderApp(`/people?employee=${ASHA}`);
 
-    await user.click(await screen.findByRole('button', { name: 'Open edit form' }));
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
 
     expect(await form('Edit employee')).toBeDefined();
   });

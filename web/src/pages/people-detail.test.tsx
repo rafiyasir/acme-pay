@@ -185,13 +185,46 @@ describe('the card while loading and when it fails', () => {
   });
 });
 
+describe('the buttons of the card', () => {
+  it('closes with an X in the notch, and has no pencil and no second Close at the bottom', async () => {
+    renderApp(`/people?employee=${ASHA}`);
+    const facts = within(await card());
+    await facts.findByText('Gross annual');
+
+    // The X sits beside the masked card, not in it, or the mask would hide it.
+    expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Close' }).closest('aside')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open edit form' })).not.toBeInTheDocument();
+  });
+
+  it('shows a pencil on Edit and a bin on Delete, with the words kept', async () => {
+    renderApp(`/people?employee=${ASHA}`);
+    const facts = within(await card());
+
+    const edit = await facts.findByRole('button', { name: 'Edit' });
+    const remove = facts.getByRole('button', { name: 'Delete' });
+
+    expect(edit.querySelector('svg')).not.toBeNull();
+    expect(remove.querySelector('svg')).not.toBeNull();
+  });
+
+  it('shows the initials in ink', async () => {
+    renderApp(`/people?employee=${ASHA}`);
+
+    const initials = await within(await card()).findByText('AR');
+
+    expect(initials).toHaveClass('text-ink');
+  });
+});
+
 describe('closing the card', () => {
   it('removes the employee from the URL and returns the focus to the row', async () => {
     const user = renderApp('/people?search=rao');
     const row = await screen.findByRole('button', { name: 'Asha Rao' });
     await user.click(row);
 
-    await user.click(within(await card()).getByRole('button', { name: 'Close' }));
+    await card();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
 
     expect(address()).toHaveTextContent('/people?search=rao');
     expect(address()).not.toHaveTextContent('employee=');
@@ -226,6 +259,22 @@ describe('the card on a narrow screen', () => {
     await user.click(await screen.findByRole('button', { name: /Asha Rao/ }));
 
     expect(await screen.findByRole('dialog', { name: 'Asha Rao' })).toBeInTheDocument();
+  });
+
+  it('closes with an X outside the masked body, and has no Close at the bottom', async () => {
+    const user = renderApp(`/people?employee=${ASHA}`);
+    const sheet = within(await screen.findByRole('dialog', { name: 'Asha Rao' }));
+    await sheet.findByText('Gross annual');
+
+    const close = sheet.getByRole('button', { name: 'Close' });
+    expect(sheet.getAllByRole('button', { name: 'Close' })).toHaveLength(1);
+    // The mask would hide a button inside the body.
+    expect(close.closest('.sheet-notch')).toBeNull();
+
+    await user.click(close);
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(address()).not.toHaveTextContent('employee=');
   });
 
   it('closes with Escape', async () => {
