@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { EmployeeBody, EmployeeDetail } from '@/api/employees';
 import type { ReferenceData } from '@/api/reference-data';
 
 export const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'contractor'] as const;
@@ -30,6 +31,41 @@ export function employeeFormSchema(reference: ReferenceData) {
 }
 
 export type EmployeeFormValues = z.infer<ReturnType<typeof employeeFormSchema>>;
+
+// The form has checked the salary, so it is a number here.
+function salaryOf(values: EmployeeFormValues) {
+  return parseSalary(values.salary)!;
+}
+
+export function newEmployeeOf(values: EmployeeFormValues): EmployeeBody {
+  return {
+    fullName: values.fullName.trim(),
+    email: values.email.trim(),
+    jobTitle: values.jobTitle,
+    country: values.country,
+    employmentType: values.employmentType,
+    hireDate: values.hireDate,
+    salary: salaryOf(values),
+  };
+}
+
+// Only what differs from the saved employee. A new country always travels with its salary (S5).
+export function changesOf(values: EmployeeFormValues, employee: EmployeeDetail) {
+  const now = newEmployeeOf(values);
+  const before: EmployeeBody = { ...employee, salary: employee.salary.amount };
+  const changes: Partial<EmployeeBody> = {};
+
+  for (const field of Object.keys(now) as (keyof EmployeeBody)[]) {
+    if (now[field] !== before[field]) {
+      Object.assign(changes, { [field]: now[field] });
+    }
+  }
+  if (changes.country) {
+    // The amount was entered on purpose, even if the number is the same (spec 05, decision 2).
+    changes.salary = now.salary;
+  }
+  return changes;
+}
 
 export function currencyOf(reference: ReferenceData, country: string) {
   return reference.countries.find((item) => item.code === country)?.currency;

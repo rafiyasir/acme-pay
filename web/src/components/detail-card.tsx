@@ -10,6 +10,7 @@ import { Avatar } from './avatar';
 import { BandBar } from './band-bar';
 import { CornerNotchCard } from './corner-notch-card';
 import { ErrorBanner } from './error-banner';
+import { NoLongerExists } from './no-longer-exists';
 import { Sheet, SheetContent, SheetTitle } from './ui/sheet';
 import { Skeleton } from './ui/skeleton';
 
@@ -80,23 +81,13 @@ function DetailBody({ id, onClose, onEdit }: DetailCardProps) {
       );
     }
     return (
-      <div className="flex flex-col gap-2.5">
-        <p className="text-[19px] font-light">This employee no longer exists</p>
-        <p className="text-[13.5px] text-on-dark-muted">
-          They may have been deleted in another tab. The list has been refreshed.
-        </p>
-        <button
-          type="button"
-          className="mt-4 min-h-11.5 self-start rounded-full bg-lime px-5 font-medium text-ink"
-          onClick={() => {
-            queryClient.invalidateQueries({ queryKey: ['employees'] });
-            queryClient.invalidateQueries({ queryKey: ['filter-options'] });
-            onClose();
-          }}
-        >
-          Back to people
-        </button>
-      </div>
+      <NoLongerExists
+        onBack={() => {
+          queryClient.invalidateQueries({ queryKey: ['employees'] });
+          queryClient.invalidateQueries({ queryKey: ['filter-options'] });
+          onClose();
+        }}
+      />
     );
   }
 

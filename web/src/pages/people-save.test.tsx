@@ -149,7 +149,7 @@ describe('saving a new employee', () => {
 
     const toast = await screen.findByRole('status', { name: 'Notification' });
     expect(toast).toHaveTextContent('Meera Nair added');
-    expect(address()).not.toHaveTextContent('form=');
+    await waitFor(() => expect(address()).not.toHaveTextContent('form='));
     await waitFor(() =>
       expect(api.requestsTo('/api/employees').length).toBeGreaterThan(listRequests),
     );

@@ -88,7 +88,7 @@ export const filterOptions = {
 // The request body of a POST or PATCH, already parsed.
 type Answer = (query: URLSearchParams, body?: unknown) => Response | Promise<Response>;
 
-// Stands in for the API. Every request is recorded as its path and query.
+// Stands in for the API. Every GET is recorded as its path and query, the others in `writes`.
 export function fakeApi() {
   const requests: string[] = [];
   const answers: Record<string, Answer> = {
@@ -105,8 +105,9 @@ export function fakeApi() {
     const url = new URL(input);
     const method = init?.method ?? 'GET';
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
-    requests.push(url.pathname + url.search);
-    if (method !== 'GET') {
+    if (method === 'GET') {
+      requests.push(url.pathname + url.search);
+    } else {
       writes.push({ request: `${method} ${url.pathname}`, body });
     }
     const isOneEmployee = /^\/api\/employees\/[^/]+$/.test(url.pathname);

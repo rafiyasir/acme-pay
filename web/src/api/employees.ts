@@ -44,6 +44,20 @@ const employeePage = z.object({
 });
 
 export type ListedEmployee = z.infer<typeof listedEmployee>;
+// What the form sends to create an employee. The department and currency follow from these (E4, S2).
+export interface EmployeeBody {
+  fullName: string;
+  email: string;
+  jobTitle: string;
+  country: string;
+  employmentType: string;
+  hireDate: string;
+  salary: number;
+}
+
+// The response of a save is the plain employee. The screen reads the rest again.
+const savedEmployee = z.object({ id: z.string(), fullName: z.string() });
+
 export type EmployeeDetail = z.infer<typeof employeeDetail>;
 export type EmployeePage = z.infer<typeof employeePage>;
 
@@ -65,13 +79,25 @@ export class ApiError extends Error {
   }
 }
 
-async function getJson(path: string, query = new URLSearchParams()) {
-  const response = await fetch(`${config.apiUrl}${path}?${query}`);
+async function send(path: string, init?: RequestInit) {
+  const response = await fetch(`${config.apiUrl}${path}`, init);
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     throw new ApiError(response.status, body?.error?.details ?? []);
   }
-  return response.json();
+  return response;
+}
+
+async function getJson(path: string, query = new URLSearchParams()) {
+  return (await send(`${path}?${query}`)).json();
+}
+
+function writeJson(method: 'POST' | 'PATCH', path: string, body: unknown) {
+  return send(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 }
 
 export async function fetchEmployees(params: PeopleParams) {
@@ -81,6 +107,16 @@ export async function fetchEmployees(params: PeopleParams) {
 
 export async function fetchEmployee(id: string) {
   return employeeDetail.parse(await getJson(`/api/employees/${id}`));
+}
+
+export async function createEmployee(body: EmployeeBody) {
+  return savedEmployee.parse(await (await writeJson('POST', '/api/employees', body)).json());
+}
+
+// Only the fields that changed (spec 05).
+export async function updateEmployee(id: string, changes: Partial<EmployeeBody>) {
+  const response = await writeJson('PATCH', `/api/employees/${id}`, changes);
+  return savedEmployee.parse(await response.json());
 }
 
 export async function fetchFilterOptions(filters: PeopleFilterParams) {

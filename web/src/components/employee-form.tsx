@@ -1,13 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import type { EmployeeDetail } from '@/api/employees';
+import { ApiError, createEmployee, updateEmployee, type EmployeeDetail } from '@/api/employees';
 import type { ReferenceData } from '@/api/reference-data';
 import {
+  changesOf,
   currencyOf,
   departmentOf,
   employeeFormSchema,
   EMPLOYMENT_TYPES,
+  newEmployeeOf,
   parseSalary,
   type EmployeeFormValues,
 } from '@/lib/employee-form';
@@ -15,11 +19,15 @@ import { groupDigits } from '@/lib/format';
 import { COUNTRY_NAMES, EMPLOYMENT_TYPE_NAMES } from '@/lib/options';
 import { useEmployee } from '@/lib/use-employee';
 import { useIsMobile } from '@/lib/use-is-mobile';
+import { usePanel } from '@/lib/use-panel';
 import { useReferenceData } from '@/lib/use-reference-data';
+import { ConfirmDialog } from './confirm-dialog';
 import { ErrorBanner } from './error-banner';
 import { controlClass, FormField } from './form-field';
 import { MoneyInput } from './money-input';
+import { NoLongerExists } from './no-longer-exists';
 import { SegmentedChoice } from './segmented-choice';
+import { showFailure, showSuccess } from './toast';
 import { Sheet, SheetContent, SheetTitle } from './ui/sheet';
 import { Skeleton } from './ui/skeleton';
 
@@ -118,13 +126,98 @@ function valuesOf(employee: EmployeeDetail): EmployeeFormValues {
   };
 }
 
+// The fields in the order they appear, so the first one in error gets the focus.
+const FIELD_ORDER = [
+  'fullName',
+  'email',
+  'jobTitle',
+  'country',
+  'hireDate',
+  'employmentType',
+  'salary',
+];
+
 function FormBody({ title, reference, employee, onClose }: FormBodyProps) {
-  const { register, handleSubmit, watch, setValue, clearErrors, formState } =
+  const { register, handleSubmit, watch, setValue, setError, clearErrors, formState } =
     useForm<EmployeeFormValues>({
       defaultValues: employee ? valuesOf(employee) : emptyValues(),
       resolver: zodResolver(employeeFormSchema(reference)),
     });
-  const { errors } = formState;
+  // Read while rendering, or the form does not track it.
+  const { errors, isDirty } = formState;
+  const panel = usePanel();
+  const queryClient = useQueryClient();
+  const [isGone, setIsGone] = useState(false);
+  const [isAskingToDiscard, setIsAskingToDiscard] = useState(false);
+
+  const save = useMutation({
+    mutationFn: (values: EmployeeFormValues) =>
+      employee
+        ? updateEmployee(employee.id, changesOf(values, employee))
+        : createEmployee(newEmployeeOf(values)),
+    async onSuccess(saved) {
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      queryClient.invalidateQueries({ queryKey: ['filter-options'] });
+      // The card shows the new values as it opens, so the form waits for them.
+      await queryClient.invalidateQueries({ queryKey: ['employee', saved.id] });
+      onClose();
+      if (employee) {
+        showSuccess(`${saved.fullName} saved`);
+      } else {
+        showSuccess(`${saved.fullName} added`, {
+          label: 'View',
+          onClick: () => panel.openCard(saved.id),
+        });
+      }
+    },
+    onError(error, values) {
+      if (!(error instanceof ApiError)) {
+        showFailure('Could not save. Your changes are kept.', () => save.mutate(values));
+        return;
+      }
+      if (error.status === 404) {
+        setIsGone(true);
+        return;
+      }
+      showApiMessages(error);
+    },
+  });
+
+  // The API's own messages go under the fields they name.
+  function showApiMessages(error: ApiError) {
+    const messages = error.details
+      .map((detail) => ({
+        field: detail.field as keyof EmployeeFormValues,
+        message:
+          error.status === 409 && detail.field === 'email'
+            ? 'This email already belongs to another employee.'
+            : detail.message,
+      }))
+      .filter((item) => FIELD_ORDER.includes(item.field))
+      .sort((a, b) => FIELD_ORDER.indexOf(a.field) - FIELD_ORDER.indexOf(b.field));
+
+    messages.forEach((item, index) =>
+      setError(item.field, { message: item.message }, { shouldFocus: index === 0 }),
+    );
+  }
+
+  function submit(values: EmployeeFormValues) {
+    // Nothing to send is not an error: the form just closes.
+    if (employee && Object.keys(changesOf(values, employee)).length === 0) {
+      onClose();
+      return;
+    }
+    save.mutate(values);
+  }
+
+  // A form with something typed in it asks before it is thrown away.
+  function leave() {
+    if (isDirty) {
+      setIsAskingToDiscard(true);
+    } else {
+      onClose();
+    }
+  }
 
   const jobTitle = watch('jobTitle');
   const country = watch('country');
@@ -148,11 +241,22 @@ function FormBody({ title, reference, employee, onClose }: FormBodyProps) {
     ? `Country changed from ${COUNTRY_NAMES[employee!.country]}. Enter the salary in ${currency}; amounts are never converted.`
     : 'Currency follows the country. Changing country asks for a new salary; amounts are never converted.';
 
+  if (isGone) {
+    return (
+      <NoLongerExists
+        onBack={() => {
+          queryClient.invalidateQueries({ queryKey: ['employees'] });
+          panel.closeCard();
+        }}
+      />
+    );
+  }
+
   return (
     <form
       aria-labelledby="employee-form-title"
       noValidate
-      onSubmit={handleSubmit(() => {})}
+      onSubmit={handleSubmit(submit)}
       className="flex flex-col gap-4"
     >
       <div className="flex items-start justify-between gap-3">
@@ -167,7 +271,7 @@ function FormBody({ title, reference, employee, onClose }: FormBodyProps) {
         <button
           type="button"
           aria-label="Close form"
-          onClick={onClose}
+          onClick={leave}
           className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/18"
         >
           <X aria-hidden="true" size={18} />
@@ -278,18 +382,29 @@ function FormBody({ title, reference, employee, onClose }: FormBodyProps) {
       <div className="sticky bottom-0 -mx-5 mt-auto flex gap-2.5 border-t border-white/8 bg-ink px-5 pt-3.5 pb-5 sm:static sm:mx-0 sm:border-0 sm:p-0">
         <button
           type="button"
-          onClick={onClose}
+          onClick={leave}
           className="min-h-[52px] rounded-full border border-white/22 px-5.5"
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="min-h-[52px] flex-1 rounded-full bg-lime font-medium text-ink"
+          disabled={save.isPending}
+          className="min-h-[52px] flex-1 rounded-full bg-lime font-medium text-ink disabled:opacity-75"
         >
-          {employee ? 'Save changes' : 'Save employee'}
+          {save.isPending ? 'Saving' : employee ? 'Save changes' : 'Save employee'}
         </button>
       </div>
+      {isAskingToDiscard && (
+        <ConfirmDialog
+          title="Discard changes?"
+          description="What you typed will be lost."
+          confirmLabel="Discard"
+          cancelLabel="Keep editing"
+          onConfirm={onClose}
+          onCancel={() => setIsAskingToDiscard(false)}
+        />
+      )}
     </form>
   );
 }

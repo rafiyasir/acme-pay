@@ -8,6 +8,8 @@ export function useEmployee(id: string | null) {
     queryKey: ['employee', id],
     queryFn: () => fetchEmployee(id ?? ''),
     enabled: id !== null,
+    // Changes made here invalidate it, so reopening a card does not ask again at once.
+    staleTime: 60_000,
     ...NO_AUTO_RETRY,
   });
 }
