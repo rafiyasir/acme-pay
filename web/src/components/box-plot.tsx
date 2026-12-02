@@ -20,7 +20,7 @@ export function BoxPlot({ group }: { group: PayGroupDetail }) {
   const whiskerStart = place(whiskerLow.amount, top);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="mt-auto flex flex-col gap-2">
       <div
         role="img"
         aria-label={`Box plot of gross salary in ${currency}: median ${formatAmount(median)}, middle 50% from ${formatAmount(p25)} to ${formatAmount(p75)}`}

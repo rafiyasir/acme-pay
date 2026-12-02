@@ -66,7 +66,7 @@ describe('matrix', () => {
     renderApp('/pay-bands');
 
     expect(screen.getByRole('heading', { name: 'Pay bands', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText(/Each column has its own scale/)).toBeInTheDocument();
+    expect(screen.getByText(/Each country has its own scale/)).toBeInTheDocument();
     expect(await screen.findByText('8 roles × 6 countries')).toBeInTheDocument();
   });
 

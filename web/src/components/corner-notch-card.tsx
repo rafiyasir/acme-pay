@@ -15,7 +15,7 @@ export function CornerNotchCard({ label, action, tone = 'dark', children }: Corn
     <div className="relative min-w-0">
       <aside
         aria-label={label}
-        className={`corner-notch flex flex-col gap-5 rounded-card p-6 ${
+        className={`corner-notch flex h-full flex-col gap-5 rounded-card p-6 ${
           tone === 'dark' ? 'bg-ink text-on-dark' : 'bg-surface text-ink'
         }`}
       >

@@ -9,9 +9,13 @@ const HEADERS = ['Country', 'People', 'Total payroll', 'Minimum', 'Average', 'Me
 export function CountryFigures({ countries }: { countries: CountryPay[] }) {
   return (
     <section aria-labelledby="by-country" className="rounded-card bg-surface p-5">
-      <h2 id="by-country" className="mb-3 text-[19px] font-normal">
+      <h2 id="by-country" className="text-[19px] font-normal">
         By country
       </h2>
+      <p className="mt-1 mb-3 text-[13.5px] text-muted">
+        All roles together, each country in its own currency. Rows are not comparable with each
+        other.
+      </p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] border-collapse text-left">
           <thead>

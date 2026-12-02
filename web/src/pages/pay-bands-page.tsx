@@ -35,9 +35,10 @@ export function PayBandsPage() {
   const title = (
     <div className="flex max-w-[720px] flex-col gap-3">
       <PageTitle>Pay bands</PageTitle>
-      <p className="leading-normal text-ink-soft">
-        Gross annual salary for every role in every country, in local currency. Each column has its
-        own scale, so compare roles within a country. Pick a tile to see who is behind it.
+      <p className="max-w-[64ch] text-[16.5px] leading-relaxed text-ink-soft">
+        Gross annual salary for every role in every country, in local currency. Each country has its
+        own scale, so compare roles within a country, never across. Choose a role to see its range
+        and who is paid unusually high or low.
       </p>
     </div>
   );
@@ -141,10 +142,10 @@ export function PayBandsPage() {
         </section>
         {selected && (
           <div className="flex flex-wrap items-stretch gap-4">
-            <div className="flex min-w-0 flex-[3_1_560px]">
+            <div className="flex min-w-0 flex-[3_1_560px] *:flex-1">
               <GroupDrillDown group={selected} query={group} />
             </div>
-            <div className="flex min-w-0 flex-[2_1_340px]">
+            <div className="flex min-w-0 flex-[2_1_340px] *:flex-1">
               <OutlierList group={selected} query={group} />
             </div>
           </div>

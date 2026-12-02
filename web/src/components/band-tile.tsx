@@ -33,7 +33,7 @@ export function BandTile({ group, top, selected, onSelect }: BandTileProps) {
       onClick={onSelect}
       className={cn(
         'flex min-h-[88px] flex-col items-stretch rounded-[18px] border-[1.5px] p-3 text-left',
-        selected ? 'border-ink bg-lime-soft' : 'border-transparent bg-card',
+        selected ? 'border-ink bg-lime-soft' : 'border-transparent bg-card hover:bg-lime-soft',
       )}
     >
       <span className="flex items-center justify-between gap-1.5">
