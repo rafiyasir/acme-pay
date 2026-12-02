@@ -38,6 +38,10 @@ Build order: the API is built and deployed first (specs 00 to 07b); the web app 
 
 `config.ts` reads `VITE_API_URL` when the app loads and stops there if it is wrong. Server data goes through TanStack Query and what a screen shows (search, filters, sort, page) is kept in the URL; there is no other shared state. The web app declares the shapes of the answers it reads and does not import from `api/`. For the same reason it repeats the fixed lists of rules E3 to E5 (`lib/options.ts`), which it needs to read a URL.
 
+### Detail card and forms (spec 10)
+
+The card and the form share one place beside the table, and the URL says which is open (`employee`, `form`), so reload, Back and shared links work. `lib/panel-params.ts` reads the two parameters, `lib/use-panel.ts` changes them, and the list's own changes keep them. Saves go through `useMutation`: a success refreshes the list, the filter options and the employee, and a failure is shown where it belongs (under a field for a 400 or 409, a toast with Retry for a network failure, the "no longer exists" state for a 404). The form checks only what is cheap (required, a whole number) and shows the API's own messages, so no business rule is copied into the web app. Toasts come from Sonner, which only places and times them.
+
 ## Layers and rules
 
 | Layer | Contains | May import |
