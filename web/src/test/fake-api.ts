@@ -56,6 +56,111 @@ export const referenceData = {
   employmentTypes: ['full-time', 'part-time', 'contractor'],
 };
 
+function money(amount: number, currency: string) {
+  return { amount, currency };
+}
+
+// One group of GET /api/pay-bands, in rupees or dollars by country. Pass what a test changes.
+function payGroup(country: string, jobTitle: string, changes: Record<string, unknown> = {}) {
+  const currency = country === 'IN' ? 'INR' : 'USD';
+  const at = (amount: number) => money(amount, currency);
+  return {
+    country,
+    jobTitle,
+    headcount: 100,
+    min: at(50_000),
+    max: at(150_000),
+    average: at(100_000),
+    median: at(100_000),
+    p25: at(90_000),
+    p75: at(110_000),
+    whiskerLow: at(60_000),
+    whiskerHigh: at(140_000),
+    outlierCount: 0,
+    ...changes,
+  };
+}
+
+// The matrix: four groups in two countries, in the order of the lookup tables.
+export function payBands(changes: Record<string, unknown> = {}) {
+  const inr = (amount: number) => money(amount, 'INR');
+  const usd = (amount: number) => money(amount, 'USD');
+  return {
+    countries: [
+      {
+        country: 'IN',
+        headcount: 4120,
+        totalPayroll: inr(7_000_000_000),
+        min: inr(300_000),
+        max: inr(9_000_000),
+        average: inr(1_700_000),
+        median: inr(1_500_000),
+      },
+      {
+        country: 'US',
+        headcount: 2310,
+        totalPayroll: usd(312_000_000),
+        min: usd(40_000),
+        max: usd(400_000),
+        average: usd(135_000),
+        median: usd(120_000),
+      },
+    ],
+    groups: [
+      payGroup('IN', 'Engineering Manager', {
+        headcount: 140,
+        min: inr(2_900_000),
+        max: inr(7_500_000),
+        average: inr(4_600_000),
+        median: inr(4_590_000),
+        p25: inr(3_950_000),
+        p75: inr(5_230_000),
+        whiskerLow: inr(3_000_000),
+        whiskerHigh: inr(6_900_000),
+        outlierCount: 2,
+      }),
+      payGroup('IN', 'Software Engineer', {
+        headcount: 1240,
+        min: inr(900_000),
+        max: inr(3_060_000),
+        average: inr(1_710_000),
+        median: inr(1_700_000),
+        p25: inr(1_460_000),
+        p75: inr(1_940_000),
+        whiskerLow: inr(935_000),
+        whiskerHigh: inr(2_900_000),
+        outlierCount: 12,
+      }),
+      payGroup('US', 'Software Engineer', {
+        headcount: 3,
+        min: usd(120_000),
+        max: usd(150_000),
+        average: usd(135_000),
+        median: usd(135_000),
+        p25: null,
+        p75: null,
+        whiskerLow: null,
+        whiskerHigh: null,
+        outlierCount: null,
+      }),
+      payGroup('US', 'QA Engineer', {
+        headcount: 800,
+        median: usd(98_000),
+        p25: usd(88_000),
+        p75: usd(108_000),
+        whiskerLow: usd(70_000),
+        whiskerHigh: usd(126_000),
+      }),
+    ],
+    ...changes,
+  };
+}
+
+// What GET /api/pay-bands/group adds to a group: who is outside the band.
+export function payGroupDetail(group: Record<string, unknown>, outliers: unknown[] = []) {
+  return { ...group, outliers };
+}
+
 export function tenEmployees() {
   return Array.from({ length: 10 }, (_, index) =>
     listedEmployee({ id: `id-${index}`, fullName: `Employee ${index}` }),
@@ -95,6 +200,14 @@ export function fakeApi() {
     '/api/employees': () => Response.json(employeePage()),
     '/api/employees/filter-options': () => Response.json(filterOptions),
     '/api/reference-data': () => Response.json(referenceData),
+    '/api/pay-bands': () => Response.json(payBands()),
+    '/api/pay-bands/group': (query) => {
+      const group = payBands().groups.find(
+        (found) =>
+          found.country === query.get('country') && found.jobTitle === query.get('jobTitle'),
+      );
+      return group ? Response.json(payGroupDetail(group)) : new Response('{}', { status: 404 });
+    },
     // Any employee id, until a test answers that id itself.
     'GET /api/employees/:id': () => Response.json(employeeDetail()),
   };
