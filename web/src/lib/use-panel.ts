@@ -30,6 +30,11 @@ export function usePanel() {
       }, 0);
     },
     openForm: (form: FormMode) => update({ form }),
-    closeForm: () => update({ form: null }),
+    closeForm() {
+      update({ form: null });
+      // Back to what opened it: the add button, or the Edit button of the card.
+      const opener = panel.form === 'add' ? '[data-add-employee]' : '[data-edit-employee]';
+      setTimeout(() => document.querySelector<HTMLElement>(opener)?.focus(), 0);
+    },
   };
 }

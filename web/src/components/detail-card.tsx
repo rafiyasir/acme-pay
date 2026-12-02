@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { ArrowUpRight } from 'lucide-react';
 import { ApiError, type EmployeeDetail } from '@/api/employees';
 import { formatAmount, formatDeduction, formatDelta, positionWord } from '@/lib/format';
 import { COUNTRY_NAMES } from '@/lib/options';
@@ -18,16 +19,35 @@ const MIN_PEOPLE_FOR_RANGE = 5;
 interface DetailCardProps {
   id: string;
   onClose: () => void;
+  onEdit: () => void;
 }
 
 // The employee beside the table, or in a bottom sheet on a narrow screen.
-export function DetailCard({ id, onClose }: DetailCardProps) {
+export function DetailCard({ id, onClose, onEdit }: DetailCardProps) {
   const isMobile = useIsMobile();
   const employee = useEmployee(id);
-  const body = <DetailBody id={id} onClose={onClose} />;
+  const body = <DetailBody id={id} onClose={onClose} onEdit={onEdit} />;
 
   if (!isMobile) {
-    return <CornerNotchCard label="Employee details">{body}</CornerNotchCard>;
+    return (
+      <CornerNotchCard
+        label="Employee details"
+        action={
+          employee.data && (
+            <button
+              type="button"
+              aria-label="Open edit form"
+              onClick={onEdit}
+              className="flex size-12 items-center justify-center rounded-full bg-lime text-ink"
+            >
+              <ArrowUpRight aria-hidden="true" size={20} />
+            </button>
+          )
+        }
+      >
+        {body}
+      </CornerNotchCard>
+    );
   }
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
@@ -39,7 +59,7 @@ export function DetailCard({ id, onClose }: DetailCardProps) {
   );
 }
 
-function DetailBody({ id, onClose }: DetailCardProps) {
+function DetailBody({ id, onClose, onEdit }: DetailCardProps) {
   const employee = useEmployee(id);
   const queryClient = useQueryClient();
 
@@ -80,7 +100,7 @@ function DetailBody({ id, onClose }: DetailCardProps) {
     );
   }
 
-  return <EmployeeFacts employee={employee.data} onClose={onClose} />;
+  return <EmployeeFacts employee={employee.data} onClose={onClose} onEdit={onEdit} />;
 }
 
 function DetailSkeleton() {
@@ -96,7 +116,13 @@ function DetailSkeleton() {
   );
 }
 
-function EmployeeFacts({ employee, onClose }: { employee: EmployeeDetail; onClose: () => void }) {
+interface FactsProps {
+  employee: EmployeeDetail;
+  onClose: () => void;
+  onEdit: () => void;
+}
+
+function EmployeeFacts({ employee, onClose, onEdit }: FactsProps) {
   const deduction = formatDeduction(employee.deduction);
   const isAtMedian = employee.payPosition === 'at';
   const hasRange = employee.groupHeadcount >= MIN_PEOPLE_FOR_RANGE;
@@ -168,8 +194,16 @@ function EmployeeFacts({ employee, onClose }: { employee: EmployeeDetail; onClos
       <div className="flex gap-2.5">
         <button
           type="button"
+          data-edit-employee
+          onClick={onEdit}
+          className="min-h-[50px] flex-1 rounded-full bg-lime font-medium text-ink"
+        >
+          Edit
+        </button>
+        <button
+          type="button"
           onClick={onClose}
-          className="min-h-[50px] flex-1 rounded-full border border-white/22 px-[18px]"
+          className="min-h-[50px] rounded-full border border-white/22 px-[18px]"
         >
           Close
         </button>

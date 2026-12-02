@@ -1,4 +1,6 @@
+import { Plus } from 'lucide-react';
 import { DetailCard } from '@/components/detail-card';
+import { EmployeeForm } from '@/components/employee-form';
 import { EmployeeResults } from '@/components/employee-results';
 import { ExportLink } from '@/components/export-link';
 import { HeadcountBar } from '@/components/headcount-bar';
@@ -22,7 +24,20 @@ export function PeoplePage() {
         <div className="min-w-0 flex-1">
           <NotchedPanel
             label="Employees"
-            actions={<ExportLink />}
+            actions={
+              <>
+                <button
+                  type="button"
+                  data-add-employee
+                  aria-label="Add employee"
+                  onClick={() => panel.openForm('add')}
+                  className="flex size-12 items-center justify-center rounded-full bg-glass"
+                >
+                  <Plus aria-hidden="true" size={20} />
+                </button>
+                <ExportLink />
+              </>
+            }
             tab={
               <>
                 <PeopleFilters />
@@ -38,9 +53,23 @@ export function PeoplePage() {
             </div>
           </NotchedPanel>
         </div>
-        {panel.employee && (
+        {panel.form && (
+          <div className="lg:w-[460px] lg:shrink-0">
+            <EmployeeForm
+              key={`${panel.form}-${panel.employee}`}
+              employeeId={panel.form === 'edit' ? panel.employee : null}
+              onClose={panel.closeForm}
+            />
+          </div>
+        )}
+        {!panel.form && panel.employee && (
           <div className="lg:w-[360px] lg:shrink-0">
-            <DetailCard key={panel.employee} id={panel.employee} onClose={panel.closeCard} />
+            <DetailCard
+              key={panel.employee}
+              id={panel.employee}
+              onClose={panel.closeCard}
+              onEdit={() => panel.openForm('edit')}
+            />
           </div>
         )}
       </div>

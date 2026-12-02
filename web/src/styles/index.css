@@ -33,6 +33,7 @@
   --color-lime-soft: var(--lime-soft);
   --color-pager-line: var(--pager-line);
   --color-pager-disabled: var(--pager-disabled);
+  --color-select-on-dark: var(--select-on-dark);
 
   --font-sans: 'Outfit', system-ui, sans-serif;
 

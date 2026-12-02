@@ -30,3 +30,9 @@ export const POSITION_NAMES: Record<string, string> = {
 };
 
 export const POSITIONS = Object.keys(POSITION_NAMES);
+
+export const EMPLOYMENT_TYPE_NAMES: Record<string, string> = {
+  'full-time': 'Full-time',
+  'part-time': 'Part-time',
+  contractor: 'Contractor',
+};
