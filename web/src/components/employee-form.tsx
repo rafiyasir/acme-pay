@@ -24,6 +24,7 @@ import { useReferenceData } from '@/lib/use-reference-data';
 import { ConfirmDialog } from './confirm-dialog';
 import { ErrorBanner } from './error-banner';
 import { controlClass, FormField } from './form-field';
+import { LockedControl, SelectControl } from './select-control';
 import { MoneyInput } from './money-input';
 import { NoLongerExists } from './no-longer-exists';
 import { SegmentedChoice } from './segmented-choice';
@@ -308,29 +309,24 @@ function FormBody({ title, reference, employee, onClose }: FormBodyProps) {
         )}
       </FormField>
 
+      <FormField id="employee-title" label="Job title *" error={errors.jobTitle?.message}>
+        {(aria) => (
+          <SelectControl {...aria} {...register('jobTitle')}>
+            <option value="">Select a job title</option>
+            {reference.jobTitles.map((title) => (
+              <option key={title.name} value={title.name}>
+                {title.name}
+              </option>
+            ))}
+          </SelectControl>
+        )}
+      </FormField>
+
       <div className="grid grid-cols-2 gap-3">
-        <FormField id="employee-title" label="Job title *" error={errors.jobTitle?.message}>
-          {(aria) => (
-            <select
-              className={`${controlClass} bg-select-on-dark`}
-              {...aria}
-              {...register('jobTitle')}
-            >
-              <option value="">Select a job title</option>
-              {reference.jobTitles.map((title) => (
-                <option key={title.name} value={title.name}>
-                  {title.name}
-                </option>
-              ))}
-            </select>
-          )}
-        </FormField>
         <FormField id="employee-department" label="Department *">
           {(aria) => (
-            <input
-              readOnly
-              aria-readonly="true"
-              className={controlClass}
+            <LockedControl
+              placeholder="From job title"
               value={departmentOf(reference, jobTitle)}
               {...aria}
             />
@@ -338,27 +334,28 @@ function FormBody({ title, reference, employee, onClose }: FormBodyProps) {
         </FormField>
         <FormField id="employee-country" label="Country *" error={errors.country?.message}>
           {(aria) => (
-            <select className={`${controlClass} bg-select-on-dark`} {...aria} {...countryField}>
+            <SelectControl {...aria} {...countryField}>
               <option value="">Select a country</option>
               {reference.countries.map((item) => (
                 <option key={item.code} value={item.code}>
                   {COUNTRY_NAMES[item.code]}
                 </option>
               ))}
-            </select>
-          )}
-        </FormField>
-        <FormField id="employee-hire-date" label="Hire date *" error={errors.hireDate?.message}>
-          {(aria) => (
-            <input
-              type="date"
-              className={`${controlClass} scheme-dark`}
-              {...aria}
-              {...register('hireDate')}
-            />
+            </SelectControl>
           )}
         </FormField>
       </div>
+
+      <FormField id="employee-hire-date" label="Hire date *" error={errors.hireDate?.message}>
+        {(aria) => (
+          <input
+            type="date"
+            className={`${controlClass} scheme-dark`}
+            {...aria}
+            {...register('hireDate')}
+          />
+        )}
+      </FormField>
 
       <SegmentedChoice
         label="Employment type *"
