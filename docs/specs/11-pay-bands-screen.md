@@ -127,9 +127,9 @@ Added after looking at the built screen
 ## Implementation notes
 - `api/pay-bands.ts` and two hooks, `usePayBands` and `usePayGroup(country, jobTitle)`, with keys by parameters. Both are cached; the group query is on only when a tile is selected.
 - `lib/pay-bands-params.ts` reads and writes `country` and `jobTitle`, like `panel-params.ts`. A tile choice replaces the history entry, as a search does.
-- `lib/format.ts` gains `formatCompact`. A small `lib/scale.ts` turns an amount into a 0 to 100 position; it is the only arithmetic in the screen.
-- Components: `band-tile`, `pay-band-matrix`, `country-figures`, `group-drill-down`, `box-plot`, `outlier-list`, `country-tabs`, `role-row` (mobile). `BandBar` of spec 10 is for one salary, so the mini band and the box plot are new files and share no code until there are two real uses.
-- Matrix rows and columns come from `useReferenceData`; each cell finds its group in the response by country and job title (a lookup, built once per response).
+- `lib/format.ts` gains `formatCompact`. A small `lib/scale.ts` turns an amount into a 0 to 100 position; with the gap to the median (decision 11) it is the only arithmetic in the screen.
+- Components: `band-tile`, `mini-band` (shared by the tiles and the phone rows), `pay-band-matrix`, `country-figures`, `group-drill-down`, `box-plot`, `outlier-list`, and for the phone `pay-bands-phone` (tabs, summary and rows, with the sheet inside it), `country-tabs`, `country-summary` and `role-row`. `BandBar` of spec 10 is for one salary, so the mini band and the box plot are new files and share no code.
+- Matrix rows and columns come from `useReferenceData`; each cell finds its group in the response by country and job title with a plain search (48 groups at most), and the scale of each column is worked out once per render.
 - Below 640px `useIsMobile` chooses between the matrix and the tabs, as the People screen does for its list; only one of them is in the DOM.
 - No new package. Reuse shadcn `skeleton`; the tabs are plain buttons with `role="tab"`.
 - The matrix panel is a plain `card` with radius 32 and the legend in its header. It does not use `NotchedPanel`, because Filters and Export are not in v1 and an empty step would be decoration.
