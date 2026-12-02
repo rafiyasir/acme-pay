@@ -1,7 +1,7 @@
 import { useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Link } from 'react-router';
-import { ApiError } from '@/api/client';
+import { isGone as isGoneError } from '@/api/client';
 import type { PayGroupDetail } from '@/api/pay-bands';
 import { formatAmount, formatPeople, groupDigits, type Amount } from '@/lib/format';
 import { COUNTRY_NAMES } from '@/lib/options';
@@ -42,7 +42,7 @@ export function GroupDrillDown({ group, query }: GroupDrillDownProps) {
 
 function DrillDownBody({ query }: { query: UseQueryResult<PayGroupDetail> }) {
   const queryClient = useQueryClient();
-  const isGone = query.error instanceof ApiError && query.error.status === 404;
+  const isGone = isGoneError(query.error);
 
   // Someone left the group since the matrix was read, so the matrix is out of date.
   useEffect(() => {
@@ -90,6 +90,7 @@ function DrillDown({ group }: { group: PayGroupDetail }) {
   const { median } = group;
   // A group of fewer than 5 has no band to draw (P6).
   const { p25, p75 } = group;
+  const hasBand = p25 !== null && p75 !== null;
   const percentiles: [string, Amount][] =
     p25 && p75
       ? [
@@ -127,7 +128,7 @@ function DrillDown({ group }: { group: PayGroupDetail }) {
           ))}
         </dl>
       </div>
-      {percentiles.length ? (
+      {hasBand ? (
         <BoxPlot group={group} />
       ) : (
         <p className="text-[13.5px] text-on-dark-muted">Too few people for a range</p>

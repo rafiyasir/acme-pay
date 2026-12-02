@@ -1,6 +1,6 @@
 import type { PayGroup } from '@/api/pay-bands';
 import { formatCompact, formatPeople } from '@/lib/format';
-import { groupLabel } from './band-tile';
+import { groupLabel } from '@/lib/pay-groups';
 import { MiniBand } from './mini-band';
 
 // One role of the selected country on a phone. Opens its sheet.

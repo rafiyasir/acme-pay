@@ -1,20 +1,8 @@
 import type { PayGroup } from '@/api/pay-bands';
-import { formatAmount, formatCompact, formatPeople } from '@/lib/format';
-import { COUNTRY_NAMES } from '@/lib/options';
+import { formatCompact, formatPeople } from '@/lib/format';
+import { groupLabel } from '@/lib/pay-groups';
 import { cn } from '@/lib/utils';
 import { MiniBand } from './mini-band';
-
-// What a screen reader hears. The full median is here because the tile shows it compact (DP3).
-export function groupLabel(group: PayGroup) {
-  const outliers =
-    group.outlierCount === null
-      ? 'too few people for a band'
-      : group.outlierCount === 0
-        ? 'no outliers'
-        : `${group.outlierCount} outliers`;
-
-  return `${group.jobTitle} in ${COUNTRY_NAMES[group.country]}: median ${formatAmount(group.median)}, ${formatPeople(group.headcount)}, ${outliers}`;
-}
 
 interface BandTileProps {
   group: PayGroup;

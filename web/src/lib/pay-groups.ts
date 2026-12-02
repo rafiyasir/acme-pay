@@ -1,5 +1,7 @@
 import type { PayBands, PayGroup } from '@/api/pay-bands';
 import type { ReferenceData } from '@/api/reference-data';
+import { formatAmount, formatPeople } from './format';
+import { COUNTRY_NAMES } from './options';
 
 // A group is named by its country and job title (P1).
 export interface GroupKey {
@@ -36,4 +38,16 @@ export function columnTop(bands: PayBands, country: string) {
     .filter((group) => group.country === country)
     .map((group) => (group.whiskerHigh ?? group.median).amount);
   return Math.max(...highest, 1) * HEADROOM;
+}
+
+// What a screen reader hears. The full median is here because the tile shows it compact (DP3).
+export function groupLabel(group: PayGroup) {
+  const outliers =
+    group.outlierCount === null
+      ? 'too few people for a band'
+      : group.outlierCount === 0
+        ? 'no outliers'
+        : `${group.outlierCount} outliers`;
+
+  return `${group.jobTitle} in ${COUNTRY_NAMES[group.country]}: median ${formatAmount(group.median)}, ${formatPeople(group.headcount)}, ${outliers}`;
 }

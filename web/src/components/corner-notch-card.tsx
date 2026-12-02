@@ -9,7 +9,8 @@ interface CornerNotchCardProps {
   children: ReactNode;
 }
 
-// A dark card with a round bite in its top-right corner (design system, "Corner notch").
+// A card with a round bite in its top-right corner (design system, "Corner notch"), dark unless
+// `tone` says otherwise.
 export function CornerNotchCard({ label, action, tone = 'dark', children }: CornerNotchCardProps) {
   return (
     <div className="relative min-w-0">
