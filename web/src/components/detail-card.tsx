@@ -1,0 +1,198 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { ApiError, type EmployeeDetail } from '@/api/employees';
+import { formatAmount, formatDeduction, formatDelta, positionWord } from '@/lib/format';
+import { COUNTRY_NAMES } from '@/lib/options';
+import { useEmployee } from '@/lib/use-employee';
+import { useIsMobile } from '@/lib/use-is-mobile';
+import { cn } from '@/lib/utils';
+import { Avatar } from './avatar';
+import { BandBar } from './band-bar';
+import { CornerNotchCard } from './corner-notch-card';
+import { ErrorBanner } from './error-banner';
+import { Sheet, SheetContent, SheetTitle } from './ui/sheet';
+import { Skeleton } from './ui/skeleton';
+
+// The lowest and highest salary of a smaller group say little, so no range is drawn (P6).
+const MIN_PEOPLE_FOR_RANGE = 5;
+
+interface DetailCardProps {
+  id: string;
+  onClose: () => void;
+}
+
+// The employee beside the table, or in a bottom sheet on a narrow screen.
+export function DetailCard({ id, onClose }: DetailCardProps) {
+  const isMobile = useIsMobile();
+  const employee = useEmployee(id);
+  const body = <DetailBody id={id} onClose={onClose} />;
+
+  if (!isMobile) {
+    return <CornerNotchCard label="Employee details">{body}</CornerNotchCard>;
+  }
+  return (
+    <Sheet open onOpenChange={(open) => !open && onClose()}>
+      <SheetContent>
+        <SheetTitle className="sr-only">{employee.data?.fullName ?? 'Employee details'}</SheetTitle>
+        {body}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function DetailBody({ id, onClose }: DetailCardProps) {
+  const employee = useEmployee(id);
+  const queryClient = useQueryClient();
+
+  if (employee.isPending) {
+    return <DetailSkeleton />;
+  }
+
+  if (employee.isError) {
+    // A removed employee, or an id that never was one (the API says 400 for that).
+    const isGone = employee.error instanceof ApiError && [400, 404].includes(employee.error.status);
+    if (!isGone) {
+      return (
+        <ErrorBanner
+          title="Could not load this employee"
+          message="The server did not respond."
+          onRetry={() => employee.refetch()}
+        />
+      );
+    }
+    return (
+      <div className="flex flex-col gap-2.5">
+        <p className="text-[19px] font-light">This employee no longer exists</p>
+        <p className="text-[13.5px] text-on-dark-muted">
+          They may have been deleted in another tab. The list has been refreshed.
+        </p>
+        <button
+          type="button"
+          className="mt-4 min-h-11.5 self-start rounded-full bg-lime px-5 font-medium text-ink"
+          onClick={() => {
+            queryClient.invalidateQueries({ queryKey: ['employees'] });
+            queryClient.invalidateQueries({ queryKey: ['filter-options'] });
+            onClose();
+          }}
+        >
+          Back to people
+        </button>
+      </div>
+    );
+  }
+
+  return <EmployeeFacts employee={employee.data} onClose={onClose} />;
+}
+
+function DetailSkeleton() {
+  return (
+    <div role="status" aria-label="Loading employee" className="flex flex-col gap-5">
+      <div className="flex items-center gap-3.5">
+        <Skeleton className="size-[52px] bg-white/10" />
+        <Skeleton className="h-4 flex-1 bg-white/10" />
+      </div>
+      <Skeleton className="h-14 w-32 bg-white/10" />
+      <Skeleton className="h-28 rounded-[20px] bg-white/10" />
+    </div>
+  );
+}
+
+function EmployeeFacts({ employee, onClose }: { employee: EmployeeDetail; onClose: () => void }) {
+  const deduction = formatDeduction(employee.deduction);
+  const isAtMedian = employee.payPosition === 'at';
+  const hasRange = employee.groupHeadcount >= MIN_PEOPLE_FOR_RANGE;
+
+  return (
+    <>
+      <div className="flex items-center gap-3.5 pr-12">
+        <Avatar name={employee.fullName} code={employee.code} className="size-[52px] text-[17px]" />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 className="text-xl font-normal">{employee.fullName}</h2>
+          <p className="text-[13.5px] text-on-dark-muted">
+            {`${employee.jobTitle} · ${COUNTRY_NAMES[employee.country]}`}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2.5">
+        <p className="flex items-baseline gap-2.5">
+          <span
+            className={cn(
+              'text-[56px] leading-none font-light tracking-tight',
+              employee.payPosition === 'above' && 'text-lime',
+              employee.payPosition === 'below' && 'text-sky',
+            )}
+          >
+            {formatDelta(employee.payPosition, employee.vsMedianPercent)}
+          </span>
+          {!isAtMedian && (
+            <span className="text-on-dark-muted">{positionWord(employee.payPosition)}</span>
+          )}
+        </p>
+        <p className="text-[13.5px] text-on-dark-muted">
+          {`Against ${employee.groupHeadcount.toLocaleString('en-US')} peers in the same role and country`}
+        </p>
+        {hasRange ? (
+          <>
+            <BandBar
+              salary={employee.salary}
+              median={employee.groupMedian}
+              min={employee.groupMin}
+              max={employee.groupMax}
+            />
+            <div className="flex justify-between gap-2 text-[12.5px] text-on-dark-muted">
+              <span>{formatAmount(employee.groupMin)}</span>
+              <span>{`median ${formatAmount(employee.groupMedian)}`}</span>
+              <span>{formatAmount(employee.groupMax)}</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="text-[13.5px] text-on-dark-muted">Too few people for a range</p>
+            <p className="text-[12.5px] text-on-dark-muted">
+              {`median ${formatAmount(employee.groupMedian)}`}
+            </p>
+          </>
+        )}
+      </div>
+
+      <dl className="flex flex-col gap-2.5 rounded-[20px] bg-white/6 px-[18px] py-4">
+        <Line label="Gross annual" value={formatAmount(employee.salary)} />
+        <Line label={deduction.label} value={deduction.amount} muted />
+        <div className="flex justify-between gap-3 border-t border-white/12 pt-2.5">
+          <dt>Net annual</dt>
+          <dd className="text-[21px] text-lime">{formatAmount(employee.netSalary)}</dd>
+        </div>
+        <Line label="Net monthly" value={formatAmount(employee.netMonthlySalary)} muted small />
+      </dl>
+
+      <div className="flex gap-2.5">
+        <button
+          type="button"
+          onClick={onClose}
+          className="min-h-[50px] flex-1 rounded-full border border-white/22 px-[18px]"
+        >
+          Close
+        </button>
+      </div>
+    </>
+  );
+}
+
+function Line({
+  label,
+  value,
+  muted,
+  small,
+}: {
+  label: string;
+  value: string | null;
+  muted?: boolean;
+  small?: boolean;
+}) {
+  return (
+    <div className={cn('flex justify-between gap-3', small && 'text-[13.5px]')}>
+      <dt className="text-on-dark-muted">{label}</dt>
+      {value && <dd className={cn(muted && 'text-on-dark-muted')}>{value}</dd>}
+    </div>
+  );
+}

@@ -8,7 +8,15 @@ export function usePeopleParams() {
 
   // Any change but a page change shows other results, so it starts at the first page.
   function change(changes: Partial<PeopleParams>, options?: { replace: boolean }) {
-    setQuery(writePeopleParams({ ...params, page: 1, ...changes }), options);
+    const next = writePeopleParams({ ...params, page: 1, ...changes });
+    // The open card or form stays open while the list changes.
+    for (const name of ['employee', 'form']) {
+      const value = query.get(name);
+      if (value) {
+        next.set(name, value);
+      }
+    }
+    setQuery(next, options);
   }
 
   return [params, change] as const;

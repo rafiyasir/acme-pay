@@ -15,13 +15,13 @@ const card = () => screen.findByRole('complementary', { name: 'Employee details'
 
 describe('opening the detail card', () => {
   it('opens the card on a row and puts the employee in the URL, keeping the view', async () => {
-    const user = renderApp('/people?search=rao&country=IN&sort=salary&order=desc&page=1');
+    const user = renderApp('/people?search=rao&country=IN&sort=salary&order=desc&page=2');
 
     await user.click(await screen.findByRole('button', { name: 'Asha Rao' }));
 
     await card();
     expect(address()).toHaveTextContent(
-      `/people?search=rao&country=IN&sort=salary&order=desc&employee=${ASHA}`,
+      `/people?search=rao&country=IN&sort=salary&order=desc&page=2&employee=${ASHA}`,
     );
   });
 
