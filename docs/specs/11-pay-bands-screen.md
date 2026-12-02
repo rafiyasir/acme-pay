@@ -1,6 +1,6 @@
 # Spec 11: Pay bands screen
 
-- Status: draft
+- Status: approved
 - Branch: feat/11-pay-bands-screen
 
 ## Goal
