@@ -79,6 +79,11 @@ export class ApiError extends Error {
   }
 }
 
+// A removed employee, or an id that never was one (the API says 400 for that).
+export function isGone(error: unknown) {
+  return error instanceof ApiError && [400, 404].includes(error.status);
+}
+
 async function send(path: string, init?: RequestInit) {
   const response = await fetch(`${config.apiUrl}${path}`, init);
   if (!response.ok) {

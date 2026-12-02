@@ -25,7 +25,6 @@ export function DeleteEmployeeButton({
     mutationFn: () => deleteEmployee(employee.id),
     onSuccess() {
       refreshLists();
-      queryClient.removeQueries({ queryKey: ['employee', employee.id] });
       setIsAsking(false);
       onDeleted();
       showSuccess(`${employee.fullName} deleted`, 'They are removed from the list.');

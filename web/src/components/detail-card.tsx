@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
-import { ApiError, type EmployeeDetail } from '@/api/employees';
+import { isGone, type EmployeeDetail } from '@/api/employees';
 import { formatAmount, formatDeduction, formatDelta, positionWord } from '@/lib/format';
 import { COUNTRY_NAMES } from '@/lib/options';
 import { useEmployee } from '@/lib/use-employee';
@@ -71,14 +71,7 @@ function DetailBody({ id, onClose, onEdit }: DetailCardProps) {
     return <DetailSkeleton />;
   }
 
-  // A removed employee, or an id that never was one (the API says 400 for that).
-  const isGone =
-    wasDeletedElsewhere ||
-    (employee.isError &&
-      employee.error instanceof ApiError &&
-      [400, 404].includes(employee.error.status));
-
-  if (isGone) {
+  if (wasDeletedElsewhere || isGone(employee.error)) {
     return (
       <NoLongerExists
         onBack={() => {
@@ -133,7 +126,9 @@ interface FactsProps {
 function EmployeeFacts({ employee, onClose, onEdit, onAlreadyGone }: FactsProps) {
   const deduction = formatDeduction(employee.deduction);
   const isAtMedian = employee.payPosition === 'at';
-  const hasRange = employee.groupHeadcount >= MIN_PEOPLE_FOR_RANGE;
+  const isBigGroup = employee.groupHeadcount >= MIN_PEOPLE_FOR_RANGE;
+  // When everyone earns the same there is no range to draw.
+  const hasRange = isBigGroup && employee.groupMax.amount > employee.groupMin.amount;
 
   return (
     <>
@@ -181,7 +176,9 @@ function EmployeeFacts({ employee, onClose, onEdit, onAlreadyGone }: FactsProps)
           </>
         ) : (
           <>
-            <p className="text-[13.5px] text-on-dark-muted">Too few people for a range</p>
+            <p className="text-[13.5px] text-on-dark-muted">
+              {isBigGroup ? 'Everyone in this group earns the same' : 'Too few people for a range'}
+            </p>
             <p className="text-[12.5px] text-on-dark-muted">
               {`median ${formatAmount(employee.groupMedian)}`}
             </p>

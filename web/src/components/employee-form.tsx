@@ -3,7 +3,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ApiError, createEmployee, updateEmployee, type EmployeeDetail } from '@/api/employees';
+import {
+  ApiError,
+  createEmployee,
+  isGone,
+  updateEmployee,
+  type EmployeeDetail,
+} from '@/api/employees';
 import type { ReferenceData } from '@/api/reference-data';
 import {
   changesOf,
@@ -67,6 +73,19 @@ function FormLoader({ employeeId, title, onClose }: EmployeeFormProps & { title:
   const reference = useReferenceData();
   const employee = useEmployee(employeeId);
   const isLoading = reference.isPending || (employeeId !== null && employee.isPending);
+  const panel = usePanel();
+  const queryClient = useQueryClient();
+
+  if (isGone(employee.error)) {
+    return (
+      <NoLongerExists
+        onBack={() => {
+          queryClient.invalidateQueries({ queryKey: ['employees'] });
+          panel.closeCard();
+        }}
+      />
+    );
+  }
 
   if (reference.isError || (employeeId !== null && employee.isError)) {
     return (
