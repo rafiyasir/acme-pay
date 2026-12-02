@@ -28,13 +28,17 @@ interface EmployeeFormProps {
   // The employee being edited, or none for a new one.
   employeeId: string | null;
   onClose: () => void;
+  // Opens the card of an employee that was just added.
+  onView: (id: string) => void;
 }
 
 // The same form adds and edits. It sits beside the table, or fills a sheet on a narrow screen.
-export function EmployeeForm({ employeeId, onClose }: EmployeeFormProps) {
+export function EmployeeForm({ employeeId, onClose, onView }: EmployeeFormProps) {
   const isMobile = useIsMobile();
   const title = employeeId ? 'Edit employee' : 'Add employee';
-  const body = <FormLoader employeeId={employeeId} title={title} onClose={onClose} />;
+  const body = (
+    <FormLoader employeeId={employeeId} title={title} onClose={onClose} onView={onView} />
+  );
 
   if (!isMobile) {
     return <div className="rounded-card bg-ink p-6 text-on-dark">{body}</div>;
@@ -55,7 +59,7 @@ export function EmployeeForm({ employeeId, onClose }: EmployeeFormProps) {
 }
 
 // Waits for the lists, and for the employee when editing, so the form opens filled.
-function FormLoader({ employeeId, title, onClose }: EmployeeFormProps & { title: string }) {
+function FormLoader({ employeeId, title, onClose, onView }: EmployeeFormProps & { title: string }) {
   const reference = useReferenceData();
   const employee = useEmployee(employeeId);
   const isLoading = reference.isPending || (employeeId !== null && employee.isPending);
@@ -101,6 +105,7 @@ function FormLoader({ employeeId, title, onClose }: EmployeeFormProps & { title:
       reference={reference.data}
       employee={employeeId ? employee.data : undefined}
       onClose={onClose}
+      onView={onView}
     />
   );
 }
@@ -110,6 +115,7 @@ interface FormBodyProps {
   reference: ReferenceData;
   employee?: EmployeeDetail;
   onClose: () => void;
+  onView: (id: string) => void;
 }
 
 function valuesOf(employee?: EmployeeDetail): EmployeeFormValues {
@@ -124,7 +130,7 @@ function valuesOf(employee?: EmployeeDetail): EmployeeFormValues {
   };
 }
 
-function FormBody({ title, reference, employee, onClose }: FormBodyProps) {
+function FormBody({ title, reference, employee, onClose, onView }: FormBodyProps) {
   const resolver = useMemo(() => zodResolver(employeeFormSchema(reference)), [reference]);
   const form = useForm<EmployeeFormValues>({ defaultValues: valuesOf(employee), resolver });
   // Read while rendering, or the form does not track it.
@@ -137,6 +143,7 @@ function FormBody({ title, reference, employee, onClose }: FormBodyProps) {
   const save = useSaveEmployee({
     employee,
     onSaved: onClose,
+    onView,
     onGone: () => setIsGoneNow(true),
     // The first message takes the focus.
     onFieldMessages: (messages: FieldMessage[]) =>

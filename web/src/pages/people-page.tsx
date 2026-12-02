@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react';
+import { useRef } from 'react';
 import { DetailCard } from '@/components/detail-card';
 import { EmployeeForm } from '@/components/employee-form';
 import { EmployeeResults } from '@/components/employee-results';
@@ -14,6 +15,9 @@ import { usePeopleParams } from '@/lib/use-people-params';
 export function PeoplePage() {
   const [params, change] = usePeopleParams();
   const panel = usePanel();
+  // A toast outlives the form, so "View" must read the address as it is when pressed.
+  const latestPanel = useRef(panel);
+  latestPanel.current = panel;
 
   return (
     <>
@@ -60,6 +64,7 @@ export function PeoplePage() {
               key={`${panel.form}-${panel.employee}`}
               employeeId={panel.form === 'edit' ? panel.employee : null}
               onClose={panel.closeForm}
+              onView={(id) => latestPanel.current.openCard(id)}
             />
           </div>
         )}

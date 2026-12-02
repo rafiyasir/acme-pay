@@ -84,17 +84,23 @@ export function isGone(error: unknown) {
   return error instanceof ApiError && [400, 404].includes(error.status);
 }
 
+// The error shape of the API. Only the field messages are read.
+const errorBody = z.object({
+  error: z.object({ details: z.array(z.object({ field: z.string(), message: z.string() })) }),
+});
+
 async function send(path: string, init?: RequestInit) {
   const response = await fetch(`${config.apiUrl}${path}`, init);
   if (!response.ok) {
-    const body = await response.json().catch(() => null);
-    throw new ApiError(response.status, body?.error?.details ?? []);
+    const body = errorBody.safeParse(await response.json().catch(() => null));
+    throw new ApiError(response.status, body.success ? body.data.error.details : []);
   }
   return response;
 }
 
 async function getJson(path: string, query = new URLSearchParams()) {
-  return (await send(`${path}?${query}`)).json();
+  const queryString = query.size ? `?${query}` : '';
+  return (await send(`${path}${queryString}`)).json();
 }
 
 function writeJson(method: 'POST' | 'PATCH', path: string, body: unknown) {
@@ -115,7 +121,8 @@ export async function fetchEmployee(id: string) {
 }
 
 export async function createEmployee(body: EmployeeBody) {
-  return savedEmployee.parse(await (await writeJson('POST', '/api/employees', body)).json());
+  const response = await writeJson('POST', '/api/employees', body);
+  return savedEmployee.parse(await response.json());
 }
 
 // Only the fields that changed (spec 05).

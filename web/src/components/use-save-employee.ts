@@ -7,20 +7,26 @@ import {
   type EmployeeFormValues,
   type FieldMessage,
 } from '@/lib/employee-form';
-import { usePanel } from '@/lib/use-panel';
 import { showFailure, showSuccess } from './toast';
 
 interface SaveOptions {
   // The employee being edited, or none for a new one.
   employee?: EmployeeDetail;
   onSaved: () => void;
+  // Opens the card of the employee that was added.
+  onView: (id: string) => void;
   onFieldMessages: (messages: FieldMessage[]) => void;
   onGone: () => void;
 }
 
 // Adds or updates an employee and tells the user how it went, in the place that fits the answer.
-export function useSaveEmployee({ employee, onSaved, onFieldMessages, onGone }: SaveOptions) {
-  const panel = usePanel();
+export function useSaveEmployee({
+  employee,
+  onSaved,
+  onView,
+  onFieldMessages,
+  onGone,
+}: SaveOptions) {
   const queryClient = useQueryClient();
 
   const save = useMutation({
@@ -39,7 +45,7 @@ export function useSaveEmployee({ employee, onSaved, onFieldMessages, onGone }: 
       } else {
         showSuccess(`${saved.fullName} added`, 'They are now in the list.', {
           label: 'View',
-          onClick: () => panel.openCard(saved.id),
+          onClick: () => onView(saved.id),
         });
       }
     },

@@ -6,7 +6,10 @@ export function usePanel() {
   const [query, setQuery] = useSearchParams();
   const panel = readPanelParams(query);
 
-  function update(changes: { employee?: string | null; form?: FormMode | null }) {
+  function update(
+    changes: { employee?: string | null; form?: FormMode | null },
+    options?: { replace: boolean },
+  ) {
     const next = new URLSearchParams(query);
     for (const [name, value] of Object.entries(changes)) {
       if (value) {
@@ -15,7 +18,7 @@ export function usePanel() {
         next.delete(name);
       }
     }
-    setQuery(next);
+    setQuery(next, options);
   }
 
   return {
@@ -31,7 +34,8 @@ export function usePanel() {
     },
     openForm: (form: FormMode) => update({ form }),
     closeForm() {
-      update({ form: null });
+      // Replaced, so Back does not bring a closed or saved form back.
+      update({ form: null }, { replace: true });
       // Back to what opened it: the add button, or the Edit button of the card.
       const opener = panel.form === 'add' ? '[data-add-employee]' : '[data-edit-employee]';
       setTimeout(() => document.querySelector<HTMLElement>(opener)?.focus(), 0);

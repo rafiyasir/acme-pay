@@ -62,7 +62,7 @@ Detail card
 - [x] choosing a row opens the card and puts `employee` in the URL, keeping search, filters, sort and page
 - [x] the card requests `GET /api/employees/:id` and shows name, initials, job title, country, gross, deduction, net annual and net monthly, each with its currency code
 - [x] the card shows the delta and the median, from the API, not recomputed
-- [x] the card shows "Against N peers in the same role and country" with `groupHeadcount`
+- [x] the card shows "Among N people in the same role and country" with `groupHeadcount`, the employee included
 - [x] a group with 5 or more people draws min, median and max under the band bar (P6)
 - [x] a group with fewer than 5 people shows "Too few people for a range" instead of the min to max bar, and keeps the median and delta (P6, spec 06 decision 5)
 - [x] a group of 5 or more that all earn the same draws no bar and says "Everyone in this group earns the same", with the median
@@ -172,3 +172,4 @@ Accessibility
 18. The form's dropdowns and the locked Department are drawn as the lighter `#383838` box with a chevron or a lock. Job title has its own row because long titles did not fit half the card. Department, Country and Hire date follow.
 19. A group of 5 or more where everyone earns the same has no range to draw, so the card says "Everyone in this group earns the same" and keeps the median.
 
+20. The card says "Among N people in the same role and country", because the headcount includes the employee, so "N peers" would be one too many. Closing the form replaces its history entry, so Back does not bring a saved form back. The toast "View" button reads the address when it is pressed, not when the toast appeared.

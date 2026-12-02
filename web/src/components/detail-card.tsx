@@ -158,7 +158,7 @@ function EmployeeFacts({ employee, onClose, onEdit, onAlreadyGone }: FactsProps)
           )}
         </p>
         <p className="text-[13.5px] text-on-dark-muted">
-          {`Against ${employee.groupHeadcount.toLocaleString('en-US')} peers in the same role and country`}
+          {`Among ${employee.groupHeadcount.toLocaleString('en-US')} people in the same role and country`}
         </p>
         {hasRange ? (
           <>
