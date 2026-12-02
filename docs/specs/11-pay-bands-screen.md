@@ -119,6 +119,11 @@ Accessibility
 - [x] the drill-down and outliers cards are named by their headings; the ↗ links have accessible names
 - [x] Ctrl+K on this screen goes to People and focuses the search box (spec 09; unchanged by this spec)
 
+Added after looking at the built screen
+- [x] the outliers card shows the first five of a longer list and a "See all N in People" link (outliers only), and no link when the list fits
+- [x] each outlier row has a dot in the colour of its dot in the box plot, above or below
+- [x] each outlier row says how far its salary is from the group's median in money, with the side from `payPosition`
+
 ## Implementation notes
 - `api/pay-bands.ts` and two hooks, `usePayBands` and `usePayGroup(country, jobTitle)`, with keys by parameters. Both are cached; the group query is on only when a tile is selected.
 - `lib/pay-bands-params.ts` reads and writes `country` and `jobTitle`, like `panel-params.ts`. A tile choice replaces the history entry, as a search does.
@@ -161,3 +166,5 @@ Accessibility
 
 ## Open questions
 None. The five questions of the first draft were settled for the best experience: figures above the matrix (decision 1), a mobile sheet (decision 9), no notch (decision 8), compact axis with DP3 widened (decision 4) and the largest group as default (decision 5).
+10. **The outliers card shows five rows at most**, because a large group can have 20 or more outliers and the card would outgrow the drill-down beside it. "See all N in People" opens the same list as the ↗ button. The spec 07 API does not page this list (decision 4); the cap is on screen only.
+11. **The gap to the median is a subtraction in the web app** (salary minus group median, same currency). It is display only: whether the person is above or below comes from `payPosition`, and the percent from `vsMedianPercent`.
