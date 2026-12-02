@@ -25,6 +25,20 @@ The six questions come from [requirements](docs/requirements.md). The numbers co
 
 Also: create, edit and delete employees, search (name, email, code), filters, sort, server-side pagination, a CSV export of the filtered list, and Ctrl K or ⌘K to focus the search.
 
+## Screenshots
+
+From the deployed app. People with an employee's detail card (gross to net, position against peers):
+
+![People with the detail card open](docs/screenshots/people.png)
+
+Pay bands: country figures, the role by country matrix, the drill-down and the outliers:
+
+![Pay bands with the Software Engineer in India drill-down and outliers](docs/screenshots/pay-bands.png)
+
+People on a phone (390px wide):
+
+<img src="docs/screenshots/people-phone.png" alt="People on a phone" width="300">
+
 ## Run it locally
 
 Needs Node 24 (`.nvmrc`) and pnpm 10 (`corepack enable` picks the right version).
