@@ -1,4 +1,5 @@
 import { CountryFigures } from '@/components/country-figures';
+import { GroupDrillDown } from '@/components/group-drill-down';
 import { PageTitle } from '@/components/page-title';
 import { PayBandMatrix } from '@/components/pay-band-matrix';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,7 +22,7 @@ export function PayBandsPage() {
         ? { country: fallback.country, jobTitle: fallback.jobTitle }
         : null;
 
-  usePayGroup(selected);
+  const group = usePayGroup(selected);
 
   return (
     <>
@@ -33,26 +34,35 @@ export function PayBandsPage() {
         </p>
       </div>
       {bands.data && <CountryFigures countries={bands.data.countries} />}
-      <section aria-label="Pay band matrix" className="rounded-panel bg-card p-3 sm:p-4">
-        {bands.data && reference.data ? (
-          <>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-2 pt-2 pb-4">
-              <span className="text-[18px]">
-                {reference.data.jobTitles.length} roles × {reference.data.countries.length}{' '}
-                countries
-              </span>
+      <div className="flex flex-col gap-4 rounded-panel bg-card p-3 sm:p-4">
+        <section aria-label="Pay band matrix">
+          {bands.data && reference.data ? (
+            <>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-2 pt-2 pb-4">
+                <span className="text-[18px]">
+                  {reference.data.jobTitles.length} roles × {reference.data.countries.length}{' '}
+                  countries
+                </span>
+              </div>
+              <PayBandMatrix
+                bands={bands.data}
+                reference={reference.data}
+                selected={selected}
+                onSelect={(tile) => params.select(tile.country, tile.jobTitle)}
+              />
+            </>
+          ) : (
+            <Skeleton className="h-96 w-full" />
+          )}
+        </section>
+        {selected && (
+          <div className="flex flex-wrap items-stretch gap-4">
+            <div className="flex min-w-0 flex-[3_1_560px]">
+              <GroupDrillDown group={selected} query={group} />
             </div>
-            <PayBandMatrix
-              bands={bands.data}
-              reference={reference.data}
-              selected={selected}
-              onSelect={(group) => params.select(group.country, group.jobTitle)}
-            />
-          </>
-        ) : (
-          <Skeleton className="h-96 w-full" />
+          </div>
         )}
-      </section>
+      </div>
     </>
   );
 }

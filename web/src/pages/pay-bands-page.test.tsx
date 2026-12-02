@@ -347,9 +347,10 @@ describe('drill-down', () => {
   it('links to the people of the group', async () => {
     renderApp('/pay-bands');
 
-    const card = within(await drillDown());
+    await drillDown();
 
-    expect(card.getByRole('link', { name: 'View these people' })).toHaveAttribute(
+    // The button sits in the notch, next to the card and not inside it.
+    expect(screen.getByRole('link', { name: 'View these people' })).toHaveAttribute(
       'href',
       '/people?country=IN&jobTitle=Software+Engineer',
     );
