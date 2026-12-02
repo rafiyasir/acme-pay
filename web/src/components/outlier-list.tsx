@@ -1,12 +1,17 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import type { PayGroupDetail } from '@/api/pay-bands';
-import { formatAmount } from '@/lib/format';
+import { formatAmount, positionWord, type Amount } from '@/lib/format';
 import type { GroupKey } from '@/lib/pay-groups';
 import { Avatar } from './avatar';
 import { CornerNotchCard } from './corner-notch-card';
 import { DeltaPill } from './delta-pill';
 import { Skeleton } from './ui/skeleton';
+
+// More than this and the card would outgrow the drill-down beside it; People has the rest.
+const MAX_SHOWN = 5;
+
+type Outlier = PayGroupDetail['outliers'][number];
 
 interface OutlierListProps {
   group: GroupKey;
@@ -40,7 +45,11 @@ export function OutlierList({ group, query }: OutlierListProps) {
         </Link>
       }
     >
-      {query.data ? <Outliers group={query.data} /> : <OutliersSkeleton />}
+      {query.data ? (
+        <Outliers group={query.data} allLink={`/people?${peopleLink}`} />
+      ) : (
+        <OutliersSkeleton />
+      )}
     </CornerNotchCard>
   );
 }
@@ -55,32 +64,53 @@ function OutliersSkeleton() {
   );
 }
 
-function Outliers({ group }: { group: PayGroupDetail }) {
+function Outliers({ group, allLink }: { group: PayGroupDetail; allLink: string }) {
+  const { outliers } = group;
+
   return (
     <>
       <div className="flex items-baseline gap-3 pr-14">
         <h3 className="text-[19px] font-normal">Outliers</h3>
-        <span className="text-[34px] font-light tracking-[-0.02em]">{group.outliers.length}</span>
+        <span className="text-[34px] font-light tracking-[-0.02em]">{outliers.length}</span>
       </div>
       <p className="text-[13px] leading-normal text-muted">
         Pay far outside the middle 50% (1.5 × IQR rule). A prompt to review, not a verdict.
       </p>
-      {group.outliers.length ? (
-        <ul className="m-0 flex list-none flex-col gap-1 p-0">
-          {group.outliers.map((outlier) => (
-            <li
-              key={outlier.id}
-              className="flex items-center gap-3 border-b border-row-line px-1.5 py-2"
-            >
-              <Avatar name={outlier.fullName} code={outlier.code} className="size-[34px]" />
-              <Link to={`/people?employee=${outlier.id}`} className="flex-1 no-underline">
-                {outlier.fullName}
-              </Link>
-              <span className="text-[13.5px]">{formatAmount(outlier.salary)}</span>
-              <DeltaPill position={outlier.payPosition} percent={outlier.vsMedianPercent} />
-            </li>
-          ))}
-        </ul>
+      {outliers.length ? (
+        <>
+          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+            {outliers.slice(0, MAX_SHOWN).map((outlier) => (
+              <li
+                key={outlier.id}
+                className="flex items-center gap-3 border-b border-row-line px-1.5 py-2"
+              >
+                {/* The colour of this person's dot in the box plot. */}
+                <span
+                  data-testid="outlier-dot"
+                  data-position={outlier.payPosition}
+                  aria-hidden="true"
+                  className={`size-3.5 shrink-0 rounded-full border-2 border-ink ${
+                    outlier.payPosition === 'above' ? 'bg-amber-soft' : 'bg-sky'
+                  }`}
+                />
+                <Avatar name={outlier.fullName} code={outlier.code} className="size-[34px]" />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <Link to={`/people?employee=${outlier.id}`} className="truncate no-underline">
+                    {outlier.fullName}
+                  </Link>
+                  <GapToMedian outlier={outlier} median={group.median} />
+                </div>
+                <span className="text-[13.5px]">{formatAmount(outlier.salary)}</span>
+                <DeltaPill position={outlier.payPosition} percent={outlier.vsMedianPercent} />
+              </li>
+            ))}
+          </ul>
+          {outliers.length > MAX_SHOWN && (
+            <Link to={allLink} className="self-start text-[13.5px] underline">
+              {`See all ${outliers.length} in People`}
+            </Link>
+          )}
+        </>
       ) : (
         <p>
           {group.outlierCount === null
@@ -89,5 +119,21 @@ function Outliers({ group }: { group: PayGroupDetail }) {
         </p>
       )}
     </>
+  );
+}
+
+// How far the salary is from the group's median, in money. Which side comes from the API.
+function GapToMedian({ outlier, median }: { outlier: Outlier; median: Amount }) {
+  if (outlier.payPosition === 'at') {
+    return null;
+  }
+  const gap = {
+    amount: Math.abs(outlier.salary.amount - median.amount),
+    currency: median.currency,
+  };
+  return (
+    <span className="text-[12.5px] text-muted">
+      {`${formatAmount(gap)} ${positionWord(outlier.payPosition)}`}
+    </span>
   );
 }
