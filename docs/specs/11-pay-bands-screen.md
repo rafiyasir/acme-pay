@@ -110,7 +110,7 @@ Mobile
 - [ ] the selected country's figures show as a summary card above its roles (headcount, total payroll, minimum, average, median, maximum)
 - [ ] each role is a row with the compact median, mini band, headcount and an amber "N outliers" pill, or "no outliers", or "band needs 5" under 5 people
 - [ ] choosing a row opens a bottom sheet named by the role and country, with the drill-down and the outliers, and puts `country` and `jobTitle` in the URL
-- [ ] the sheet has a "View people" link to `/people` with that country and job title, and an "Outliers" link that adds `outliersOnly=true`
+- [ ] the sheet has the ↗ links of the desktop cards: "View these people" to `/people` with that country and job title, and "View these outliers", which adds `outliersOnly=true`
 - [ ] Escape, Close and Back close the sheet and keep the tab
 - [ ] choosing a tab keeps `country` in the URL and shows that country's roles
 
@@ -157,7 +157,7 @@ Accessibility
 6. **A tile choice goes in the URL** (`country`, `jobTitle`), so reload, Back and shared links work, as in spec 10.
 7. **Name links in the outliers card open the employee's card in People** (`employee=<id>`), the closest thing to the mockup's link, since there is no record page.
 8. **No Filters or Export on this screen**, no Gross salary or department dropdowns, and no notch: the matrix sits in a plain rounded panel.
-9. **On mobile a row opens a dark bottom sheet** with the same drill-down and outliers as the desktop cards, plus "View people" and "Outliers" links. This is better than leaving the screen: the HR manager sees the range and the outliers first and goes to People only when needed. It matches the People detail sheet of spec 10. The mobile mockup draws no sheet, so this is recorded as a change in `docs/design/README.md`.
+9. **On mobile a row opens a dark bottom sheet** with the same drill-down and outliers as the desktop cards, with the same ↗ links as the desktop cards, so there are no second buttons for the same thing. This is better than leaving the screen: the HR manager sees the range and the outliers first and goes to People only when needed. It matches the People detail sheet of spec 10. The mobile mockup draws no sheet, so this is recorded as a change in `docs/design/README.md`.
 
 ## Open questions
 None. The five questions of the first draft were settled for the best experience: figures above the matrix (decision 1), a mobile sheet (decision 9), no notch (decision 8), compact axis with DP3 widened (decision 4) and the largest group as default (decision 5).
