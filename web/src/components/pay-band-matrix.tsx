@@ -15,6 +15,8 @@ interface PayBandMatrixProps {
 
 // Every role in every country. Each country column has its own scale, because currencies differ.
 export function PayBandMatrix({ bands, reference, selected, onSelect }: PayBandMatrixProps) {
+  const tops = new Map(reference.countries.map(({ code }) => [code, columnTop(bands, code)]));
+
   return (
     <div className="overflow-x-auto rounded-[26px] bg-surface p-3.5">
       <div className="flex min-w-[1080px] flex-col gap-1.5">
@@ -45,7 +47,7 @@ export function PayBandMatrix({ bands, reference, selected, onSelect }: PayBandM
                 <BandTile
                   key={code}
                   group={group}
-                  top={columnTop(bands, code)}
+                  top={tops.get(code)!}
                   selected={selected?.country === code && selected.jobTitle === name}
                   onSelect={() => onSelect({ country: code, jobTitle: name })}
                 />

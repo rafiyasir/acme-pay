@@ -84,7 +84,7 @@ export function PayBandsPage() {
   }
 
   if (isMobile) {
-    const country = params.country ?? bands.data.countries[0]?.country ?? 'IN';
+    const country = params.country ?? bands.data.countries[0]!.country;
     return (
       <>
         {title}

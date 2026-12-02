@@ -71,7 +71,10 @@ function Outliers({ group, allLink }: { group: PayGroupDetail; allLink: string }
     <>
       <div className="flex items-baseline gap-3 pr-14">
         <h3 className="text-[19px] font-normal">Outliers</h3>
-        <span className="text-[34px] font-light tracking-[-0.02em]">{outliers.length}</span>
+        {/* A group of fewer than 5 has no count: 0 would say there are none (P6). */}
+        {group.outlierCount !== null && (
+          <span className="text-[34px] font-light tracking-[-0.02em]">{outliers.length}</span>
+        )}
       </div>
       <p className="text-[13px] leading-normal text-muted">
         Pay far outside the middle 50% (1.5 × IQR rule). A prompt to review, not a verdict.
