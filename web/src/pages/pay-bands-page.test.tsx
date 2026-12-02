@@ -508,3 +508,46 @@ describe('states', () => {
     expect(screen.queryByRole('region', { name: 'By country' })).not.toBeInTheDocument();
   });
 });
+
+describe('layout and access', () => {
+  it('scrolls the matrix inside its card, never the page', async () => {
+    renderApp('/pay-bands');
+
+    const software = await tile(/^Software Engineer in India/);
+
+    expect(software.closest('.overflow-x-auto')).toBeInTheDocument();
+  });
+
+  it('names the drill-down and outliers cards by their headings', async () => {
+    renderApp('/pay-bands');
+
+    const drillDown = await screen.findByRole('complementary', {
+      name: 'Software Engineer · India',
+    });
+    const outliersCard = await screen.findByRole('complementary', { name: 'Outliers' });
+
+    expect(
+      within(drillDown).getByRole('heading', { name: 'Software Engineer · India' }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(within(outliersCard).getByRole('heading', { name: 'Outliers' })).toBeInTheDocument(),
+    );
+  });
+
+  it('gives the arrow buttons names that say where they go', async () => {
+    renderApp('/pay-bands');
+
+    expect(await screen.findByRole('link', { name: 'View these people' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'View these outliers' })).toBeInTheDocument();
+  });
+
+  it('sends the shortcut to People with the search box focused', async () => {
+    const user = renderApp('/pay-bands');
+    await tile(/^Software Engineer in India/);
+
+    await user.keyboard('{Control>}k{/Control}');
+
+    expect(await screen.findByRole('searchbox')).toHaveFocus();
+    expect(address()).toHaveTextContent('/people');
+  });
+});
