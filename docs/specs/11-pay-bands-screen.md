@@ -1,6 +1,6 @@
 # Spec 11: Pay bands screen
 
-- Status: approved
+- Status: done
 - Branch: feat/11-pay-bands-screen
 
 ## Goal
@@ -51,73 +51,73 @@ Unknown or unusable values are ignored, so a bad link still shows the screen. Li
 
 ## Test cases (red list)
 Formatting (unit)
-- [ ] a compact INR amount reads in lakhs with one decimal: `17.0L` (DP3)
-- [ ] a compact amount in another currency reads in thousands, rounded: `135k` (DP3)
-- [ ] a position on a column scale is the share of its top, kept between 0% and 100%
-- [ ] the selected tile is read from `country` and `jobTitle`, and either alone or an unknown value is ignored
+- [x] a compact INR amount reads in lakhs with one decimal: `17.0L` (DP3)
+- [x] a compact amount in another currency reads in thousands, rounded: `135k` (DP3)
+- [x] a position on a column scale is the share of its top, kept between 0% and 100%
+- [x] the selected tile is read from `country` and `jobTitle`, and either alone or an unknown value is ignored
 
 Data
-- [ ] the screen requests `GET /api/pay-bands` once, and the group of the selected tile from `GET /api/pay-bands/group` with its country and job title
-- [ ] without `country` and `jobTitle` the tile of the largest group is selected, the first one in the matrix on a tie
+- [x] the screen requests `GET /api/pay-bands` once, and the group of the selected tile from `GET /api/pay-bands/group` with its country and job title
+- [x] without `country` and `jobTitle` the tile of the largest group is selected, the first one in the matrix on a tie
 
 Matrix
-- [ ] shows the title, the explanation and "8 roles × 6 countries"
-- [ ] shows a column header per country with its currency code and a row per job title with its department, from the reference data
-- [ ] a tile shows the compact median, the headcount and a mini band from P25 to P75 with a median tick
-- [ ] a tile with outliers shows the count in an amber pill, and one with none shows no pill
-- [ ] a tile's `aria-label` has the full median with its code, the headcount and the outlier count (DP3)
-- [ ] a group of fewer than 5 shows the median, "3 people · band needs 5" and a dashed band instead of the box (P6)
-- [ ] a role with no one in a country shows a dimmed "No one" cell that cannot be selected
-- [ ] each column has its own scale: the same salary sits at a different place in two columns
-- [ ] choosing a tile marks it `aria-pressed`, puts `country` and `jobTitle` in the URL, and loads its group
-- [ ] opening a URL with `country` and `jobTitle` selects that tile
-- [ ] the matrix scrolls inside its card, never the page
+- [x] shows the title, the explanation and "8 roles × 6 countries"
+- [x] shows a column header per country with its currency code and a row per job title with its department, from the reference data
+- [x] a tile shows the compact median, the headcount and a mini band from P25 to P75 with a median tick
+- [x] a tile with outliers shows the count in an amber pill, and one with none shows no pill
+- [x] a tile's `aria-label` has the full median with its code, the headcount and the outlier count (DP3)
+- [x] a group of fewer than 5 shows the median, "3 people · band needs 5" and a dashed band instead of the box (P6)
+- [x] a role with no one in a country shows a dimmed "No one" cell that cannot be selected
+- [x] each column has its own scale: the same salary sits at a different place in two columns
+- [x] choosing a tile marks it `aria-pressed`, puts `country` and `jobTitle` in the URL, and loads its group
+- [x] opening a URL with `country` and `jobTitle` selects that tile
+- [x] the matrix scrolls inside its card, never the page
 
 Country figures
-- [ ] the "By country" card has a row per country with headcount, total payroll, minimum, average, median and maximum, each amount with its code (P7, DP2)
-- [ ] INR amounts use Indian grouping and other currencies standard grouping (DP1)
-- [ ] a total above the 32-bit integer limit shows in full
-- [ ] a country with no employees has no row
-- [ ] no figure adds or compares two countries (S6)
+- [x] the "By country" card has a row per country with headcount, total payroll, minimum, average, median and maximum, each amount with its code (P7, DP2)
+- [x] INR amounts use Indian grouping and other currencies standard grouping (DP1)
+- [x] a total above the 32-bit integer limit shows in full
+- [x] a country with no employees has no row
+- [x] no figure adds or compares two countries (S6)
 
 Drill-down
-- [ ] shows "Software Engineer · India", "N people · gross annual, INR", the median in lime and minimum, 25th percentile, 75th percentile and maximum, each with its code
-- [ ] draws the box from P25 to P75, the median tick, the whiskers, and a dot for each outlier above or below the median, from the API's values
-- [ ] the plot has an accessible name with the currency and median, and an axis of five compact amounts (DP3)
-- [ ] a group of fewer than 5 shows the median, minimum and maximum, and "Too few people for a range" instead of the plot (P6)
-- [ ] ↗ links to `/people` with that country and job title
-- [ ] skeleton shows while the group loads
-- [ ] a failed group shows "Could not load this group" with "Try again" that requests it again, and the matrix stays
-- [ ] a 404 for the group shows "This group has no one in it" and refreshes the matrix
+- [x] shows "Software Engineer · India", "N people · gross annual, INR", the median in lime and minimum, 25th percentile, 75th percentile and maximum, each with its code
+- [x] draws the box from P25 to P75, the median tick, the whiskers, and a dot for each outlier above or below the median, from the API's values
+- [x] the plot has an accessible name with the currency and median, and an axis of five compact amounts (DP3)
+- [x] a group of fewer than 5 shows the median, minimum and maximum, and "Too few people for a range" instead of the plot (P6)
+- [x] ↗ links to `/people` with that country and job title
+- [x] skeleton shows while the group loads
+- [x] a failed group shows "Could not load this group" with "Try again" that requests it again, and the matrix stays
+- [x] a 404 for the group shows "This group has no one in it" and refreshes the matrix
 
 Outliers
-- [ ] shows the count and, for each outlier, initials, name, gross with its code and a `DeltaPill` from `payPosition` and `vsMedianPercent` (P4, P5)
-- [ ] the list is in the API's order, highest salary first
-- [ ] a name links to `/people` with that employee open (`employee=<id>`)
-- [ ] ↗ links to `/people` with that country and job title, and `outliersOnly=true`
-- [ ] a group of 5 or more with no outliers says "No outliers in this group"
-- [ ] a group of fewer than 5 says "Too few people to look for outliers" (P6)
-- [ ] the text explains the 1.5 × IQR rule and that it is a prompt to review, not a verdict
+- [x] shows the count and, for each outlier, initials, name, gross with its code and a `DeltaPill` from `payPosition` and `vsMedianPercent` (P4, P5)
+- [x] the list is in the API's order, highest salary first
+- [x] a name links to `/people` with that employee open (`employee=<id>`)
+- [x] ↗ links to `/people` with that country and job title, and `outliersOnly=true`
+- [x] a group of 5 or more with no outliers says "No outliers in this group"
+- [x] a group of fewer than 5 says "Too few people to look for outliers" (P6)
+- [x] the text explains the 1.5 × IQR rule and that it is a prompt to review, not a verdict
 
 States
-- [ ] skeletons show while the matrix loads
-- [ ] a failed matrix shows "Could not load pay bands", "The server did not respond." and "Try again" in place of the matrix, and "Try again" requests it again
-- [ ] with no employees at all, the screen says "No employees yet" and links to People, and shows no tiles
+- [x] skeletons show while the matrix loads
+- [x] a failed matrix shows "Could not load pay bands", "The server did not respond." and "Try again" in place of the matrix, and "Try again" requests it again
+- [x] with no employees at all, the screen says "No employees yet" and links to People, and shows no tiles
 
 Mobile
-- [ ] below 640px the matrix is replaced by a tab per country, labelled with its name and code, and the selected tab is `aria-selected`
-- [ ] the tab list scrolls inside itself, never the page
-- [ ] the selected country's figures show as a summary card above its roles (headcount, total payroll, minimum, average, median, maximum)
-- [ ] each role is a row with the compact median, mini band, headcount and an amber "N outliers" pill, or "no outliers", or "band needs 5" under 5 people
-- [ ] choosing a row opens a bottom sheet named by the role and country, with the drill-down and the outliers, and puts `country` and `jobTitle` in the URL
-- [ ] the sheet has the ↗ links of the desktop cards: "View these people" to `/people` with that country and job title, and "View these outliers", which adds `outliersOnly=true`
-- [ ] Escape, Close and Back close the sheet and keep the tab
-- [ ] choosing a tab keeps `country` in the URL and shows that country's roles
+- [x] below 640px the matrix is replaced by a tab per country, labelled with its name and code, and the selected tab is `aria-selected`
+- [x] the tab list scrolls inside itself, never the page
+- [x] the selected country's figures show as a summary card above its roles (headcount, total payroll, minimum, average, median, maximum)
+- [x] each role is a row with the compact median, mini band, headcount and an amber "N outliers" pill, or "no outliers", or "band needs 5" under 5 people
+- [x] choosing a row opens a bottom sheet named by the role and country, with the drill-down and the outliers, and puts `country` and `jobTitle` in the URL
+- [x] the sheet has the ↗ links of the desktop cards: "View these people" to `/people` with that country and job title, and "View these outliers", which adds `outliersOnly=true`
+- [x] Escape, Close and Back close the sheet and keep the tab
+- [x] choosing a tab keeps `country` in the URL and shows that country's roles
 
 Accessibility
-- [ ] every tile is a real button with a full `aria-label`; the tabs are a `tablist` that works with the arrow keys
-- [ ] the drill-down and outliers cards are named by their headings; the ↗ links have accessible names
-- [ ] Ctrl+K on this screen goes to People and focuses the search box (spec 09; unchanged by this spec)
+- [x] every tile is a real button with a full `aria-label`; the tabs are a `tablist` that works with the arrow keys
+- [x] the drill-down and outliers cards are named by their headings; the ↗ links have accessible names
+- [x] Ctrl+K on this screen goes to People and focuses the search box (spec 09; unchanged by this spec)
 
 ## Implementation notes
 - `api/pay-bands.ts` and two hooks, `usePayBands` and `usePayGroup(country, jobTitle)`, with keys by parameters. Both are cached; the group query is on only when a tile is selected.
@@ -144,9 +144,9 @@ Accessibility
 10. After the merge: repeat steps 1, 3 and 5 on the Vercel URL.
 
 ## Definition of done
-- [ ] Tests green, lint clean, CI green
+- [x] Tests green, lint clean, CI green
 - [ ] Manual test passed, including on the deployed URL
-- [ ] Docs updated (README, architecture, `docs/design/README.md`, ai-workflow)
+- [x] Docs updated (README, architecture, `docs/design/README.md`, ai-workflow)
 
 ## Decisions
 1. **Country figures are a "By country" card above the matrix** (new design; no mockup). It answers requirements questions 1 and 6, the first things leadership asks, so it comes first. It is a plain white card with the People table's look (dotted header rule, 14px rows): one row per country with Country, People, Total payroll, Minimum, Average, Median and Maximum. A table, because a country tile has no room for six full amounts (an INR total is 18 characters), and amounts of different currencies are never lined up in one column to compare (S6).
