@@ -20,6 +20,7 @@ export function PeoplePage() {
       <PageTitle>People</PageTitle>
       <HeadcountBar />
       {/* The card sits beside the table on a wide screen and under it on a narrow one. */}
+      {/* On a phone the card and the form are sheets, so their wrapper stays empty and hidden. */}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1">
           <NotchedPanel
@@ -54,7 +55,7 @@ export function PeoplePage() {
           </NotchedPanel>
         </div>
         {panel.form && (
-          <div className="lg:w-[460px] lg:shrink-0">
+          <div className="empty:hidden lg:w-[460px] lg:shrink-0">
             <EmployeeForm
               key={`${panel.form}-${panel.employee}`}
               employeeId={panel.form === 'edit' ? panel.employee : null}
@@ -63,7 +64,7 @@ export function PeoplePage() {
           </div>
         )}
         {!panel.form && panel.employee && (
-          <div className="lg:w-[360px] lg:shrink-0">
+          <div className="empty:hidden lg:w-[360px] lg:shrink-0">
             <DetailCard
               key={panel.employee}
               id={panel.employee}

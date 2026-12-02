@@ -65,6 +65,7 @@ Detail card
 - [x] the card shows "Against N peers in the same role and country" with `groupHeadcount`
 - [x] a group with 5 or more people draws min, median and max under the band bar (P6)
 - [x] a group with fewer than 5 people shows "Too few people for a range" instead of the min to max bar, and keeps the median and delta (P6, spec 06 decision 5)
+- [x] a group of 5 or more that all earn the same draws no bar and says "Everyone in this group earns the same", with the median
 - [x] a group of one shows `At median` and no bar
 - [x] skeleton shows while the card loads
 - [x] a failed card shows `ErrorBanner` "Could not load this employee" with "Try again" that requests it again
@@ -95,20 +96,21 @@ Form: save
 - [x] saving with nothing changed closes the form without a request
 - [x] saving an add sends all fields with `POST` and never `department`, `currency`, `id` or `code`
 - [x] the button reads "Saving" and is disabled while the request is in flight, and the form cannot be sent twice
-- [x] after a successful add, the form closes, the list is refetched, a toast reads "Asha Rao added" with "View", and "View" opens the card
-- [x] after a successful edit, the card shows the new values (it asks for the employee again) and a toast reads "Asha Rao saved"
+- [x] after a successful add, the form closes, the list is refetched, a toast reads "Asha Rao added" with the line "They are now in the list." and "View", and "View" opens the card
+- [x] after a successful edit, the card shows the new values (it asks for the employee again) and a toast reads "Asha Rao saved" with the line "The list and card show the new values."
 - [x] a 400 shows each message under its field, with `aria-invalid` and `aria-describedby`, and the focus goes to the first field in error
 - [x] a 409 on email shows "This email already belongs to another employee." under the email field
-- [x] a network failure shows the failure toast "Could not save. Your changes are kept." with Retry, and the form stays filled
-- [x] a 404 on edit shows "This employee no longer exists" in place of the form
+- [x] a network failure shows the failure toast "Could not save" with the line "Your changes are kept. Check the connection." and Retry, and the form stays filled
+- [x] a 404 on edit shows "This employee no longer exists" in place of the form, also when the employee is already gone as the form opens
+- [x] lists of the form that do not load show "Could not load the form", and "Try again" loads them
 - [x] Cancel and Close ask nothing and discard the form, except when a field changed: then they ask to discard
 
 Delete
 - [x] Delete opens a dialog "Delete Asha Rao?" with the text "This removes the employee and their salary record from acme-pay. It cannot be undone." and the focus on Cancel
 - [x] Cancel and Escape close the dialog and delete nothing
-- [x] "Delete employee" sends `DELETE`, closes the dialog and the card, refetches the list and shows a toast "Asha Rao deleted"
+- [x] "Delete employee" sends `DELETE`, closes the dialog and the card, refetches the list and shows a toast "Asha Rao deleted" with the line "They are removed from the list."
 - [x] the button is disabled while the request is in flight
-- [x] a failed delete keeps the dialog open and shows the failure toast with Retry
+- [x] a failed delete keeps the dialog open and shows the failure toast "Could not delete" with the line "Nothing was changed. Check the connection." and Retry
 - [x] a 404 on delete shows "This employee no longer exists" and refreshes the list
 
 Mobile
@@ -165,3 +167,8 @@ Accessibility
 13. Native `<select>` elements for job title and country instead of a shadcn `Select`. They work on every phone and by keyboard, and the mockup draws them as plain boxes.
 14. A toast takes the pointer back (`pointer-events: auto`), because an open dialog switches the pointer off for the rest of the page and "Retry" must work while the delete dialog is open.
 15. The notch button on the detail card shows a pencil instead of ↗. The arrow suggests leaving the screen, while the button opens the edit form like the Edit button.
+16. Toasts and dialogs are cards: a bold title and a smaller line below, text 15.5px. The user chose this "option C" from three drawn sets because the mockup's pills made the text look small. The mockup (`states.html`, section 07) is the one place this differs.
+17. Every enabled button, select and `role="button"` shows the hand cursor (one rule in `index.css`), because Tailwind leaves buttons with the arrow.
+18. The form's dropdowns and the locked Department are drawn as the lighter `#383838` box with a chevron or a lock. Job title has its own row because long titles did not fit half the card. Department, Country and Hire date follow.
+19. A group of 5 or more where everyone earns the same has no range to draw, so the card says "Everyone in this group earns the same" and keeps the median.
+

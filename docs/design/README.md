@@ -53,6 +53,9 @@ The mockups use a template runtime (`support.js`) that is not included, so they 
 - The deduction amount shows the currency code (DP2).
 - Closing a changed form asks "Discard changes?". There is no mockup for it; it uses the delete dialog's look.
 - The country change (S5) empties the salary and explains it; choosing the original country restores the salary.
+- Toasts and dialogs are cards with a bold title and a smaller detail line, not the pills of `states.html` section 07 (spec 10, decision 16).
+- Dropdowns on the dark form are the lighter box with a chevron. Department is drawn the same way with a lock, and Job title has a full-width row.
+- A group of 5 or more with one salary shows "Everyone in this group earns the same" instead of a bar.
 
 ## What the ↗ buttons do
 There is no separate record page.
