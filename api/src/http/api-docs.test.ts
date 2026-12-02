@@ -34,6 +34,17 @@ describe('API docs', () => {
     });
   });
 
+  it('shows the Cache-Control header on the three answers the browser may keep', async () => {
+    const response = await request(buildTestApp()).get('/api/docs.json');
+    const { paths } = response.body;
+    const header = (path: string) => paths[path].get.responses['200'].headers['Cache-Control'];
+
+    expect(header('/api/reference-data').description).toContain('max-age=3600');
+    expect(header('/api/pay-bands').description).toContain('max-age=60');
+    expect(header('/api/pay-bands/group').description).toContain('max-age=60');
+    expect(paths['/api/employees'].get.responses['200'].headers).toBeUndefined();
+  });
+
   it('shows the limits and defaults of the paging parameters', async () => {
     const response = await request(buildTestApp()).get('/api/docs.json');
     const parameters: { name: string; schema: object }[] =
