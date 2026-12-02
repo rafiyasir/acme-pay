@@ -1,6 +1,6 @@
 import type { PayGroupDetail } from '@/api/pay-bands';
 import { formatAmount, formatCompact } from '@/lib/format';
-import { placeBetween } from '@/lib/scale';
+import { niceAxis, placeBetween } from '@/lib/scale';
 
 // The scale runs from a little below the lowest salary to a little above the highest, so no dot
 // sits on an edge and the box is not squeezed into one corner by a scale that starts at 0.
@@ -23,8 +23,11 @@ export function BoxPlot({
 
   const { currency } = median;
   const padding = (group.max.amount - group.min.amount) * PADDING;
-  const low = Math.max(0, group.min.amount - padding);
-  const high = group.max.amount + padding;
+  const { start: low, step } = niceAxis(
+    Math.max(0, group.min.amount - padding),
+    group.max.amount + padding,
+  );
+  const high = low + step * (AXIS.length - 1);
   const place = (amount: number) => placeBetween(amount, low, high);
   const boxStart = place(p25.amount);
   const whiskerStart = place(whiskerLow.amount);

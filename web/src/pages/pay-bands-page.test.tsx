@@ -299,10 +299,9 @@ describe('drill-down', () => {
     renderApp('/pay-bands');
 
     const card = within(await drillDown());
-    // The scale runs from 4% of the range below the minimum to 4% above the maximum.
-    const padding = (3_060_000 - 900_000) * 0.04;
-    const low = 900_000 - padding;
-    const span = 3_060_000 + padding - low;
+    // The scale covers the data with 4% to spare and rounds to tidy steps: 8 to 32 lakh.
+    const low = 800_000;
+    const span = 2_400_000;
     const at = (amount: number) => ((amount - low) / span) * 100;
     const left = (id: string, index = 0) => parseFloat(card.getAllByTestId(id)[index]!.style.left);
     const width = (id: string) => parseFloat(card.getByTestId(id).style.width);
@@ -330,7 +329,7 @@ describe('drill-down', () => {
         name: /^Box plot of gross salary in INR: median INR 17,00,000/,
       }),
     ).toBeInTheDocument();
-    for (const label of ['8.1L', '14.0L', '19.8L', '25.6L', '31.5L']) {
+    for (const label of ['8.0L', '14.0L', '20.0L', '26.0L', '32.0L']) {
       expect(card.getByText(label)).toBeInTheDocument();
     }
   });
