@@ -142,10 +142,10 @@ export function PayBandsPage() {
         </section>
         {selected && (
           <div className="flex flex-wrap items-stretch gap-4">
-            <div className="flex min-w-0 flex-[3_1_560px] *:flex-1">
+            <div className="flex min-w-0 flex-[3_1_560px]">
               <GroupDrillDown group={selected} query={group} />
             </div>
-            <div className="flex min-w-0 flex-[2_1_340px] *:flex-1">
+            <div className="flex min-w-0 flex-[2_1_340px]">
               <OutlierList group={selected} query={group} />
             </div>
           </div>
