@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url));
+// Tests run from the web folder.
+const read = (path: string) => readFileSync(join(process.cwd(), path));
 const text = (path: string) => read(path).toString('utf-8');
 
 // The width and height a PNG file says it has.
