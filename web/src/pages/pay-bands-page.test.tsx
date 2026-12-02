@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeApi, payBands } from '../test/fake-api';
+import { fakeApi, payBands, payGroupDetail } from '../test/fake-api';
 import { renderApp } from '../test/render-app';
 
 let api: ReturnType<typeof fakeApi>;
@@ -241,5 +241,151 @@ describe('country figures', () => {
 
     expect(table.queryByRole('row', { name: /^(Total|All)/ })).not.toBeInTheDocument();
     expect(table.getAllByRole('row')).toHaveLength(3);
+  });
+});
+
+// Who is outside the band of India's Software Engineers: one far above, one far below.
+const outliers = [
+  {
+    id: '11111111-0000-4000-8000-000000000001',
+    code: 'EMP-00007',
+    fullName: 'Rohan Kapoor',
+    salary: { amount: 3_060_000, currency: 'INR' },
+    vsMedianPercent: 80,
+    payPosition: 'above',
+  },
+  {
+    id: '11111111-0000-4000-8000-000000000002',
+    code: 'EMP-00008',
+    fullName: 'Sneha Reddy',
+    salary: { amount: 900_000, currency: 'INR' },
+    vsMedianPercent: -47.1,
+    payPosition: 'below',
+  },
+];
+
+function answerGroup(api: ReturnType<typeof fakeApi>, list: unknown[] = outliers) {
+  api.answer('/api/pay-bands/group', (query) => {
+    const group = payBands().groups.find(
+      (found) => found.country === query.get('country') && found.jobTitle === query.get('jobTitle'),
+    )!;
+    return Response.json(payGroupDetail(group, list));
+  });
+}
+
+describe('drill-down', () => {
+  const drillDown = (name = 'Software Engineer · India') =>
+    screen.findByRole('complementary', { name });
+
+  it('shows the group, its median in lime and its range', async () => {
+    renderApp('/pay-bands');
+
+    const card = within(await drillDown());
+
+    expect(await card.findByText('1,240 people · gross annual, INR')).toBeInTheDocument();
+    expect(card.getByText('17,00,000')).toBeInTheDocument();
+    expect(card.getByText('median')).toBeInTheDocument();
+    expect(card.getByText('INR 9,00,000')).toBeInTheDocument();
+    expect(card.getByText('INR 14,60,000')).toBeInTheDocument();
+    expect(card.getByText('INR 19,40,000')).toBeInTheDocument();
+    expect(card.getByText('INR 30,60,000')).toBeInTheDocument();
+    for (const name of ['Minimum', '25th percentile', '75th percentile', 'Maximum']) {
+      expect(card.getByText(name)).toBeInTheDocument();
+    }
+  });
+
+  it('draws the box, the median tick, the whiskers and a dot per outlier from the API values', async () => {
+    answerGroup(api);
+    renderApp('/pay-bands');
+
+    const card = within(await drillDown());
+    // The scale ends 8% past the maximum, 30,60,000 × 1.08.
+    const top = 3_060_000 * 1.08;
+    const left = (id: string, index = 0) => parseFloat(card.getAllByTestId(id)[index]!.style.left);
+    const width = (id: string) => parseFloat(card.getByTestId(id).style.width);
+
+    expect(await card.findByTestId('plot-box')).toBeInTheDocument();
+    expect(left('plot-box')).toBeCloseTo((1_460_000 / top) * 100, 1);
+    expect(width('plot-box')).toBeCloseTo(((1_940_000 - 1_460_000) / top) * 100, 1);
+    expect(left('plot-median')).toBeCloseTo((1_700_000 / top) * 100, 1);
+    expect(left('plot-whisker')).toBeCloseTo((935_000 / top) * 100, 1);
+    expect(width('plot-whisker')).toBeCloseTo(((2_900_000 - 935_000) / top) * 100, 1);
+    const dots = card.getAllByTestId('plot-outlier');
+    expect(dots).toHaveLength(2);
+    expect(dots.map((dot) => dot.dataset.position)).toEqual(['above', 'below']);
+    expect(left('plot-outlier', 0)).toBeCloseTo((3_060_000 / top) * 100, 1);
+    expect(left('plot-outlier', 1)).toBeCloseTo((900_000 / top) * 100, 1);
+  });
+
+  it('names the plot with its currency and median, and labels an axis of five compact amounts (DP3)', async () => {
+    renderApp('/pay-bands');
+
+    const card = within(await drillDown());
+
+    expect(
+      await card.findByRole('img', {
+        name: /^Box plot of gross salary in INR: median INR 17,00,000/,
+      }),
+    ).toBeInTheDocument();
+    for (const label of ['0.0L', '8.3L', '16.5L', '24.8L', '33.0L']) {
+      expect(card.getByText(label)).toBeInTheDocument();
+    }
+  });
+
+  it('shows the median, minimum and maximum of a group of fewer than 5 and "Too few people for a range" (P6)', async () => {
+    renderApp('/pay-bands?country=US&jobTitle=Software%20Engineer');
+
+    const card = within(await drillDown('Software Engineer · United States'));
+
+    expect(await card.findByText('Too few people for a range')).toBeInTheDocument();
+    expect(card.getByText('135,000')).toBeInTheDocument();
+    expect(card.getByText('USD 120,000')).toBeInTheDocument();
+    expect(card.getByText('USD 150,000')).toBeInTheDocument();
+    expect(card.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('links to the people of the group', async () => {
+    renderApp('/pay-bands');
+
+    const card = within(await drillDown());
+
+    expect(card.getByRole('link', { name: 'View these people' })).toHaveAttribute(
+      'href',
+      '/people?country=IN&jobTitle=Software+Engineer',
+    );
+  });
+
+  it('shows a skeleton while the group loads', async () => {
+    api.answer('/api/pay-bands/group', () => new Promise<Response>(() => {}));
+
+    renderApp('/pay-bands');
+
+    expect(await within(await drillDown()).findByTestId('group-skeleton')).toBeInTheDocument();
+  });
+
+  it('says the group could not load, keeps the matrix, and asks again on "Try again"', async () => {
+    api.answer('/api/pay-bands/group', () => new Response('{}', { status: 500 }));
+    const user = renderApp('/pay-bands');
+
+    const card = within(await drillDown());
+    expect(await card.findByText('Could not load this group')).toBeInTheDocument();
+    expect(await tile(/^Software Engineer in India/)).toBeInTheDocument();
+
+    answerGroup(api);
+    await user.click(card.getByRole('button', { name: 'Try again' }));
+
+    expect(await card.findByText('1,240 people · gross annual, INR')).toBeInTheDocument();
+    expect(api.requestsTo('/api/pay-bands/group')).toHaveLength(2);
+  });
+
+  it('says the group has no one in it on a 404, and refreshes the matrix', async () => {
+    api.answer('/api/pay-bands/group', () => new Response('{}', { status: 404 }));
+
+    renderApp('/pay-bands');
+
+    expect(
+      await within(await drillDown()).findByText('This group has no one in it'),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(api.requestsTo('/api/pay-bands')).toHaveLength(2));
   });
 });
