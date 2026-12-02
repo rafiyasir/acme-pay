@@ -42,6 +42,10 @@ Build order: the API is built and deployed first (specs 00 to 07b); the web app 
 
 The card and the form share one place beside the table, and the URL says which is open (`employee`, `form`), so reload, Back and shared links work. `lib/panel-params.ts` reads the two parameters, `lib/use-panel.ts` changes them, and the list's own changes keep them. Saves go through `useMutation`: a success refreshes the list, the filter options and the employee, and a failure is shown where it belongs (under a field for a 400 or 409, a toast with Retry for a network failure, the "no longer exists" state for a 404). The form checks only what is cheap (required, a whole number) and shows the API's own messages, so no business rule is copied into the web app. Toasts come from Sonner, which only places and times them. The form is split in three: `employee-form` (loading, the shell and the discard question), `employee-fields` (the inputs) and `use-save-employee` (the request and where each answer is shown).
 
+### Pay bands screen (spec 11)
+
+Two requests carry the screen: `GET /api/pay-bands` for the country figures and the matrix, and `GET /api/pay-bands/group` for the selected group (its statistics and outliers). The selected tile is in the URL (`country`, `jobTitle`), so reload, Back and shared links work; on a wide screen the largest group is opened when the URL names none. The web app computes no statistic: it only places values from the API on a scale (`lib/scale.ts`), and every country column has its own scale (`columnTop` in `lib/pay-groups.ts`) because currencies differ. The matrix is built from the reference data, not from the answer, so a role nobody holds in a country stays in the grid as an empty cell. Below 640px `useIsMobile` swaps the matrix and the country table for country tabs, a summary card and a row per role; a row opens a bottom sheet with the same drill-down and outliers cards, and that open is a new history entry, so Back closes the sheet.
+
 ## Layers and rules
 
 | Layer | Contains | May import |

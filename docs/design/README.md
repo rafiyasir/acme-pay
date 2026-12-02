@@ -57,6 +57,15 @@ The mockups use a template runtime (`support.js`) that is not included, so they 
 - Dropdowns on the dark form are the lighter box with a chevron. Department is drawn the same way with a lock, and Job title has a full-width row.
 - A group of 5 or more with one salary shows "Everyone in this group earns the same" instead of a bar.
 
+## Pay bands screen (spec 11)
+- The country figures have no mockup. They are a white "By country" table above the matrix: People, Total payroll, Minimum, Average, Median and Maximum per country, each amount with its code. A table, because an INR total is too long for a tile. On a phone they are one summary card under the country tabs.
+- The matrix sits in a plain rounded panel, not a notched one: Filters, Export and the Gross salary and department dropdowns are not in v1, so the notch would have nothing in it.
+- The drill-down keeps the compact amounts of the mockup on its plot axis (DP3 allows this) and shows full amounts with the currency code everywhere else, including the median, which carries its code as a small unit.
+- Below 5 people a tile shows the median, a dashed band and "band needs 5" (`states.html`, section 08).
+- A tile or row is selected by choosing it, and the choice is in the URL. On a wide screen the largest group is selected at first.
+- On a phone a row opens a dark bottom sheet with the drill-down and the outliers, as the People detail does. The mobile mockup draws no sheet.
+- The outlier names open that employee's card in People (`employee=<id>`); the ↗ buttons open People for the group, with outliers only on the outliers card.
+
 ## What the ↗ buttons do
 There is no separate record page.
 - Detail card: the notch button is a pencil, not ↗, and opens the edit form (spec 10, decision 15). An arrow suggests going elsewhere, and the Edit button does the same.

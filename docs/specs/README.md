@@ -18,7 +18,7 @@ Backend first: specs 00 to 07b finish the API (deployed, with Swagger), then 08 
 | 08 | Frontend shell, design tokens, health check page, Vercel deploy | web | done |
 | 09 | People screen | web | done |
 | 10 | Employee detail card and forms | web | done |
-| 11 | Pay bands screen | web | todo |
+| 11 | Pay bands screen | web | done |
 | 12 | Polish and README | docs | todo |
 
 Every spec lists a "Read first" set of files. Nice to have (after 12): saved views.
