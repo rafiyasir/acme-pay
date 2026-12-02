@@ -1,4 +1,6 @@
+import { Link } from 'react-router';
 import { CountryFigures } from '@/components/country-figures';
+import { ErrorBanner } from '@/components/error-banner';
 import { GroupDrillDown } from '@/components/group-drill-down';
 import { OutlierList } from '@/components/outlier-list';
 import { PageTitle } from '@/components/page-title';
@@ -25,36 +27,73 @@ export function PayBandsPage() {
 
   const group = usePayGroup(selected);
 
+  const title = (
+    <div className="flex max-w-[720px] flex-col gap-3">
+      <PageTitle>Pay bands</PageTitle>
+      <p className="leading-normal text-ink-soft">
+        Gross annual salary for every role in every country, in local currency. Each column has its
+        own scale, so compare roles within a country. Pick a tile to see who is behind it.
+      </p>
+    </div>
+  );
+
+  if (bands.isError || reference.isError) {
+    return (
+      <>
+        {title}
+        <ErrorBanner
+          title="Could not load pay bands"
+          message="The server did not respond."
+          onRetry={() => {
+            // Only what failed, so a list that arrived is not asked for again.
+            if (bands.isError) void bands.refetch();
+            if (reference.isError) void reference.refetch();
+          }}
+        />
+      </>
+    );
+  }
+
+  if (!bands.data || !reference.data) {
+    return (
+      <>
+        {title}
+        <Skeleton data-testid="matrix-skeleton" className="h-96 w-full rounded-panel" />
+      </>
+    );
+  }
+
+  if (bands.data.groups.length === 0) {
+    return (
+      <>
+        {title}
+        <div className="flex flex-col items-start gap-3 rounded-panel bg-card p-6">
+          <p className="text-[19px] font-light">No employees yet</p>
+          <Link to="/people" className="rounded-full bg-ink px-5 py-3 text-surface">
+            Go to People
+          </Link>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
-      <div className="flex max-w-[720px] flex-col gap-3">
-        <PageTitle>Pay bands</PageTitle>
-        <p className="leading-normal text-ink-soft">
-          Gross annual salary for every role in every country, in local currency. Each column has
-          its own scale, so compare roles within a country. Pick a tile to see who is behind it.
-        </p>
-      </div>
-      {bands.data && <CountryFigures countries={bands.data.countries} />}
+      {title}
+      <CountryFigures countries={bands.data.countries} />
       <div className="flex flex-col gap-4 rounded-panel bg-card p-3 sm:p-4">
         <section aria-label="Pay band matrix">
-          {bands.data && reference.data ? (
-            <>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-2 pt-2 pb-4">
-                <span className="text-[18px]">
-                  {reference.data.jobTitles.length} roles × {reference.data.countries.length}{' '}
-                  countries
-                </span>
-              </div>
-              <PayBandMatrix
-                bands={bands.data}
-                reference={reference.data}
-                selected={selected}
-                onSelect={(tile) => params.select(tile.country, tile.jobTitle)}
-              />
-            </>
-          ) : (
-            <Skeleton className="h-96 w-full" />
-          )}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-2 pt-2 pb-4">
+            <span className="text-[18px]">
+              {reference.data.jobTitles.length} roles × {reference.data.countries.length} countries
+            </span>
+          </div>
+          <PayBandMatrix
+            bands={bands.data}
+            reference={reference.data}
+            selected={selected}
+            onSelect={(tile) => params.select(tile.country, tile.jobTitle)}
+          />
         </section>
         {selected && (
           <div className="flex flex-wrap items-stretch gap-4">
