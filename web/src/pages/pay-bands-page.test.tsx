@@ -181,3 +181,65 @@ describe('matrix', () => {
     expect(await tile(/^Software Engineer in India/)).toHaveAttribute('aria-pressed', 'false');
   });
 });
+
+describe('country figures', () => {
+  const figures = async () => within(await screen.findByRole('region', { name: 'By country' }));
+  const row = async (country: string) =>
+    within((await figures()).getByRole('row', { name: new RegExp(`^${country}`) }));
+
+  it('has a row per country with headcount, total payroll, minimum, average, median and maximum, each amount with its code (P7, DP2)', async () => {
+    renderApp('/pay-bands');
+
+    const india = await row('India');
+
+    expect(india.getByText('4,120')).toBeInTheDocument();
+    expect(india.getByText('INR 7,00,00,00,000')).toBeInTheDocument();
+    expect(india.getByText('INR 3,00,000')).toBeInTheDocument();
+    expect(india.getByText('INR 17,00,000')).toBeInTheDocument();
+    expect(india.getByText('INR 15,00,000')).toBeInTheDocument();
+    expect(india.getByText('INR 90,00,000')).toBeInTheDocument();
+    const headers = (await figures()).getAllByRole('columnheader').map((cell) => cell.textContent);
+    expect(headers).toEqual([
+      'Country',
+      'People',
+      'Total payroll',
+      'Minimum',
+      'Average',
+      'Median',
+      'Maximum',
+    ]);
+  });
+
+  it('groups INR amounts the Indian way and other currencies the standard way (DP1)', async () => {
+    renderApp('/pay-bands');
+
+    expect((await row('India')).getByText('INR 17,00,000')).toBeInTheDocument();
+    expect((await row('United States')).getByText('USD 135,000')).toBeInTheDocument();
+  });
+
+  it('shows a total above the 32-bit integer limit in full', async () => {
+    renderApp('/pay-bands');
+
+    // 7,000,000,000 is more than 2,147,483,647.
+    expect((await row('India')).getByText('INR 7,00,00,00,000')).toBeInTheDocument();
+  });
+
+  it('has no row for a country with no employees', async () => {
+    renderApp('/pay-bands');
+
+    const table = await figures();
+
+    expect(table.queryByRole('row', { name: /Germany/ })).not.toBeInTheDocument();
+    // The header and the two countries of the answer.
+    expect(table.getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('adds and compares nothing across countries (S6)', async () => {
+    renderApp('/pay-bands');
+
+    const table = await figures();
+
+    expect(table.queryByRole('row', { name: /^(Total|All)/ })).not.toBeInTheDocument();
+    expect(table.getAllByRole('row')).toHaveLength(3);
+  });
+});
