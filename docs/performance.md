@@ -70,7 +70,7 @@ Render (Singapore) and Neon `main`, 10,000 seeded rows, called with `curl` from 
 | `GET /api/pay-bands/group` (India, Software Engineer) | 289 ms | 289 ms | 4.5 KB |
 | `GET /api/employees/export` (10,000 rows) | 368 ms | 1.8 s | 1,031 KB |
 
-`/api/health` does a database check and takes about 275 ms, so roughly 250 ms of every row is the round trip, and the real work is the difference from that. The default list is the slowest at about 200 ms above it, because it computes the group statistics twice (see "API" above).
+`/api/health` does a database check and takes about 275 ms, which includes the network from the laptop to Render and from Render to Neon. The work of each request is probably the difference from that. The default list is the slowest at about 200 ms above it, probably because it computes the group statistics twice (see "API" above).
 
 ## Frontend
 - Server-side pagination and filters, debounced search, query caching.

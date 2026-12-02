@@ -17,7 +17,7 @@ All earlier specs (00 to 12). Spec 12's manual test on the deployed URL was left
 
 ## Scope
 In:
-- **README rewrite, in this order:** what it is (3 lines) · live app and Swagger links · the six HR questions and the screen that answers each · screenshots (open question 2) · run it locally (kept, re-tested from a clean clone) · tests and lint · how it is built (layers in one paragraph, link to architecture) · trade-offs and what is left out (from requirements and `docs/design/README.md`) · what I would do next · how AI was used (link).
+- **README rewrite, in this order:** what it is (3 lines) · live app and Swagger links · the six HR questions and the screen that answers each · screenshots (decision 2) · run it locally (kept, re-tested from a clean clone) · tests and lint · how it is built (layers in one paragraph, link to architecture) · trade-offs and what is left out (from requirements and `docs/design/README.md`) · what I would do next · how AI was used (link).
 - **Keeping the servers awake:** a short README section on the free tier cold start and how to avoid it with an external pinger on `GET /api/health` every 10 minutes (no code, no account created here).
 - **What I would do next:** saved views, full command palette, localStorage cache of the query data (needs a library and an ADR), a smaller bundle (it is over the 500 kB warning), cached or materialised group statistics, keyset pagination, authentication, salary history and audit log, currency conversion.
 - **Docs pass:** every file under `docs/` and the README read once against the built app. Fix what is stale (statuses, spec numbers, "arrives in spec NN" wording, endpoint lists, command names, file paths). Broken relative links are fixed.

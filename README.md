@@ -76,7 +76,6 @@ The seed data is made up: salaries are illustrative, and part-time and contracto
 
 Check it works: open `http://localhost:5173/people` to search, filter, sort and export the employees. `http://localhost:5173/status` shows API and database "OK". The API alone answers `GET http://localhost:3000/api/health` with `{ "status": "ok", "db": "ok" }`, and Swagger UI is at `/api/docs`.
 
-
 ## Tests and lint
 
 ```
@@ -89,9 +88,9 @@ Unit tests use in-memory fakes and no network. Integration tests prove the SQL (
 
 ## How it is built
 
-A layered API (domain, application, infrastructure, http) in TypeScript with Express, TypeORM and Postgres, and a React web app (Vite, Tailwind, shadcn/ui, TanStack Query). Dependencies point inward and only `container.ts` wires them together. Every spec was built test first, with one commit per red, green or refactor step. See [architecture](docs/architecture.md), [the decisions](docs/adr/) and [performance notes](docs/performance.md).
+A layered API (domain, application, infrastructure, http) in TypeScript with Express, TypeORM and Postgres, and a React web app (Vite, Tailwind, shadcn/ui, TanStack Query). Dependencies point inward and only `container.ts` wires them together. The code specs were built test first, with red, green and refactor commits (one per test case early on, one per group of cases in the web specs). See [architecture](docs/architecture.md), [the decisions](docs/adr/) and [performance notes](docs/performance.md).
 
-On the deployed API, with 10,000 rows, the employee list answers in about 0.5 s, search and pay bands in about 0.3 s, and the full CSV export in about 2 s (measured in [performance](docs/performance.md); most of each time is the network).
+On the deployed API, with 10,000 rows, the employee list answers in about 0.5 s, search and pay bands in about 0.3 s, and the full CSV export in about 2 s (measured in [performance](docs/performance.md); the times include the network from the laptop to the server).
 
 ## Trade-offs and what is left out
 
@@ -136,7 +135,6 @@ Claude Code built this from specs, test first, and I reviewed every step. The in
 
 Each finished spec is tagged `spec-NN` on its merge commit, so you can browse the project as it stood then or compare two specs. Merged branches are deleted. Their commits stay in `main` (merge commits, never squash) and in the closed pull requests.
 
-
 ## Deploying the API (Render)
 
 Render builds from the repo root so it finds the pnpm workspace:
@@ -146,7 +144,6 @@ Render builds from the repo root so it finds the pnpm workspace:
 - `WEB_ORIGIN` is the bare origin, for example `https://acme-pay.vercel.app`, with no trailing slash (the API refuses to start otherwise).
 - Environment variables (set in the dashboard, there is no local production file): `DATABASE_URL` (Neon `main` branch), `WEB_ORIGIN`, `PORT` if Render does not set it.
 - **Cold start:** the free tier sleeps after 15 minutes idle and takes about a minute to wake, and Neon also scales to zero. The first request after a pause is slow.
-
 
 ## Deploying the web app (Vercel)
 

@@ -190,7 +190,7 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 
 ## Closing summary
 
-- **What worked:** writing the spec, then the plan, before any code, with the business rules and design decisions in files Claude reads at the start of each session. Test first kept the AI honest: most bugs it made were found by a failing test, not by me. Small commits per step made each review short.
+- **What worked:** writing the spec, then the plan, before any code, with the business rules and design decisions in files Claude reads at the start of each session. Tests found bugs before any browser was used (see the notes of specs 9 and 10), while the visual problems were found by looking at the screen. Small commits per step made each review short.
 - **What I corrected:** design details Claude could not see (the notch button, the toast size, the dropdowns), a "waking up the server" message that spoke to the end user about servers, and tests that passed as soon as they were written, which I had Claude prove by breaking the code (the notes of each spec say where this was skipped).
 - **Where the AI was weakest:** anything visual. jsdom has no styles, so layout was checked by me or by headless Chrome screenshots after the fact. Shell commands with several heredocs often failed to parse, so files were written with the file tools.
 - **What I would change:** record the video and run the manual test on the deployed app earlier, after each UI spec, not at the end; and add a small end-to-end test of the deployed pages so a visual regression does not rely on my eyes.
