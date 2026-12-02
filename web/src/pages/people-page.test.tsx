@@ -335,7 +335,11 @@ describe('people search', () => {
     await wait(1000);
 
     expect(address()).toHaveTextContent('page=3');
-    expect(searches()).toEqual(['/api/employees?search=rao&page=3']);
+    // The page asked for, then the next one in the background.
+    expect(searches()).toEqual([
+      '/api/employees?search=rao&page=3',
+      '/api/employees?search=rao&page=4',
+    ]);
   });
 });
 

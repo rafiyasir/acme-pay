@@ -13,12 +13,17 @@ import { usePayBands, usePayGroup } from '@/lib/use-pay-bands';
 import { usePayBandsParams } from '@/lib/use-pay-bands-params';
 import { useIsMobile } from '@/lib/use-is-mobile';
 import { useReferenceData } from '@/lib/use-reference-data';
+import { SlowLoadingNote } from '@/components/slow-loading-note';
+import { usePrefetchPeople } from '@/lib/use-prefetch';
+import { useSlowLoading } from '@/lib/use-slow-loading';
 
 export function PayBandsPage() {
   const bands = usePayBands();
   const reference = useReferenceData();
   const params = usePayBandsParams();
   const isMobile = useIsMobile();
+  usePrefetchPeople();
+  const isSlow = useSlowLoading(bands.isPending || reference.isPending);
 
   // The URL names a tile. On a wide screen the largest group is opened when it does not, so the
   // cards are never empty. A phone opens a sheet only when asked.
@@ -65,6 +70,7 @@ export function PayBandsPage() {
     return (
       <>
         {title}
+        {isSlow && <SlowLoadingNote />}
         <Skeleton data-testid="matrix-skeleton" className="h-96 w-full rounded-panel" />
       </>
     );

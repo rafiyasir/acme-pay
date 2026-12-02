@@ -1,5 +1,6 @@
 import type { PayGroup } from '@/api/pay-bands';
 import { formatCompact, formatPeople } from '@/lib/format';
+import { usePrefetchGroup } from '@/lib/use-prefetch';
 import { groupLabel } from '@/lib/pay-groups';
 import { MiniBand } from './mini-band';
 
@@ -13,9 +14,11 @@ export function RoleRow({
   top: number;
   onOpen: () => void;
 }) {
+  const prefetch = usePrefetchGroup(group.country, group.jobTitle);
   return (
     <button
       type="button"
+      {...prefetch}
       aria-label={groupLabel(group)}
       onClick={onOpen}
       className="flex w-full flex-col rounded-[18px] px-3 py-2.5 text-left"

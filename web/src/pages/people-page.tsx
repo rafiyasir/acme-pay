@@ -13,6 +13,7 @@ import { SearchBox } from '@/components/search-box';
 import { usePanel } from '@/lib/use-panel';
 import { useIsMobile } from '@/lib/use-is-mobile';
 import { usePeopleParams } from '@/lib/use-people-params';
+import { usePrefetchPayBands } from '@/lib/use-prefetch';
 
 // The form, its validation and its fields are only needed once someone adds or edits.
 function loadEmployeeForm() {
@@ -25,6 +26,7 @@ export function PeoplePage() {
   const [params, change] = usePeopleParams();
   const panel = usePanel();
   const isMobile = useIsMobile();
+  usePrefetchPayBands();
   // A failed load stays failed for the same lazy component, so Try again makes a new one.
   const [formAttempt, setFormAttempt] = useState(0);
   const EmployeeForm = useMemo(loadEmployeeForm, [formAttempt]);

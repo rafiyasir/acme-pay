@@ -77,7 +77,8 @@ describe('when the lists of the form do not load', () => {
     await user.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     expect(await form('Add employee')).toBeDefined();
-    expect(api.requestsTo('/api/reference-data')).toHaveLength(2);
+    // The background request of People, the form, and Try again.
+    expect(api.requestsTo('/api/reference-data')).toHaveLength(3);
   });
 });
 

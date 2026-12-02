@@ -30,9 +30,9 @@ export async function send(path: string, init?: RequestInit) {
   return response;
 }
 
-export async function getJson(path: string, query = new URLSearchParams()) {
+export async function getJson(path: string, query = new URLSearchParams(), init?: RequestInit) {
   const queryString = query.size ? `?${query}` : '';
-  return (await send(`${path}${queryString}`)).json();
+  return (await send(`${path}${queryString}`, init)).json();
 }
 
 export function writeJson(method: 'POST' | 'PATCH', path: string, body: unknown) {

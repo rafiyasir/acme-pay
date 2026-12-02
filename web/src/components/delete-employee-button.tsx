@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiError } from '@/api/client';
 import { deleteEmployee } from '@/api/employees';
+import { markSaved } from '@/lib/fresh-after-save';
 import { ConfirmDialog } from './confirm-dialog';
 import { showFailure, showSuccess } from './toast';
 
@@ -47,6 +48,9 @@ export function DeleteEmployeeButton({
   });
 
   function refreshLists() {
+    markSaved();
+    queryClient.invalidateQueries({ queryKey: ['pay-bands'] });
+    queryClient.invalidateQueries({ queryKey: ['pay-group'] });
     queryClient.invalidateQueries({ queryKey: ['employees'] });
     queryClient.invalidateQueries({ queryKey: ['filter-options'] });
   }
