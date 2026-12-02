@@ -69,6 +69,16 @@ describe('deleting an employee', () => {
     );
   });
 
+  it('puts the keyboard focus on the add button once the deleted employee is gone', async () => {
+    api.answer(DELETE_ASHA, () => new Response(null, { status: 204 }));
+    const user = renderApp(`/people?employee=${ASHA}`);
+    const dialog = await askToDelete(user);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Delete employee' }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add employee' })).toHaveFocus());
+  });
+
   it('disables the button while the request is on its way', async () => {
     api.answer(DELETE_ASHA, () => new Promise(() => {}));
     const user = renderApp(`/people?employee=${ASHA}`);
