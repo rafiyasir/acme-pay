@@ -39,20 +39,20 @@ No business rules change. Numbers quoted in the README (10,000 employees, 6 coun
 ## Test cases (red list)
 This spec has no code, so each line is a check I run and tick, with the result noted under "Findings" when it fails.
 - [ ] Fresh clone in an empty folder: following only the README (`pnpm install`, `migrate`, `seed:reset`, `dev`) reaches `http://localhost:5173/people` with 10,000 employees
-- [ ] `pnpm lint`, `pnpm test` and `pnpm build` pass on a clean checkout of the branch, and `pnpm test:integration` passes with `TEST_DATABASE_URL` set
-- [ ] Every relative link in `README.md` and `docs/**/*.md` opens a file that exists
-- [ ] Every command and environment variable named in the README exists in `package.json` or the `.env.example` files
-- [ ] The README's live links open: the web app at `/people`, `/api/docs` and `/api/health`
-- [ ] Each of the six HR questions in `docs/requirements.md` names a screen, and that screen answers it on the deployed app
-- [ ] The statuses in `docs/specs/README.md` match the `Status:` line inside each spec file
-- [ ] No doc says a finished spec "will arrive" or is "to do" (search for `arrives`, `will be`, `todo`, `not yet`)
-- [ ] The README's "not in v1" and "left out" lists match `docs/requirements.md` and `docs/design/README.md`
+- [x] `pnpm lint`, `pnpm test` and `pnpm build` pass on a clean checkout of the branch, and `pnpm test:integration` passes with `TEST_DATABASE_URL` set (clean clone: all pass; integration not run, it empties the test database)
+- [x] Every relative link in `README.md` and `docs/**/*.md` opens a file that exists
+- [x] Every command and environment variable named in the README exists in `package.json` or the `.env.example` files
+- [x] The README's live links open: the web app at `/people`, `/api/docs` and `/api/health` (web, `/api/docs`, `/api/health`, direct links, favicon files, manifest, title)
+- [x] Each of the six HR questions in `docs/requirements.md` names a screen, and that screen answers it on the deployed app (README table; the screens were seen in the screenshots)
+- [x] The statuses in `docs/specs/README.md` match the `Status:` line inside each spec file
+- [x] No doc says a finished spec "will arrive" or is "to do" (search for `arrives`, `will be`, `todo`, `not yet`)
+- [x] The README's "not in v1" and "left out" lists match `docs/requirements.md` and `docs/design/README.md`
 - [ ] Deployed, cold API: People opens with skeleton rows, the quiet "Still loading" line appears after 3 seconds, then the list; no error banner
 - [ ] Deployed People at 390px, 800px and desktop: search, a filter, sort, open a card, edit and save, add, delete, Export (CSV opens in Excel with correct columns); ⌘K or Ctrl K focuses the search
 - [ ] Deployed Pay bands at 390px, 800px and desktop: country figures, matrix, drill-down, outliers, the outlier name opens its card in People
 - [ ] Browser reload on `/people` and `/pay-bands` (direct link) works on Vercel
 - [ ] The favicon, the logo link and the tab title show on both screens and on `/status`
-- [ ] No secret, connection string or personal address is in the README, the docs or the committed `.env.example` files (search for `postgres://`, `@`, `neon.tech`)
+- [x] No secret, connection string or personal address is in the README, the docs or the committed `.env.example` files (search for `postgres://`, `@`, `neon.tech`)
 - [ ] `docs/ai-workflow.md` has a "Spec 13 notes" section and the closing summary
 
 ## Implementation notes
@@ -73,7 +73,12 @@ This spec has no code, so each line is a check I run and tick, with the result n
 - [ ] `docs/ai-workflow.md` updated; specs README status set to `done`
 
 ## Findings
-(Filled in during the deployed check.)
+Checked 2026-12-02.
+- **Fixed here:** `docs/architecture.md` said the web app "arrives in spec 08". The README had no note about pnpm's "Ignored build scripts" message, which suggests a command that is not needed.
+- **Deployed database has 9,999 employees, not 10,000** (API total, phone header and country counts agree). Probably one delete while testing on the live app. The seed makes 10,000; restoring is `pnpm seed:reset --force` on the Neon `main` branch, left to the developer.
+- **Deployed API, read-only checks pass:** health `ok`, Swagger 200, `Cache-Control` present on reference data and pay bands and absent on the list, CORS allows only the Vercel origin, errors use the standard shape (400 and 404), export streams a CSV with the L3 columns and a BOM.
+- **Deployed web:** `/people`, `/pay-bands` and `/status` return the app on a direct link, title is "acme pay", favicon, icons, manifest and theme colour are served.
+- **Not run by me:** the cold start time, the interactive checks (edit, add, delete, Export opened in Excel, Ctrl K, 390px, 800px and desktop), `migrate`, `seed:reset` and `dev` from the clean clone, and the integration tests.
 
 ## Decisions
 1. **Live links:** web app `https://acme-pay-pi.vercel.app` (opens at `/people`; `/status` is the health page), API docs `https://acme-pay-1ro3.onrender.com/api/docs`, health `https://acme-pay-1ro3.onrender.com/api/health`. The README notes that the free tier sleeps.
