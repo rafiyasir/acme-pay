@@ -3,10 +3,14 @@ export interface Amount {
   currency: string;
 }
 
-export function formatAmount({ amount, currency }: Amount) {
+// The digits of an amount with their grouping, without the code.
+export function groupDigits(amount: number, currency: string) {
   // Rupees are grouped in lakhs and crores (DP1).
-  const locale = currency === 'INR' ? 'en-IN' : 'en-US';
-  return `${currency} ${amount.toLocaleString(locale)}`;
+  return amount.toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US');
+}
+
+export function formatAmount({ amount, currency }: Amount) {
+  return `${currency} ${groupDigits(amount, currency)}`;
 }
 
 export type PayPosition = 'above' | 'at' | 'below';
@@ -24,4 +28,26 @@ export function formatDelta(position: PayPosition, percent: number) {
 // Headcounts, which no currency rule applies to.
 export function formatCount(count: number) {
   return count.toLocaleString('en-US');
+}
+
+export interface Deduction {
+  name: string;
+  percent: number;
+  amount: Amount;
+}
+
+// The deduction line of the detail card. Without a rule there is no amount (D3).
+export function formatDeduction(deduction: Deduction | null) {
+  if (!deduction) {
+    return { label: 'No deduction rule', amount: null };
+  }
+  return {
+    label: `${deduction.name} (${deduction.percent}%)`,
+    // A real minus sign, as in formatDelta.
+    amount: `− ${formatAmount(deduction.amount)}`,
+  };
+}
+
+export function positionWord(position: PayPosition) {
+  return `${position} median`;
 }

@@ -32,11 +32,15 @@ Build order: the API is built and deployed first (specs 00 to 07b); the web app 
 | `pages` | One component per route |
 | `components` | Our components: the frame and top bar, shared pieces (notched panel, filter menu, error banner) and the parts of a screen (employee table, headcount bar) |
 | `components/ui` | shadcn/ui components copied into the repo (ADR-010) |
-| `api` | One function per API request. It checks the answer with Zod and throws if it is not what the API documents |
+| `api` | One function per API request, over one small client (`client.ts`) that turns a failed answer into an `ApiError` with the API's field messages. It checks the answer with Zod and throws if it is not what the API documents |
 | `styles` | `tokens.css` (design colours), its mapping into the Tailwind theme, and `notch.css` (the notch shapes) |
 | `lib` | Plain functions and small hooks: formatting, the People URL parameters, the fixed lists with their screen names, the query settings, the mobile check, and the class name helper shadcn/ui needs |
 
 `config.ts` reads `VITE_API_URL` when the app loads and stops there if it is wrong. Server data goes through TanStack Query and what a screen shows (search, filters, sort, page) is kept in the URL; there is no other shared state. The web app declares the shapes of the answers it reads and does not import from `api/`. For the same reason it repeats the fixed lists of rules E3 to E5 (`lib/options.ts`), which it needs to read a URL.
+
+### Detail card and forms (spec 10)
+
+The card and the form share one place beside the table, and the URL says which is open (`employee`, `form`), so reload, Back and shared links work. `lib/panel-params.ts` reads the two parameters, `lib/use-panel.ts` changes them, and the list's own changes keep them. Saves go through `useMutation`: a success refreshes the list, the filter options and the employee, and a failure is shown where it belongs (under a field for a 400 or 409, a toast with Retry for a network failure, the "no longer exists" state for a 404). The form checks only what is cheap (required, a whole number) and shows the API's own messages, so no business rule is copied into the web app. Toasts come from Sonner, which only places and times them. The form is split in three: `employee-form` (loading, the shell and the discard question), `employee-fields` (the inputs) and `use-save-employee` (the request and where each answer is shown).
 
 ## Layers and rules
 

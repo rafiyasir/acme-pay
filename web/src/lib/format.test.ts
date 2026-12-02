@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAmount, formatDelta } from './format';
+import { formatAmount, formatDeduction, formatDelta, positionWord } from './format';
 
 describe('formatAmount', () => {
   it('writes an INR amount with Indian digit grouping and its code', () => {
@@ -25,5 +25,38 @@ describe('formatDelta', () => {
 
   it.each([0, 1.9, -2])('writes "At median" for an at position of %s percent', (percent) => {
     expect(formatDelta('at', percent)).toBe('At median');
+  });
+});
+
+describe('formatDeduction', () => {
+  it('writes the India rule with its rate and the amount taken off', () => {
+    const deduction = { name: 'TDS', percent: 10, amount: { amount: 184_000, currency: 'INR' } };
+    expect(formatDeduction(deduction)).toEqual({ label: 'TDS (10%)', amount: '− INR 1,84,000' });
+  });
+
+  it('writes the United States rule', () => {
+    const deduction = {
+      name: 'Withholding',
+      percent: 12,
+      amount: { amount: 12_000, currency: 'USD' },
+    };
+    expect(formatDeduction(deduction)).toEqual({
+      label: 'Withholding (12%)',
+      amount: '− USD 12,000',
+    });
+  });
+
+  it('writes "No deduction rule" with no amount when there is no rule (D3)', () => {
+    expect(formatDeduction(null)).toEqual({ label: 'No deduction rule', amount: null });
+  });
+});
+
+describe('positionWord', () => {
+  it.each([
+    ['above', 'above median'],
+    ['below', 'below median'],
+    ['at', 'at median'],
+  ] as const)('writes %s as "%s"', (position, word) => {
+    expect(positionWord(position)).toBe(word);
   });
 });

@@ -9,3 +9,8 @@
   height: 32px;
   background: radial-gradient(circle at 100% 0%, transparent 31.5px, var(--card) 32px);
 }
+
+/* A card with a round bite in its top-right corner. The 48px button sits outside the masked card. */
+.corner-notch {
+  mask: radial-gradient(circle 36px at calc(100% - 24px) 24px, transparent 35.5px, #000 36px);
+}

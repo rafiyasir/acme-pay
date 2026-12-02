@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { config } from '../config';
+import { getJson, send, writeJson } from './client';
 import {
   writeFilterParams,
   writePeopleParams,
@@ -23,6 +24,19 @@ const listedEmployee = z.object({
   payPosition: z.enum(['above', 'at', 'below']),
 });
 
+// What the card reads on top of a row (spec 06), and the fields the form fills in.
+const employeeDetail = listedEmployee.extend({
+  email: z.string(),
+  employmentType: z.enum(['full-time', 'part-time', 'contractor']),
+  hireDate: z.string(),
+  groupMedian: money,
+  netMonthlySalary: money,
+  deduction: z.object({ name: z.string(), percent: z.number(), amount: money }).nullable(),
+  groupHeadcount: z.number(),
+  groupMin: money,
+  groupMax: money,
+});
+
 const employeePage = z.object({
   items: z.array(listedEmployee),
   page: z.number(),
@@ -31,6 +45,21 @@ const employeePage = z.object({
 });
 
 export type ListedEmployee = z.infer<typeof listedEmployee>;
+// What the form sends to create an employee. The department and currency follow from these (E4, S2).
+export interface EmployeeBody {
+  fullName: string;
+  email: string;
+  jobTitle: string;
+  country: string;
+  employmentType: string;
+  hireDate: string;
+  salary: number;
+}
+
+// The response of a save is the plain employee. The screen reads the rest again.
+const savedEmployee = z.object({ id: z.string(), fullName: z.string() });
+
+export type EmployeeDetail = z.infer<typeof employeeDetail>;
 export type EmployeePage = z.infer<typeof employeePage>;
 
 const optionCounts = z.array(z.object({ value: z.string(), count: z.number() }));
@@ -41,17 +70,28 @@ const filterOptions = z.object({
   departments: optionCounts,
 });
 
-async function getJson(path: string, query: URLSearchParams) {
-  const response = await fetch(`${config.apiUrl}${path}?${query}`);
-  if (!response.ok) {
-    throw new Error(`${path} answered ${response.status}`);
-  }
-  return response.json();
-}
-
 export async function fetchEmployees(params: PeopleParams) {
   // The URL of the screen and the API share names and defaults.
   return employeePage.parse(await getJson('/api/employees', writePeopleParams(params)));
+}
+
+export async function fetchEmployee(id: string) {
+  return employeeDetail.parse(await getJson(`/api/employees/${id}`));
+}
+
+export async function createEmployee(body: EmployeeBody) {
+  const response = await writeJson('POST', '/api/employees', body);
+  return savedEmployee.parse(await response.json());
+}
+
+// Only the fields that changed (spec 05).
+export async function updateEmployee(id: string, changes: Partial<EmployeeBody>) {
+  const response = await writeJson('PATCH', `/api/employees/${id}`, changes);
+  return savedEmployee.parse(await response.json());
+}
+
+export async function deleteEmployee(id: string) {
+  await send(`/api/employees/${id}`, { method: 'DELETE' });
 }
 
 export async function fetchFilterOptions(filters: PeopleFilterParams) {

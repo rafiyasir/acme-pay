@@ -33,6 +33,7 @@ The mockups use a template runtime (`support.js`) that is not included, so they 
 
 ## Change to the mockups
 - In the employee form, Department is read-only and follows the selected job title (rule E4).
+- The form has no "Preview after saving" box. The API has no preview and the web app computes no net salary or position (spec 10, decision 7). The detail card shows the result after saving.
 
 ## People screen, where it differs from the mockups (spec 09)
 - "Outliers only" is a checkbox at the bottom of the Pay position menu. No mockup shows a control for it.
@@ -42,11 +43,23 @@ The mockups use a template runtime (`support.js`) that is not included, so they 
 - Mobile uses the same notched panel as desktop (wrapping filter pills, search box, icon-only Export), the compact list and the desktop pager. No search icon in the header, and no way to change the sort.
 - The headcount bar always shows the whole organisation.
 - The search shortcut reads `Ctrl K` on devices that are not Apple's.
-- The add button and row click arrive with spec 10.
+- The add button and row click open the detail card and the form (spec 10).
+
+## Detail card and forms (spec 10)
+- The open card or form is in the URL: `employee=<id>` and `form=add|edit`, next to the list's own parameters.
+- The card is beside the table above 1024px, under it from 640 to 1024px, and a bottom sheet below 640px. The form takes the card's place, and on a phone it is a full-height sheet with a sticky Save bar.
+- The card has no email, code, hire date or employment type: they are in the edit form.
+- The min to max bar needs a group of 5 or more (P6). A smaller group shows "Too few people for a range" with the median and the delta.
+- The deduction amount shows the currency code (DP2).
+- Closing a changed form asks "Discard changes?". There is no mockup for it; it uses the delete dialog's look.
+- The country change (S5) empties the salary and explains it; choosing the original country restores the salary.
+- Toasts and dialogs are cards with a bold title and a smaller detail line, not the pills of `states.html` section 07 (spec 10, decision 16).
+- Dropdowns on the dark form are the lighter box with a chevron. Department is drawn the same way with a lock, and Job title has a full-width row.
+- A group of 5 or more with one salary shows "Everyone in this group earns the same" instead of a bar.
 
 ## What the ↗ buttons do
 There is no separate record page.
-- Detail card ↗ opens the edit form.
+- Detail card: the notch button is a pencil, not ↗, and opens the edit form (spec 10, decision 15). An arrow suggests going elsewhere, and the Edit button does the same.
 - Pay bands drill-down card ↗ opens People filtered to that job title and country.
 - Pay bands outliers card ↗ opens People filtered to that job title and country, outliers only (P5).
 

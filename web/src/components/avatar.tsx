@@ -10,7 +10,15 @@ function initials(name: string) {
 }
 
 // The colour follows the employee code, so a person keeps it when the list is sorted again.
-export function Avatar({ name, code }: { name: string; code: string }) {
+export function Avatar({
+  name,
+  code,
+  className,
+}: {
+  name: string;
+  code: string;
+  className?: string;
+}) {
   const number = Number(code.replace(/\D/g, ''));
 
   return (
@@ -19,6 +27,7 @@ export function Avatar({ name, code }: { name: string; code: string }) {
       className={cn(
         'flex size-[38px] shrink-0 items-center justify-center rounded-full text-[13px] font-medium',
         colours[number % colours.length],
+        className,
       )}
     >
       {initials(name)}

@@ -2,6 +2,7 @@ import type { ListedEmployee } from '@/api/employees';
 import { formatAmount } from '@/lib/format';
 import { COUNTRY_NAMES } from '@/lib/options';
 import type { SortField, SortOrder } from '@/lib/people-params';
+import { cn } from '@/lib/utils';
 import { Avatar } from './avatar';
 import { DeltaPill } from './delta-pill';
 import { SKELETON_ROWS, SkeletonRow } from './skeleton-row';
@@ -25,6 +26,11 @@ const columns: Column[] = [
 
 const cell = 'border-b border-row-line px-2.5 py-2';
 
+interface Opening {
+  selectedId: string | null;
+  onOpen: (id: string) => void;
+}
+
 interface Sorting {
   sort: SortField;
   order: SortOrder;
@@ -33,8 +39,10 @@ interface Sorting {
 
 export function EmployeeTable({
   employees,
+  selectedId,
+  onOpen,
   ...sorting
-}: { employees?: ListedEmployee[] } & Sorting) {
+}: { employees?: ListedEmployee[] } & Opening & Sorting) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[860px] border-separate border-spacing-x-0 border-spacing-y-0.5">
@@ -55,11 +63,18 @@ export function EmployeeTable({
               </tr>
             ))}
           {employees?.map((employee) => (
-            <tr key={employee.id}>
+            // The click on the name button reaches the row, so a mouse can use the whole row.
+            <tr
+              key={employee.id}
+              onClick={() => onOpen(employee.id)}
+              className={cn('cursor-pointer', employee.id === selectedId && 'bg-lime-soft')}
+            >
               <td className={cell}>
                 <div className="flex min-h-11 items-center gap-3">
                   <Avatar name={employee.fullName} code={employee.code} />
-                  <span className="font-medium">{employee.fullName}</span>
+                  <button type="button" data-employee-id={employee.id} className="font-medium">
+                    {employee.fullName}
+                  </button>
                 </div>
               </td>
               <td className={cell}>{employee.jobTitle}</td>

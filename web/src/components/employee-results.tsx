@@ -4,6 +4,7 @@ import { fetchEmployees } from '@/api/employees';
 import { NO_FILTERS, writePeopleParams } from '@/lib/people-params';
 import { NO_AUTO_RETRY } from '@/lib/query-options';
 import { useIsMobile } from '@/lib/use-is-mobile';
+import { usePanel } from '@/lib/use-panel';
 import { usePeopleParams } from '@/lib/use-people-params';
 import { EmployeeList } from './employee-list';
 import { EmployeeTable } from './employee-table';
@@ -14,6 +15,7 @@ import { Pager } from './pager';
 // The employees of the current view: loading, failed, nobody, or a page of them.
 export function EmployeeResults() {
   const [params, change] = usePeopleParams();
+  const panel = usePanel();
   const isMobile = useIsMobile();
 
   const list = useQuery({
@@ -59,10 +61,12 @@ export function EmployeeResults() {
     <>
       {isLoading && <div role="status" aria-label="Loading employees" />}
       {isMobile ? (
-        <EmployeeList employees={employees} />
+        <EmployeeList employees={employees} onOpen={panel.openCard} />
       ) : (
         <EmployeeTable
           employees={employees}
+          selectedId={panel.employee}
+          onOpen={panel.openCard}
           sort={params.sort}
           order={params.order}
           onSort={(sort, order) => change({ sort, order })}

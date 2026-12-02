@@ -33,6 +33,7 @@
   --color-lime-soft: var(--lime-soft);
   --color-pager-line: var(--pager-line);
   --color-pager-disabled: var(--pager-disabled);
+  --color-select-on-dark: var(--select-on-dark);
 
   --font-sans: 'Outfit', system-ui, sans-serif;
 
@@ -51,6 +52,14 @@
     color: var(--ink);
     font-size: 14.5px;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Tailwind leaves buttons with the arrow. Anything that can be pressed shows a hand. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select,
+  summary {
+    cursor: pointer;
   }
 
   :focus-visible {

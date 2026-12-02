@@ -20,6 +20,42 @@ export function listedEmployee(changes: Record<string, unknown> = {}) {
   };
 }
 
+// What GET /api/employees/:id adds to the list row (spec 06).
+export function employeeDetail(changes: Record<string, unknown> = {}) {
+  return {
+    ...listedEmployee(),
+    netMonthlySalary: { amount: 138_000, currency: 'INR' },
+    deduction: { name: 'TDS', percent: 10, amount: { amount: 184_000, currency: 'INR' } },
+    groupHeadcount: 1240,
+    groupMin: { amount: 935_000, currency: 'INR' },
+    groupMax: { amount: 3_060_000, currency: 'INR' },
+    ...changes,
+  };
+}
+
+export const referenceData = {
+  countries: [
+    { code: 'IN', currency: 'INR' },
+    { code: 'US', currency: 'USD' },
+    { code: 'GB', currency: 'GBP' },
+    { code: 'DE', currency: 'EUR' },
+    { code: 'CA', currency: 'CAD' },
+    { code: 'SG', currency: 'SGD' },
+  ],
+  jobTitles: [
+    { name: 'Engineering Manager', department: 'Engineering' },
+    { name: 'Senior Software Engineer', department: 'Engineering' },
+    { name: 'Software Engineer', department: 'Engineering' },
+    { name: 'QA Engineer', department: 'Engineering' },
+    { name: 'Product Manager', department: 'Product' },
+    { name: 'Data Analyst', department: 'Data' },
+    { name: 'Sales Executive', department: 'Sales' },
+    { name: 'HR Business Partner', department: 'People' },
+  ],
+  departments: ['Engineering', 'Product', 'Data', 'Sales', 'People'],
+  employmentTypes: ['full-time', 'part-time', 'contractor'],
+};
+
 export function tenEmployees() {
   return Array.from({ length: 10 }, (_, index) =>
     listedEmployee({ id: `id-${index}`, fullName: `Employee ${index}` }),
@@ -49,21 +85,36 @@ export const filterOptions = {
   ],
 };
 
-type Answer = (query: URLSearchParams) => Response | Promise<Response>;
+// The request body of a POST or PATCH, already parsed.
+type Answer = (query: URLSearchParams, body?: unknown) => Response | Promise<Response>;
 
-// Stands in for the API. Every request is recorded as its path and query.
+// Stands in for the API. Every GET is recorded as its path and query, the others in `writes`.
 export function fakeApi() {
   const requests: string[] = [];
   const answers: Record<string, Answer> = {
     '/api/employees': () => Response.json(employeePage()),
     '/api/employees/filter-options': () => Response.json(filterOptions),
+    '/api/reference-data': () => Response.json(referenceData),
+    // Any employee id, until a test answers that id itself.
+    'GET /api/employees/:id': () => Response.json(employeeDetail()),
   };
+  // Requests with a body, oldest first, as "METHOD path" and the parsed body.
+  const writes: { request: string; body: unknown }[] = [];
 
-  vi.stubGlobal('fetch', async (input: string) => {
+  vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
     const url = new URL(input);
-    requests.push(url.pathname + url.search);
-    const answer = answers[url.pathname];
-    return answer ? answer(url.searchParams) : new Response('Not found', { status: 404 });
+    const method = init?.method ?? 'GET';
+    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
+    if (method === 'GET') {
+      requests.push(url.pathname + url.search);
+    } else {
+      writes.push({ request: `${method} ${url.pathname}`, body });
+    }
+    const isOneEmployee = /^\/api\/employees\/[^/]+$/.test(url.pathname);
+    const key = method === 'GET' ? url.pathname : `${method} ${url.pathname}`;
+    const answer =
+      answers[key] ?? (isOneEmployee ? answers[`${method} /api/employees/:id`] : undefined);
+    return answer ? answer(url.searchParams, body) : new Response('Not found', { status: 404 });
   });
 
   return {
@@ -72,6 +123,8 @@ export function fakeApi() {
     answer(path: string, answer: Answer) {
       answers[path] = answer;
     },
+    // The writes made so far (POST, PATCH, DELETE), oldest first.
+    writes: () => writes,
     list(changes: Record<string, unknown>) {
       answers['/api/employees'] = () => Response.json(employeePage(changes));
     },
