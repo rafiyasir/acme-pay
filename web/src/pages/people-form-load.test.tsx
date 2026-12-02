@@ -5,10 +5,10 @@ import { renderApp } from '../test/render-app';
 
 // The form is its own file that loads when it is first needed. The first load fails, like a
 // connection that dropped, and later ones work.
-let loads = 0;
+const counter = vi.hoisted(() => ({ loads: 0 }));
 vi.mock('@/components/employee-form', async (importOriginal) => {
-  loads += 1;
-  if (loads === 1) {
+  counter.loads += 1;
+  if (counter.loads === 1) {
     throw new Error('Failed to fetch dynamically imported module');
   }
   return importOriginal();
@@ -31,6 +31,6 @@ describe('when the form file does not load', () => {
     await user.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('heading', { name: 'Add employee' })).toBeInTheDocument();
-    expect(loads).toBeGreaterThan(1);
+    expect(counter.loads).toBeGreaterThan(1);
   });
 });
