@@ -28,6 +28,8 @@ export function DeleteEmployeeButton({
       refreshLists();
       setIsAsking(false);
       onDeleted();
+      // The row that had the focus is gone, so the focus goes to a button that stays.
+      setTimeout(() => document.querySelector<HTMLElement>('[data-add-employee]')?.focus(), 0);
       showSuccess(`${employee.fullName} deleted`, 'They are removed from the list.');
     },
     onError(error) {
