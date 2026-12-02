@@ -229,7 +229,8 @@ describe('when saving fails', () => {
     await user.click(fields.getByRole('button', { name: 'Save employee' }));
 
     const toast = await screen.findByRole('alert', { name: 'Notification' });
-    expect(toast).toHaveTextContent('Could not save. Your changes are kept.');
+    expect(toast).toHaveTextContent('Could not save');
+    expect(toast).toHaveTextContent('Your changes are kept. Check the connection.');
     expect(fields.getByLabelText('Full name *')).toHaveValue('Meera Nair');
 
     api.answer('POST /api/employees', () => created());

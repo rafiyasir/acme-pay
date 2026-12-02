@@ -58,6 +58,9 @@ describe('deleting an employee', () => {
     expect(await screen.findByRole('status', { name: 'Notification' })).toHaveTextContent(
       'Asha Rao deleted',
     );
+    expect(screen.getByRole('status', { name: 'Notification' })).toHaveTextContent(
+      'They are removed from the list.',
+    );
     expect(api.writes()).toEqual([{ request: DELETE_ASHA, body: undefined }]);
     await waitFor(() => expect(address()).not.toHaveTextContent('employee='));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
@@ -89,7 +92,8 @@ describe('deleting an employee', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Delete employee' }));
 
     const toast = await screen.findByRole('alert', { name: 'Notification' });
-    expect(toast).toHaveTextContent('Could not delete. Nothing was changed.');
+    expect(toast).toHaveTextContent('Could not delete');
+    expect(toast).toHaveTextContent('Nothing was changed. Check the connection.');
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
 
     api.answer(DELETE_ASHA, () => new Response(null, { status: 204 }));
