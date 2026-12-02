@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
 import { ApiError, type EmployeeDetail } from '@/api/employees';
 import { formatAmount, formatDeduction, formatDelta, positionWord } from '@/lib/format';
 import { COUNTRY_NAMES } from '@/lib/options';
@@ -9,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { Avatar } from './avatar';
 import { BandBar } from './band-bar';
 import { CornerNotchCard } from './corner-notch-card';
+import { DeleteEmployeeButton } from './delete-employee-button';
 import { ErrorBanner } from './error-banner';
 import { NoLongerExists } from './no-longer-exists';
 import { Sheet, SheetContent, SheetTitle } from './ui/sheet';
@@ -63,23 +65,20 @@ export function DetailCard({ id, onClose, onEdit }: DetailCardProps) {
 function DetailBody({ id, onClose, onEdit }: DetailCardProps) {
   const employee = useEmployee(id);
   const queryClient = useQueryClient();
+  const [wasDeletedElsewhere, setWasDeletedElsewhere] = useState(false);
 
   if (employee.isPending) {
     return <DetailSkeleton />;
   }
 
-  if (employee.isError) {
-    // A removed employee, or an id that never was one (the API says 400 for that).
-    const isGone = employee.error instanceof ApiError && [400, 404].includes(employee.error.status);
-    if (!isGone) {
-      return (
-        <ErrorBanner
-          title="Could not load this employee"
-          message="The server did not respond."
-          onRetry={() => employee.refetch()}
-        />
-      );
-    }
+  // A removed employee, or an id that never was one (the API says 400 for that).
+  const isGone =
+    wasDeletedElsewhere ||
+    (employee.isError &&
+      employee.error instanceof ApiError &&
+      [400, 404].includes(employee.error.status));
+
+  if (isGone) {
     return (
       <NoLongerExists
         onBack={() => {
@@ -91,7 +90,24 @@ function DetailBody({ id, onClose, onEdit }: DetailCardProps) {
     );
   }
 
-  return <EmployeeFacts employee={employee.data} onClose={onClose} onEdit={onEdit} />;
+  if (employee.isError) {
+    return (
+      <ErrorBanner
+        title="Could not load this employee"
+        message="The server did not respond."
+        onRetry={() => employee.refetch()}
+      />
+    );
+  }
+
+  return (
+    <EmployeeFacts
+      employee={employee.data}
+      onClose={onClose}
+      onEdit={onEdit}
+      onAlreadyGone={() => setWasDeletedElsewhere(true)}
+    />
+  );
 }
 
 function DetailSkeleton() {
@@ -111,9 +127,10 @@ interface FactsProps {
   employee: EmployeeDetail;
   onClose: () => void;
   onEdit: () => void;
+  onAlreadyGone: () => void;
 }
 
-function EmployeeFacts({ employee, onClose, onEdit }: FactsProps) {
+function EmployeeFacts({ employee, onClose, onEdit, onAlreadyGone }: FactsProps) {
   const deduction = formatDeduction(employee.deduction);
   const isAtMedian = employee.payPosition === 'at';
   const hasRange = employee.groupHeadcount >= MIN_PEOPLE_FOR_RANGE;
@@ -191,6 +208,11 @@ function EmployeeFacts({ employee, onClose, onEdit }: FactsProps) {
         >
           Edit
         </button>
+        <DeleteEmployeeButton
+          employee={employee}
+          onDeleted={onClose}
+          onAlreadyGone={onAlreadyGone}
+        />
         <button
           type="button"
           onClick={onClose}

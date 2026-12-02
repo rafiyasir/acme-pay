@@ -15,7 +15,7 @@ const DELETE_ASHA = `DELETE /api/employees/${ASHA}`;
 
 async function askToDelete(user: ReturnType<typeof renderApp>) {
   const card = await screen.findByRole('complementary', { name: 'Employee details' });
-  await user.click(within(card).getByRole('button', { name: 'Delete' }));
+  await user.click(await within(card).findByRole('button', { name: 'Delete' }));
   return screen.findByRole('alertdialog', { name: 'Delete Asha Rao?' });
 }
 

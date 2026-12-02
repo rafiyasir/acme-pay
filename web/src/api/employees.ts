@@ -119,6 +119,10 @@ export async function updateEmployee(id: string, changes: Partial<EmployeeBody>)
   return savedEmployee.parse(await response.json());
 }
 
+export async function deleteEmployee(id: string) {
+  await send(`/api/employees/${id}`, { method: 'DELETE' });
+}
+
 export async function fetchFilterOptions(filters: PeopleFilterParams) {
   const path = '/api/employees/filter-options';
   return filterOptions.parse(await getJson(path, writeFilterParams(filters)));

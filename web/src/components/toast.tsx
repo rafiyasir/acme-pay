@@ -18,6 +18,8 @@ function showToast(kind: 'success' | 'failure', message: string, action?: Action
       <div
         role={isSuccess ? 'status' : 'alert'}
         aria-label="Notification"
+        // A modal dialog switches off the pointer for the rest of the page. Retry must still work.
+        style={{ pointerEvents: 'auto' }}
         className={`flex min-h-14 w-[min(420px,calc(100vw-32px))] items-center gap-3 rounded-full py-0 pr-2.5 pl-4 ${isSuccess ? 'bg-ink text-on-dark' : 'bg-danger-soft text-danger-ink'}`}
       >
         <span
