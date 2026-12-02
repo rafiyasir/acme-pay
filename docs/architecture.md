@@ -32,7 +32,7 @@ Build order: the API is built and deployed first (specs 00 to 07b); the web app 
 | `pages` | One component per route |
 | `components` | Our components: the frame and top bar, shared pieces (notched panel, filter menu, error banner) and the parts of a screen (employee table, headcount bar) |
 | `components/ui` | shadcn/ui components copied into the repo (ADR-010) |
-| `api` | One function per API request. It checks the answer with Zod and throws if it is not what the API documents |
+| `api` | One function per API request, over one small client (`client.ts`) that turns a failed answer into an `ApiError` with the API's field messages. It checks the answer with Zod and throws if it is not what the API documents |
 | `styles` | `tokens.css` (design colours), its mapping into the Tailwind theme, and `notch.css` (the notch shapes) |
 | `lib` | Plain functions and small hooks: formatting, the People URL parameters, the fixed lists with their screen names, the query settings, the mobile check, and the class name helper shadcn/ui needs |
 

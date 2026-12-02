@@ -101,6 +101,9 @@ Form: save
 - [x] a 400 shows each message under its field, with `aria-invalid` and `aria-describedby`, and the focus goes to the first field in error
 - [x] a 409 on email shows "This email already belongs to another employee." under the email field
 - [x] a network failure shows the failure toast "Could not save" with the line "Your changes are kept. Check the connection." and Retry, and the form stays filled
+- [x] a server error, or an error that names no field of the form, shows the failure toast "Could not save" with Retry, and the form stays filled
+- [x] closing or saving the form replaces its history entry, so Back does not bring it back
+- [x] the "View" button of the added toast opens the employee and keeps the search typed since the toast appeared
 - [x] a 404 on edit shows "This employee no longer exists" in place of the form, also when the employee is already gone as the form opens
 - [x] lists of the form that do not load show "Could not load the form", and "Try again" loads them
 - [x] Cancel and Close ask nothing and discard the form, except when a field changed: then they ask to discard
@@ -173,3 +176,6 @@ Accessibility
 19. A group of 5 or more where everyone earns the same has no range to draw, so the card says "Everyone in this group earns the same" and keeps the median.
 
 20. The card says "Among N people in the same role and country", because the headcount includes the employee, so "N peers" would be one too many. Closing the form replaces its history entry, so Back does not bring a saved form back. The toast "View" button reads the address when it is pressed, not when the toast appeared.
+21. The employee is cached for 60 seconds, so an edit form opened from the card can show a value that another tab changed a moment ago. A save sends only the fields that were changed here, so nothing is overwritten by mistake.
+22. A failed save is shown by what the answer says: field messages under their fields, "no longer exists" for a 404, and otherwise the failure toast with Retry ("Check the connection" when nothing answered, "Try again in a moment" when the server did).
+
