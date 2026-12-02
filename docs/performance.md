@@ -6,6 +6,7 @@
 - Search is a case-insensitive "contains" on three columns. A scan of 10,000 rows is fast; add a `pg_trgm` index only if measured slow.
 
 ## API
+- Browser caching (spec 12): the reference data (`max-age=3600`) and the pay band answers (`max-age=60`) carry `Cache-Control: private` with `stale-while-revalidate`, so a reload can show them while the servers are still waking. Nothing else is cached; errors never are. After a save the web app asks the server again for 60 seconds.
 - Pagination: offset, max page size 100. Keyset pagination is the scaling path beyond ~1M rows.
 - The list and filter counts compute the group statistics on every request. A list request runs this twice (total and page), filter options three times. Postgres narrows the work to the filtered countries and job titles, which are the group columns, so no group's result changes; a search does not narrow it. Fine at 10,000 rows; the scaling path is to cache or materialise the statistics.
 
