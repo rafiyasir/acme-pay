@@ -65,6 +65,27 @@ describe('opening the form', () => {
   });
 });
 
+describe('an employee who is gone', () => {
+  it('says the employee no longer exists in place of the edit form, and goes back to people', async () => {
+    api.answer(`/api/employees/${ASHA}`, () =>
+      Response.json(
+        { error: { code: 'NOT_FOUND', message: 'None', details: [] } },
+        { status: 404 },
+      ),
+    );
+    const user = renderApp(`/people?search=rao&employee=${ASHA}&form=edit`);
+
+    expect(await screen.findByText('This employee no longer exists')).toBeInTheDocument();
+    expect(screen.queryByText('Could not load the form')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Back to people' }));
+
+    await waitFor(() => expect(address()).toHaveTextContent('/people?search=rao'));
+    expect(address()).not.toHaveTextContent('employee=');
+    expect(address()).not.toHaveTextContent('form=');
+  });
+});
+
 describe('the fields', () => {
   it('lists the job titles and countries of the reference data, with country names', async () => {
     renderApp('/people?form=add');

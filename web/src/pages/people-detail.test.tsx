@@ -103,6 +103,21 @@ describe('opening the detail card', () => {
     expect(details.getByText(/median INR 17,00,000/)).toBeInTheDocument();
   });
 
+  it('draws no bar when a group of 5 or more all earn the same, and says so (P6)', async () => {
+    const same = { amount: 1_700_000, currency: 'INR' };
+    api.answer(`/api/employees/${ASHA}`, () =>
+      Response.json(employeeDetail({ groupHeadcount: 6, groupMin: same, groupMax: same })),
+    );
+
+    renderApp(`/people?employee=${ASHA}`);
+
+    const details = within(await card());
+
+    expect(await details.findByText('Everyone in this group earns the same')).toBeInTheDocument();
+    expect(details.queryByTestId('band-bar')).not.toBeInTheDocument();
+    expect(details.getByText(/median INR 17,00,000/)).toBeInTheDocument();
+  });
+
   it('shows "At median" and no bar for a group of one', async () => {
     api.answer(`/api/employees/${ASHA}`, () =>
       Response.json(
