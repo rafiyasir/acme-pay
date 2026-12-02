@@ -1,13 +1,10 @@
 import type { PayBands } from '@/api/pay-bands';
 import type { ReferenceData } from '@/api/reference-data';
 import { COUNTRY_NAMES } from '@/lib/options';
-import { findGroup, type GroupKey } from '@/lib/pay-groups';
+import { columnTop, findGroup, type GroupKey } from '@/lib/pay-groups';
 import { BandTile, EmptyTile } from './band-tile';
 
 const COLUMNS = 'minmax(190px,1.2fr) repeat(6, minmax(0,1fr))';
-
-// A little room above the highest value of a column, so its tile does not end at the edge.
-const HEADROOM = 1.06;
 
 interface PayBandMatrixProps {
   bands: PayBands;
@@ -18,15 +15,6 @@ interface PayBandMatrixProps {
 
 // Every role in every country. Each country column has its own scale, because currencies differ.
 export function PayBandMatrix({ bands, reference, selected, onSelect }: PayBandMatrixProps) {
-  const tops = new Map(
-    reference.countries.map(({ code }) => {
-      const highest = bands.groups
-        .filter((group) => group.country === code)
-        .map((group) => (group.whiskerHigh ?? group.median).amount);
-      return [code, Math.max(...highest, 1) * HEADROOM];
-    }),
-  );
-
   return (
     <div className="overflow-x-auto rounded-[26px] bg-surface p-3.5">
       <div className="flex min-w-[1080px] flex-col gap-1.5">
@@ -57,7 +45,7 @@ export function PayBandMatrix({ bands, reference, selected, onSelect }: PayBandM
                 <BandTile
                   key={code}
                   group={group}
-                  top={tops.get(code)!}
+                  top={columnTop(bands, code)}
                   selected={selected?.country === code && selected.jobTitle === name}
                   onSelect={() => onSelect({ country: code, jobTitle: name })}
                 />

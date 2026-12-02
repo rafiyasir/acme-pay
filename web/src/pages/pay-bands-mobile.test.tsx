@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, payBands, payGroupDetail } from '../test/fake-api';
 import { renderApp } from '../test/render-app';
@@ -206,7 +206,9 @@ describe('the sheet of a role', () => {
     await user.click(await row(/^Software Engineer in India/));
     await sheet();
 
-    await user.click(screen.getByRole('button', { name: 'Browser back' }));
+    // The open sheet hides the page from the pointer and from screen readers, so the test
+    // presses the stand-in for the browser's button directly.
+    fireEvent.click(screen.getByText('Browser back'));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(address()).toHaveTextContent('/pay-bands?country=IN');

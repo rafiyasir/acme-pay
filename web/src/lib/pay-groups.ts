@@ -26,3 +26,14 @@ export function largestGroup(bands: PayBands, reference: ReferenceData): PayGrou
   }
   return largest;
 }
+
+// A little room above the highest value of a column, so its tile does not end at the edge.
+const HEADROOM = 1.06;
+
+// The end of one country's scale. Currencies differ, so every country has its own (design README).
+export function columnTop(bands: PayBands, country: string) {
+  const highest = bands.groups
+    .filter((group) => group.country === country)
+    .map((group) => (group.whiskerHigh ?? group.median).amount);
+  return Math.max(...highest, 1) * HEADROOM;
+}

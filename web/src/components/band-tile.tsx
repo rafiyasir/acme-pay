@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { MiniBand } from './mini-band';
 
 // What a screen reader hears. The full median is here because the tile shows it compact (DP3).
-function tileLabel(group: PayGroup) {
+export function groupLabel(group: PayGroup) {
   const outliers =
     group.outlierCount === null
       ? 'too few people for a band'
@@ -29,7 +29,7 @@ export function BandTile({ group, top, selected, onSelect }: BandTileProps) {
     <button
       type="button"
       aria-pressed={selected}
-      aria-label={tileLabel(group)}
+      aria-label={groupLabel(group)}
       onClick={onSelect}
       className={cn(
         'flex min-h-[88px] flex-col items-stretch rounded-[18px] border-[1.5px] p-3 text-left',

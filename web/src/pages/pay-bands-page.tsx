@@ -5,25 +5,30 @@ import { GroupDrillDown } from '@/components/group-drill-down';
 import { OutlierList } from '@/components/outlier-list';
 import { PageTitle } from '@/components/page-title';
 import { PayBandMatrix } from '@/components/pay-band-matrix';
+import { PayBandsPhone } from '@/components/pay-bands-phone';
 import { Skeleton } from '@/components/ui/skeleton';
 import { largestGroup } from '@/lib/pay-groups';
 import { usePayBands, usePayGroup } from '@/lib/use-pay-bands';
 import { usePayBandsParams } from '@/lib/use-pay-bands-params';
+import { useIsMobile } from '@/lib/use-is-mobile';
 import { useReferenceData } from '@/lib/use-reference-data';
 
 export function PayBandsPage() {
   const bands = usePayBands();
   const reference = useReferenceData();
   const params = usePayBandsParams();
+  const isMobile = useIsMobile();
 
-  // The URL names a tile, or the largest group is opened so the cards are never empty.
-  const fallback = bands.data && reference.data ? largestGroup(bands.data, reference.data) : null;
-  const selected =
+  // The URL names a tile. On a wide screen the largest group is opened when it does not, so the
+  // cards are never empty. A phone opens a sheet only when asked.
+  const named =
     params.country && params.jobTitle
       ? { country: params.country, jobTitle: params.jobTitle }
-      : fallback
-        ? { country: fallback.country, jobTitle: fallback.jobTitle }
-        : null;
+      : null;
+  const fallback =
+    !isMobile && bands.data && reference.data ? largestGroup(bands.data, reference.data) : null;
+  const selected =
+    named ?? (fallback ? { country: fallback.country, jobTitle: fallback.jobTitle } : null);
 
   const group = usePayGroup(selected);
 
@@ -73,6 +78,26 @@ export function PayBandsPage() {
             Go to People
           </Link>
         </div>
+      </>
+    );
+  }
+
+  if (isMobile) {
+    const country = params.country ?? bands.data.countries[0]?.country ?? 'IN';
+    return (
+      <>
+        {title}
+        <PayBandsPhone
+          bands={bands.data}
+          reference={reference.data}
+          country={country}
+          open={named}
+          group={group}
+          onTab={(code) => params.select(code, null)}
+          // Pushed, so Back closes the sheet.
+          onOpen={(tile) => params.select(tile.country, tile.jobTitle, { replace: false })}
+          onClose={() => params.select(country, null)}
+        />
       </>
     );
   }
