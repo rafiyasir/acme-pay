@@ -390,3 +390,83 @@ describe('drill-down', () => {
     await waitFor(() => expect(api.requestsTo('/api/pay-bands')).toHaveLength(2));
   });
 });
+
+describe('outliers', () => {
+  const card = async () => within(await screen.findByRole('complementary', { name: 'Outliers' }));
+
+  it('shows the count and, for each outlier, initials, name, gross with its code and a delta pill', async () => {
+    answerGroup(api);
+    renderApp('/pay-bands');
+
+    const list = await card();
+    const rohan = within(await list.findByRole('listitem', { name: /Rohan Kapoor/ }));
+
+    expect(list.getByRole('heading', { name: 'Outliers' })).toBeInTheDocument();
+    expect(list.getByText('2')).toBeInTheDocument();
+    expect(rohan.getByText('RK')).toBeInTheDocument();
+    expect(rohan.getByText('INR 30,60,000')).toBeInTheDocument();
+    expect(rohan.getByText('+80%')).toBeInTheDocument();
+    const sneha = within(list.getByRole('listitem', { name: /Sneha Reddy/ }));
+    expect(sneha.getByText('INR 9,00,000')).toBeInTheDocument();
+    expect(sneha.getByText('−47%')).toBeInTheDocument();
+  });
+
+  it('lists the outliers in the order of the API', async () => {
+    answerGroup(api);
+    renderApp('/pay-bands');
+
+    const names = (await card()).getAllByRole('listitem').map((item) => item.textContent);
+
+    expect(names[0]).toContain('Rohan Kapoor');
+    expect(names[1]).toContain('Sneha Reddy');
+  });
+
+  it("links a name to the employee's card in People", async () => {
+    answerGroup(api);
+    renderApp('/pay-bands');
+
+    const link = (await card()).getByRole('link', { name: 'Rohan Kapoor' });
+
+    expect(link).toHaveAttribute('href', '/people?employee=11111111-0000-4000-8000-000000000001');
+  });
+
+  it('links the arrow to the people of the group, outliers only', async () => {
+    answerGroup(api);
+    renderApp('/pay-bands');
+
+    await card();
+
+    expect(screen.getByRole('link', { name: 'View these outliers' })).toHaveAttribute(
+      'href',
+      '/people?country=IN&jobTitle=Software+Engineer&outliersOnly=true',
+    );
+  });
+
+  it('says there are no outliers in a group of 5 or more that has none', async () => {
+    answerGroup(api, []);
+    renderApp('/pay-bands');
+
+    expect(await (await card()).findByText('No outliers in this group')).toBeInTheDocument();
+  });
+
+  it('says there are too few people to look for outliers in a group of fewer than 5 (P6)', async () => {
+    renderApp('/pay-bands?country=US&jobTitle=Software%20Engineer');
+
+    expect(
+      await (await card()).findByText('Too few people to look for outliers'),
+    ).toBeInTheDocument();
+  });
+
+  it('explains the rule and that an outlier is a prompt to review, not a verdict', async () => {
+    renderApp('/pay-bands');
+
+    expect(await (await card()).findByText(/1\.5 × IQR rule.*not a verdict/)).toBeInTheDocument();
+  });
+
+  it('shows a skeleton while the group loads', async () => {
+    api.answer('/api/pay-bands/group', () => new Promise<Response>(() => {}));
+    renderApp('/pay-bands');
+
+    expect(await (await card()).findByTestId('outliers-skeleton')).toBeInTheDocument();
+  });
+});
