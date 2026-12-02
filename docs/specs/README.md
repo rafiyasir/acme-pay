@@ -19,9 +19,10 @@ Backend first: specs 00 to 07b finish the API (deployed, with Swagger), then 08 
 | 09 | People screen | web | done |
 | 10 | Employee detail card and forms | web | done |
 | 11 | Pay bands screen | web | done |
-| 12 | Polish and README | docs | todo |
+| 12 | Mobile UI and performance: mobile layout, sheets, logo link, favicon, cache and loading | web, api | approved |
+| 13 | Polish and README | docs | todo |
 
-Every spec lists a "Read first" set of files. Nice to have (after 12): saved views.
+Every spec lists a "Read first" set of files. Nice to have (after 13): saved views.
 
 ## What the design needs from the specs
 
