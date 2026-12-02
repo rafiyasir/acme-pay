@@ -76,4 +76,4 @@ These are illustrative flat rates, not real tax calculations (ADR-005).
 |---|---|
 | DP1 | INR uses Indian digit grouping (18,40,000). Other currencies use standard grouping (142,000). |
 | DP2 | Currency code is always shown next to an amount. |
-| DP3 | Compact amounts only in pay-band matrix tiles: INR in lakhs with one decimal (`17.0L`), other currencies in thousands, rounded (`135k`). Full amounts everywhere else, and in the tile's `aria-label`. |
+| DP3 | Compact amounts only in pay-band matrix tiles, the mobile role rows and the axis of the drill-down box plot: INR in lakhs with one decimal (`17.0L`), other currencies in thousands, rounded (`135k`). Full amounts everywhere else, and in the `aria-label` of a tile or plot. |
