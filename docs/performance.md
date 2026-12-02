@@ -53,6 +53,27 @@ Same setup as spec 04. Times are for the whole download.
 
 The statistics and the sort run once, for the first batch. Each batch of 1,000 rows is then one more round trip to the database, which is probably most of the rest (not measured separately); a larger batch is the first thing to try if it matters. An export holds one of the 5 pooled connections until the client has the file or leaves (spec 07b, decision 2), or until the database ends it: its transaction is idle while the client is not reading, and the Neon `test` branch has `idle_in_transaction_session_timeout` at 5 minutes (other branches not checked). The download then fails and the reason is logged.
 
+## Measured (spec 13, 2026-12-02): the deployed API
+Render (Singapore) and Neon `main`, 10,000 seeded rows, called with `curl` from a developer laptop. Median of 5 requests, warm servers, so the time includes the network from the laptop to Render. These are slower than the local numbers above because every request now crosses the internet twice.
+
+| Request | First byte | Total | Size |
+|---|---|---|---|
+| `GET /api/health` | 275 ms | 278 ms | 25 B |
+| `GET /api/reference-data` | 288 ms | 288 ms | 0.7 KB |
+| `GET /api/employees` | 489 ms | 489 ms | 4.4 KB |
+| `?search=emp-00412` | 295 ms | 295 ms | 0.5 KB |
+| `?country=IN&country=US&department=Engineering&pageSize=100` | 296 ms | 314 ms | 43 KB |
+| `?outliersOnly=true&sort=vsMedian&order=desc` | 324 ms | 324 ms | 4.3 KB |
+| `GET /api/employees/filter-options` | 328 ms | 328 ms | 0.7 KB |
+| `GET /api/employees/:id` | 279 ms | 279 ms | 0.7 KB |
+| `GET /api/pay-bands` | 311 ms | 320 ms | 22 KB |
+| `GET /api/pay-bands/group` (India, Software Engineer) | 289 ms | 289 ms | 4.5 KB |
+| `GET /api/employees/export` (10,000 rows) | 368 ms | 1.8 s | 1,031 KB |
+
+`/api/health` does a database check and takes about 275 ms, so roughly 250 ms of every row is the round trip, and the real work is the difference from that. The default list is the slowest at about 200 ms above it, because it computes the group statistics twice (see "API" above).
+
+The cold start (free tier asleep after 15 minutes) was **not measured**: the API was already awake. The first request of this run took 650 ms. Measure it after an idle period (spec 13, manual test step 3) before quoting a number.
+
 ## Frontend
 - Server-side pagination and filters, debounced search, query caching.
 
