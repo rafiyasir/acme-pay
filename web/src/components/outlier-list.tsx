@@ -42,10 +42,7 @@ export function OutlierList({ group, query, plain }: OutlierListProps) {
 
   if (plain) {
     return (
-      <section
-        aria-label="Outliers"
-        className="flex flex-col gap-5 rounded-[22px] bg-surface p-4 text-ink"
-      >
+      <section aria-label="Outliers" className="flex flex-col gap-3">
         {content}
       </section>
     );
@@ -93,15 +90,22 @@ function Outliers({
 
   return (
     <>
-      <div className={cn('flex items-baseline gap-3', !plain && 'pr-14')}>
+      <div className={cn('flex items-baseline gap-3', plain ? 'justify-between' : 'pr-14')}>
         <h3 className="text-[19px] font-normal">Outliers</h3>
         {/* A group of fewer than 5 has no count: 0 would say there are none (P6). */}
-        {group.outlierCount !== null && (
-          <span className="text-[34px] font-light tracking-[-0.02em]">{outliers.length}</span>
-        )}
+        {group.outlierCount !== null &&
+          (plain ? (
+            <span className="rounded-full bg-amber-soft px-3 py-0.5 text-[12.5px] font-medium text-amber-ink">
+              {`${outliers.length} to review`}
+            </span>
+          ) : (
+            <span className="text-[34px] font-light tracking-[-0.02em]">{outliers.length}</span>
+          ))}
       </div>
-      <p className="text-[13px] leading-normal text-muted">
-        Pay far outside the middle 50% (1.5 × IQR rule). A prompt to review, not a verdict.
+      <p className={cn('text-[13px] leading-normal', plain ? 'text-on-dark-muted' : 'text-muted')}>
+        {plain
+          ? 'Far from the middle 50%. Worth a look, not a verdict.'
+          : 'Pay far outside the middle 50% (1.5 × IQR rule). A prompt to review, not a verdict.'}
       </p>
       {outliers.length ? (
         <>
@@ -109,7 +113,10 @@ function Outliers({
             {outliers.slice(0, MAX_SHOWN).map((outlier) => (
               <li
                 key={outlier.id}
-                className="flex min-w-0 items-center gap-2.5 border-b border-row-line px-1.5 py-2"
+                className={cn(
+                  'flex min-w-0 items-center gap-2.5 border-b px-1.5 py-2',
+                  plain ? 'border-white/12' : 'border-row-line',
+                )}
               >
                 {/* The colour of this person's dot in the box plot. */}
                 <span
@@ -120,31 +127,32 @@ function Outliers({
                     outlier.payPosition === 'above' ? 'bg-amber-soft' : 'bg-sky'
                   }`}
                 />
-                {/* The phone sheet is narrow: it keeps the name, the salary and the pill. */}
-                {!plain && (
-                  <Avatar name={outlier.fullName} code={outlier.code} className="size-[34px]" />
-                )}
+                <Avatar name={outlier.fullName} code={outlier.code} className="size-[34px]" />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <Link to={`/people?employee=${outlier.id}`} className="truncate no-underline">
+                  <Link
+                    to={`/people?employee=${outlier.id}`}
+                    className={cn('truncate', plain ? 'underline' : 'no-underline')}
+                  >
                     {outlier.fullName}
                   </Link>
-                  {!plain && <GapToMedian outlier={outlier} median={group.median} />}
+                  <GapToMedian outlier={outlier} median={group.median} onDark={plain} />
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="shrink-0 text-[13.5px] whitespace-nowrap">
+                  <span
+                    className={cn(
+                      'shrink-0 whitespace-nowrap',
+                      plain ? 'text-[15px] font-medium' : 'text-[13.5px]',
+                    )}
+                  >
                     {formatAmount(outlier.salary)}
                   </span>
-                  <DeltaPill
-                    position={outlier.payPosition}
-                    percent={outlier.vsMedianPercent}
-                    className={plain ? 'min-w-0 px-2.5 py-0.5 text-[12px]' : undefined}
-                  />
+                  <DeltaPill position={outlier.payPosition} percent={outlier.vsMedianPercent} />
                 </div>
               </li>
             ))}
           </ul>
           {outliers.length > MAX_SHOWN && (
-            <Link to={allLink} className="self-start text-[13.5px] underline">
+            <Link to={allLink} className="self-start py-1 text-[13.5px] underline">
               {plain
                 ? `See all ${outliers.length} outliers in People`
                 : `See all ${outliers.length} in People`}
@@ -163,7 +171,15 @@ function Outliers({
 }
 
 // How far the salary is from the group's median, in money. Which side comes from the API.
-function GapToMedian({ outlier, median }: { outlier: Outlier; median: Amount }) {
+function GapToMedian({
+  outlier,
+  median,
+  onDark,
+}: {
+  outlier: Outlier;
+  median: Amount;
+  onDark?: boolean;
+}) {
   if (outlier.payPosition === 'at') {
     return null;
   }
@@ -172,7 +188,7 @@ function GapToMedian({ outlier, median }: { outlier: Outlier; median: Amount }) 
     currency: median.currency,
   };
   return (
-    <span className="text-[12.5px] text-muted">
+    <span className={cn('text-[12.5px]', onDark ? 'text-on-dark-muted' : 'text-muted')}>
       {`${formatAmount(gap)} ${positionWord(outlier.payPosition)}`}
     </span>
   );
