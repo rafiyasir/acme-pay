@@ -25,3 +25,25 @@ export function formatDelta(position: PayPosition, percent: number) {
 export function formatCount(count: number) {
   return count.toLocaleString('en-US');
 }
+
+export interface Deduction {
+  name: string;
+  percent: number;
+  amount: Amount;
+}
+
+// The deduction line of the detail card. Without a rule there is no amount (D3).
+export function formatDeduction(deduction: Deduction | null) {
+  if (!deduction) {
+    return { label: 'No deduction rule', amount: null };
+  }
+  return {
+    label: `${deduction.name} (${deduction.percent}%)`,
+    // A real minus sign, as in formatDelta.
+    amount: `− ${formatAmount(deduction.amount)}`,
+  };
+}
+
+export function positionWord(position: PayPosition) {
+  return `${position} median`;
+}

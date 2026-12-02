@@ -54,9 +54,9 @@ These sit next to the spec 09 parameters. Opening or closing a card keeps search
 
 ## Test cases (red list)
 Formatting (unit)
-- [ ] the deduction line reads `TDS (10%)` with `− 1,84,000`, and `Withholding (12%)` for the United States
-- [ ] a `null` deduction reads `No deduction rule` with no amount (D3)
-- [ ] the "above" word under the delta reads `above median`, `below median`, or `at median`
+- [x] the deduction line reads `TDS (10%)` with `− INR 1,84,000` (DP2), and `Withholding (12%)` for the United States
+- [x] a `null` deduction reads `No deduction rule` with no amount (D3)
+- [x] the "above" word under the delta reads `above median`, `below median`, or `at median`
 
 Detail card
 - [ ] choosing a row opens the card and puts `employee` in the URL, keeping search, filters, sort and page
