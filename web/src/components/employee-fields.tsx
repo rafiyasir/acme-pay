@@ -4,12 +4,11 @@ import type { ReferenceData } from '@/api/reference-data';
 import {
   currencyOf,
   departmentOf,
-  EMPLOYMENT_TYPES,
   parseSalary,
   type EmployeeFormValues,
 } from '@/lib/employee-form';
 import { groupDigits } from '@/lib/format';
-import { COUNTRY_NAMES, EMPLOYMENT_TYPE_NAMES } from '@/lib/options';
+import { COUNTRY_NAMES, EMPLOYMENT_TYPE_NAMES, EMPLOYMENT_TYPES } from '@/lib/options';
 import { controlClass, FormField } from './form-field';
 import { MoneyInput } from './money-input';
 import { LockedControl, SelectControl } from './select-control';

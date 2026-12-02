@@ -31,7 +31,10 @@ export const POSITION_NAMES: Record<string, string> = {
 
 export const POSITIONS = Object.keys(POSITION_NAMES);
 
-export const EMPLOYMENT_TYPE_NAMES: Record<string, string> = {
+export const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'contractor'] as const;
+
+// Typed by the list above, so a new type cannot be left without a name.
+export const EMPLOYMENT_TYPE_NAMES: Record<(typeof EMPLOYMENT_TYPES)[number], string> = {
   'full-time': 'Full-time',
   'part-time': 'Part-time',
   contractor: 'Contractor',

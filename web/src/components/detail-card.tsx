@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { isGone } from '@/api/client';
@@ -30,7 +30,7 @@ interface DetailCardProps {
 export function DetailCard({ id, onClose, onEdit }: DetailCardProps) {
   const isMobile = useIsMobile();
   const employee = useEmployee(id);
-  const body = <DetailBody id={id} onClose={onClose} onEdit={onEdit} />;
+  const body = <DetailBody employee={employee} onClose={onClose} onEdit={onEdit} />;
 
   if (!isMobile) {
     return (
@@ -63,8 +63,13 @@ export function DetailCard({ id, onClose, onEdit }: DetailCardProps) {
   );
 }
 
-function DetailBody({ id, onClose, onEdit }: DetailCardProps) {
-  const employee = useEmployee(id);
+interface DetailBodyProps {
+  employee: UseQueryResult<EmployeeDetail>;
+  onClose: () => void;
+  onEdit: () => void;
+}
+
+function DetailBody({ employee, onClose, onEdit }: DetailBodyProps) {
   const queryClient = useQueryClient();
   const [wasDeletedElsewhere, setWasDeletedElsewhere] = useState(false);
 

@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { DetailCard } from '@/components/detail-card';
 import { EmployeeForm } from '@/components/employee-form';
 import { EmployeeResults } from '@/components/employee-results';
@@ -17,7 +17,9 @@ export function PeoplePage() {
   const panel = usePanel();
   // A toast outlives the form, so "View" must read the address as it is when pressed.
   const latestPanel = useRef(panel);
-  latestPanel.current = panel;
+  useEffect(() => {
+    latestPanel.current = panel;
+  });
 
   return (
     <>

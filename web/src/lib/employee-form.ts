@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import type { ApiError } from '@/api/client';
 import type { EmployeeBody, EmployeeDetail } from '@/api/employees';
+import { EMPLOYMENT_TYPES } from './options';
 import type { ReferenceData } from '@/api/reference-data';
-
-export const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'contractor'] as const;
 
 // Only the cheap, obvious checks. The API checks every rule and its messages are shown as they are.
 export function employeeFormSchema(reference: ReferenceData) {
