@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ApiError } from '@/api/client';
 import { deleteEmployee } from '@/api/employees';
@@ -60,8 +61,9 @@ export function DeleteEmployeeButton({
       <button
         type="button"
         onClick={() => setIsAsking(true)}
-        className="min-h-[50px] rounded-full border border-white/22 px-[22px] text-danger-on-dark"
+        className="flex min-h-[50px] items-center gap-2 rounded-full border border-white/22 px-[22px] text-danger-on-dark"
       >
+        <Trash2 aria-hidden="true" size={17} />
         Delete
       </button>
       {isAsking && (
