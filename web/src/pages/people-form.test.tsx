@@ -65,6 +65,22 @@ describe('opening the form', () => {
   });
 });
 
+describe('when the lists of the form do not load', () => {
+  it('says so, and "Try again" loads them', async () => {
+    api.answer('/api/reference-data', () => new Response('', { status: 500 }));
+    const user = renderApp('/people?form=add');
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Could not load the form');
+
+    api.answer('/api/reference-data', () => Response.json(referenceData));
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await form('Add employee')).toBeDefined();
+    expect(api.requestsTo('/api/reference-data')).toHaveLength(2);
+  });
+});
+
 describe('an employee who is gone', () => {
   it('says the employee no longer exists in place of the edit form, and goes back to people', async () => {
     api.answer(`/api/employees/${ASHA}`, () =>
