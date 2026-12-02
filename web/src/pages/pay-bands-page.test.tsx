@@ -551,3 +551,14 @@ describe('layout and access', () => {
     expect(address()).toHaveTextContent('/people');
   });
 });
+
+describe('legend', () => {
+  it('explains the band, the median line and the outlier pill above the matrix', async () => {
+    renderApp('/pay-bands');
+
+    const grid = await matrix();
+
+    expect(grid.getByText('Middle 50% of pay · line is median')).toBeInTheDocument();
+    expect(grid.getByText('outliers in tile')).toBeInTheDocument();
+  });
+});
