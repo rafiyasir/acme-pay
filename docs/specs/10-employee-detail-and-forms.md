@@ -1,0 +1,163 @@
+# Spec 10: Employee detail card and forms
+
+- Status: approved
+- Branch: feat/10-employee-detail-and-forms
+
+## Goal
+The HR manager can open an employee from the People list and see their take-home pay and position against peers, add a new employee, edit one, and delete one after a confirmation, with clear feedback for every outcome.
+
+## Depends on
+Spec 05 (`PATCH`, `DELETE`), spec 06 (`GET /api/employees/:id`), spec 02 (`POST /api/employees`), spec 04 (`GET /api/reference-data`), spec 09 (People screen, `Avatar`, `DeltaPill`, query client, `ErrorBanner`, `Skeleton`).
+
+## Read first
+- Business rules E1 to E9, S1 to S5, D1 to D5, P3, P4, P6, DP1, DP2 (loaded automatically)
+- ADR-010; `docs/design/design-system.md` and `docs/design/README.md`
+- Mockups: `people.html` (the detail card), `people-mobile.html` (bottom sheet), `employee-form.html`, `employee-form-mobile.html`, `states.html` sections 04 to 09
+- Specs 02, 05 and 06, section "API contract" and "Decisions"; spec 04, `GET /api/reference-data`
+- `web/src/api/employees.ts`, `components/employee-table.tsx`, `employee-list.tsx`, `employee-results.tsx`, `avatar.tsx`, `delta-pill.tsx`, `error-banner.tsx`, `lib/people-params.ts`, `use-people-params.ts`, `format.ts`, `query-options.ts`, `pages/people-page.tsx`, `test/fake-api.ts`, `test/render-app.tsx`
+
+## Scope
+In:
+- Row click (and keyboard) opens the detail card; the add button opens the empty form
+- `DetailCard` (`CornerNotchCard`): avatar, name, title and country, delta and `BandBar` against peers, gross, deduction, net annual, net monthly; Edit, Delete, Close; ↗ opens the edit form
+- Detail layout: beside the table on desktop, under it from 640 to 1024px, bottom sheet below 640px
+- `EmployeeForm` for add and edit (shared): fields E1 to E7, `SegmentedChoice` for employment type, `MoneyInput` with locked currency, read-only Department, inline errors from the API, "Saving" state, preview of the result
+- Country change asks for a new salary (S5)
+- `ConfirmDialog` for delete; `Toast` (success, failure with Retry)
+- "This employee no longer exists" state; loading and load error states of the card
+- The selected employee and open form kept in the URL
+- Responsive: form as a card beside the table on desktop, full-height bottom sheet below 640px with a sticky Save bar
+- `api/reference-data.ts`, `api/employees.ts`: `getEmployee`, `createEmployee`, `updateEmployee`, `deleteEmployee`
+
+Out: any API change; bulk actions; undo after delete; salary history; "View" of a saved employee in another tab; the Pay bands screen (spec 11); the command palette; anything under "not in v1" in `docs/design/README.md`.
+
+## API contract
+No change. Uses `GET /api/employees/:id`, `POST /api/employees`, `PATCH /api/employees/:id`, `DELETE /api/employees/:id` and `GET /api/reference-data`.
+
+| URL parameter on `/people` | Values |
+|---|---|
+| `employee` | an employee id: the detail card is open |
+| `form` | `add` or `edit`: the form is open (`edit` needs `employee`) |
+
+These sit next to the spec 09 parameters. Opening or closing a card keeps search, filters, sort and page. A bad `employee` value shows the "no longer exists" state; a bad `form` value is ignored.
+
+## Rules
+- E1 to E7, S1 to S5 are checked by the API; the form checks only what is cheap and obvious (required, number), and shows every message the API returns, by field name. No rule is copied into the web app.
+- E4, S2: the department and currency follow the selected job title and country, from `GET /api/reference-data`. They are never sent.
+- S5: changing the country empties the salary field and requires a new amount in the new currency. Returning to the original country restores the original salary.
+- E9: delete only after a confirmation that names the employee. Hard delete, no undo.
+- D1 to D5, P3, P4: the web app computes no net salary and no position. The card shows `netSalary`, `netMonthlySalary`, `deduction`, `groupMedian`, `vsMedianPercent` and `payPosition` from the API.
+- D3: a `null` deduction shows "No deduction rule" and no amount.
+- DP1, DP2: amounts show the currency code, INR with Indian grouping.
+- After a save, the card and the list show the saved values: the card reads the employee again (spec 06, decision 3) and the list is refetched.
+- A failed save keeps what the user typed. Failed requests are not retried automatically; the toast "Retry" and "Try again" are the only retries.
+
+## Test cases (red list)
+Formatting (unit)
+- [ ] the deduction line reads `TDS (10%)` with `− 1,84,000`, and `Withholding (12%)` for the United States
+- [ ] a `null` deduction reads `No deduction rule` with no amount (D3)
+- [ ] the "above" word under the delta reads `above median`, `below median`, or `at median`
+
+Detail card
+- [ ] choosing a row opens the card and puts `employee` in the URL, keeping search, filters, sort and page
+- [ ] the card requests `GET /api/employees/:id` and shows name, initials, job title, country, gross, deduction, net annual and net monthly, each with its currency code
+- [ ] the card shows the delta and the median, from the API, not recomputed
+- [ ] the card shows "Against N peers in the same role and country" with `groupHeadcount`
+- [ ] a group with 5 or more people draws min, median and max under the band bar (P6)
+- [ ] a group with fewer than 5 people shows "Too few people for a range" instead of the min to max bar, and keeps the median and delta (P6, spec 06 decision 5)
+- [ ] a group of one shows `At median` and no bar
+- [ ] skeleton shows while the card loads
+- [ ] a failed card shows `ErrorBanner` "Could not load this employee" with "Try again" that requests it again
+- [ ] a 404 shows "This employee no longer exists" with "Back to people", refreshes the list, and closes the card
+- [ ] Close removes `employee` from the URL and returns the focus to the row
+- [ ] opening a URL with `employee` shows the card
+- [ ] Escape closes the card on mobile, and Back in the browser closes it
+- [ ] below 640px the card is a bottom sheet with the employee's name as its label
+
+Form: fields
+- [ ] Add opens an empty "Add employee" form with `form=add` in the URL; the fields follow E1 to E7 and the labels have `*` for required
+- [ ] Edit opens "Edit employee" prefilled, with the employee code, and `form=edit` and `employee` in the URL
+- [ ] the ↗ button on the card opens the edit form
+- [ ] job title and country options come from `GET /api/reference-data`; countries show their names
+- [ ] Department is read-only and follows the selected job title (E4)
+- [ ] the salary field shows the locked currency of the selected country and Indian grouping for INR (S2, DP1)
+- [ ] employment type is a radio group of three pills, with the current one selected
+- [ ] the salary field accepts digits and separators and sends a whole number (S3)
+
+Form: country change (S5)
+- [ ] changing the country empties the salary, shows the new currency, and the helper reads "Country changed from India. Enter the salary in USD; amounts are never converted."
+- [ ] saving a changed country with no salary is blocked, with the message on the salary field
+- [ ] choosing the original country again restores the original salary
+- [ ] saving a changed country sends `country` and `salary` together
+
+Form: save
+- [ ] saving an edit sends only the fields that changed, with `PATCH`
+- [ ] saving with nothing changed closes the form without a request
+- [ ] saving an add sends all fields with `POST` and never `department`, `currency`, `id` or `code`
+- [ ] the button reads "Saving" and is disabled while the request is in flight, and the form cannot be sent twice
+- [ ] after a successful add, the form closes, the list is refetched, a toast reads "Asha Rao added" with "View", and "View" opens the card
+- [ ] after a successful edit, the card shows the new values (it asks for the employee again) and a toast reads "Asha Rao saved"
+- [ ] a 400 shows each message under its field, with `aria-invalid` and `aria-describedby`, and the focus goes to the first field in error
+- [ ] a 409 on email shows "This email already belongs to another employee." under the email field
+- [ ] a network failure shows the failure toast "Could not save. Your changes are kept." with Retry, and the form stays filled
+- [ ] a 404 on edit shows "This employee no longer exists" in place of the form
+- [ ] Cancel and Close ask nothing and discard the form, except when a field changed: then they ask to discard
+
+Delete
+- [ ] Delete opens a dialog "Delete Asha Rao?" with the text "This removes the employee and their salary record from acme-pay. It cannot be undone." and the focus on Cancel
+- [ ] Cancel and Escape close the dialog and delete nothing
+- [ ] "Delete employee" sends `DELETE`, closes the dialog and the card, refetches the list and shows a toast "Asha Rao deleted"
+- [ ] the button is disabled while the request is in flight
+- [ ] a failed delete keeps the dialog open and shows the failure toast with Retry
+- [ ] a 404 on delete shows "This employee no longer exists" and refreshes the list
+
+Mobile
+- [ ] below 640px the form is a full-height sheet with a sticky Save bar, and the Save and Cancel buttons stay visible while the fields scroll
+- [ ] below 640px, employment type and hire date are reachable by scrolling the form
+
+Accessibility
+- [ ] every input has a label; the form has an accessible name; Escape closes it; the focus returns to the add button or the row that opened it
+- [ ] the delete dialog is an `alertdialog` with its title and text as its name and description
+
+## Implementation notes
+- `api/employees.ts`: `getEmployee`, `createEmployee`, `updateEmployee`, `deleteEmployee`; `api/reference-data.ts`. Zod schemas for only the fields the screen reads. One helper turns an error response `{ error: { code, details } }` into field messages; no try/catch in components, the mutation's `onError` handles it.
+- TanStack Query: `useEmployee(id)` with a key by id; mutations invalidate the list, the filter options and the headcount bar; an edit also invalidates the employee. Reference data is cached with `staleTime: Infinity`.
+- shadcn components added now (ADR-010): `dialog` (confirm), `sheet` (bottom), `select`, `sonner`. Packages: `react-hook-form`, `@hookform/resolvers`, `sonner`. New component files: `detail-card`, `corner-notch-card` (notch CSS in `notch.css`), `band-bar`, `employee-form`, `money-input`, `segmented-choice`, `form-field`, `confirm-dialog`. Keep `form-field` plain until a second form needs more.
+- `lib/use-people-params.ts` reads `employee` and `form` next to the spec 09 parameters; changes to them do not go back to page 1 and are kept by Export (which ignores them).
+- The card and the form share one slot beside the table. Opening the form replaces the card; Cancel returns to the card (edit) or to the list (add).
+- Salary field: a plain text input with `inputmode="numeric"`, formatted on blur with `format.ts`, parsed to a whole number on submit.
+- The form has no preview (decision 7); `docs/design/README.md` records it under "Change to the mockups".
+- Add button and row click wire into the existing table and list; no screen changes behaviour until it is used.
+- Tests: Testing Library with the fake API of spec 09; add `getEmployee`, `referenceData` and mutation fakes to `test/fake-api.ts`.
+
+## Manual test
+1. `pnpm dev` on the seeded `dev` branch, open `/people`. Click a row: the card opens beside the table, matching `people.html`, and `?employee=` is in the URL. Reload: the card is still open.
+2. Compare one India employee with Swagger: gross, TDS 10%, net annual, net monthly, median and delta match.
+3. Open a US employee (Withholding 12%) and a GB employee ("No deduction rule").
+4. Find a group with fewer than 5 people (filter to one title and country, or add three employees of a rare mix): the card shows "Too few people for a range".
+5. Add employee: empty form; submit empty: messages under the fields. Enter a duplicate email: the 409 message under email. Enter a salary of `0`: the salary message. Fix and save: toast "added", the list shows the new employee after searching their code.
+6. Edit: change the job title, and the department follows. Save: the card and the list update.
+7. Edit, change the country to US: the salary empties, the helper explains S5. Save without a salary: blocked. Enter an amount: saved in USD.
+8. Delete: the dialog names the employee. Cancel: nothing changes. Confirm: toast, the card closes, the headcount drops by one.
+9. Open an employee in two tabs, delete in one, then save or open in the other: "This employee no longer exists".
+10. Stop the API and save: the failure toast with Retry, the form still filled. Start it and Retry: saved.
+11. At 390px and 800px: the card is a bottom sheet (390) or sits under the table (800); the form's Save bar stays visible; no horizontal page scroll; everything usable by keyboard and touch.
+12. After the merge: repeat steps 1, 5 and 8 on the Vercel URL, using an employee you added.
+
+## Definition of done
+- [ ] Tests green, lint clean, CI green
+- [ ] Manual test passed, including on the deployed URL
+- [ ] Docs updated (README, architecture, ai-workflow; `docs/design/README.md` for the decisions below)
+
+## Decisions
+1. The card and form use the `employee` and `form` URL parameters, so reload, Back and shared links work (ADR-010).
+2. The min to max bar of the card needs a group of 5 or more (the same threshold as P6). Below that the card shows "Too few people for a range" and keeps the median and delta, as spec 06 decision 5 suggested. No API change.
+3. The ↗ button on the card opens the edit form, as in `docs/design/README.md`.
+4. The form does not copy rules from the API. It shows the API's messages per field, so a rule changed in the API is correct in the form at once.
+5. Department is read-only (E4), as the design README already states.
+6. Toast "View" on a saved add opens that employee's card. On an edit saved, the card is already open, so the toast has no View.
+7. No "Preview after saving" in the form (v1). The API has no preview endpoint and the web app computes no net salary or position. The card shows the result after saving. Recorded in `docs/design/README.md`.
+8. The salary cap (S4) is not shown as a hint. The form shows the API's message after saving. No API change.
+9. Cancel or Close on a changed form asks "Discard changes?" with `ConfirmDialog`. An unchanged form closes at once.
+10. The card stays as designed: no email, code, hire date or employment type. They are in the edit form.
+11. On mobile, after saving an edit the form sheet closes and the card sheet shows the new values.

@@ -17,7 +17,7 @@ Backend first: specs 00 to 07b finish the API (deployed, with Swagger), then 08 
 | 07b | CSV export of the filtered employee list (streamed, same filters as spec 04) | api | done |
 | 08 | Frontend shell, design tokens, health check page, Vercel deploy | web | done |
 | 09 | People screen | web | done |
-| 10 | Employee detail card and forms | web | todo |
+| 10 | Employee detail card and forms | web | approved |
 | 11 | Pay bands screen | web | todo |
 | 12 | Polish and README | docs | todo |
 
