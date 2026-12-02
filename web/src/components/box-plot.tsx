@@ -9,7 +9,13 @@ const AXIS = [0, 0.25, 0.5, 0.75, 1];
 
 // Box plot of a group of 5 or more (P2): the middle 50% as a box, the median as a tick, the
 // whiskers, and each outlier as a dot. The values come from the API; this only places them.
-export function BoxPlot({ group }: { group: PayGroupDetail }) {
+export function BoxPlot({
+  group,
+  boxClass = 'bg-lime',
+}: {
+  group: PayGroupDetail;
+  boxClass?: string;
+}) {
   const { p25, p75, whiskerLow, whiskerHigh, median } = group;
   if (!p25 || !p75 || !whiskerLow || !whiskerHigh) {
     return null;
@@ -41,7 +47,7 @@ export function BoxPlot({ group }: { group: PayGroupDetail }) {
         />
         <div
           data-testid="plot-box"
-          className="absolute top-2.5 h-5 rounded-full bg-lime"
+          className={`absolute top-2.5 h-5 rounded-full ${boxClass}`}
           style={{ left: `${boxStart}%`, width: `${place(p75.amount) - boxStart}%` }}
         />
         <div

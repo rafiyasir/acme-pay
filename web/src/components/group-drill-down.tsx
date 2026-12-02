@@ -5,6 +5,7 @@ import { isGone as isGoneError } from '@/api/client';
 import type { PayGroupDetail } from '@/api/pay-bands';
 import { formatAmount, formatPeople, groupDigits, type Amount } from '@/lib/format';
 import { COUNTRY_NAMES } from '@/lib/options';
+import { useReferenceData } from '@/lib/use-reference-data';
 import type { GroupKey } from '@/lib/pay-groups';
 import { BoxPlot } from './box-plot';
 import { CornerNotchCard } from './corner-notch-card';
@@ -26,7 +27,7 @@ export function GroupDrillDown({ group, query, plain }: GroupDrillDownProps) {
   if (plain) {
     return (
       <section aria-label={title} className="flex flex-col gap-4">
-        <h2 className="pr-14 text-[21px] font-normal">{title}</h2>
+        <h2 className="pr-14 text-[21px] font-normal">{group.jobTitle}</h2>
         <DrillDownBody query={query} sheetLink={`/people?${peopleLink}`} />
       </section>
     );
@@ -107,9 +108,22 @@ function DrillDownSkeleton() {
   );
 }
 
+function LegendItem({ swatch, name }: { swatch: string; name: string }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <span aria-hidden="true" className={`size-2.5 rounded-full ${swatch}`} />
+      {name}
+    </span>
+  );
+}
+
 // The same group on a phone: the median large, four figures in two rows, the plot and one button.
 function SheetDrillDown({ group, link }: { group: PayGroupDetail; link: string }) {
   const { median, p25, p75 } = group;
+  const reference = useReferenceData();
+  const department = reference.data?.jobTitles.find(
+    (role) => role.name === group.jobTitle,
+  )?.department;
   const figures: [string, Amount][] = [
     ['Minimum', group.min],
     ['Maximum', group.max],
@@ -121,30 +135,34 @@ function SheetDrillDown({ group, link }: { group: PayGroupDetail; link: string }
   return (
     <>
       <p className="-mt-2 text-[13.5px] text-on-dark-muted">
-        {formatPeople(group.headcount)} · gross annual, {median.currency}
+        {[department, COUNTRY_NAMES[group.country], median.currency, formatPeople(group.headcount)]
+          .filter(Boolean)
+          .join(' · ')}
       </p>
-      <div data-testid="group-median" className="flex flex-col gap-0.5">
-        <span className="text-[48px] leading-none font-light tracking-[-0.03em] text-lime">
+      <div data-testid="group-median" className="flex items-baseline gap-2">
+        <span className="text-[48px] leading-none font-light tracking-[-0.03em]">
           {groupDigits(median.amount, median.currency)}
-          <span className="ml-2 text-[15px] tracking-normal text-on-dark-muted">
-            {median.currency}
-          </span>
         </span>
-        <span className="text-on-dark-muted">median</span>
+        <span className="text-[13.5px] text-on-dark-muted">{median.currency} median</span>
       </div>
-      <dl data-testid="group-figures" className="m-0 grid grid-cols-2 gap-x-4 gap-y-3">
+      <dl data-testid="group-figures" className="m-0 grid grid-cols-2 gap-2.5">
         {figures.map(([name, amount]) => (
-          <div key={name} className="flex flex-col-reverse gap-0.5">
-            <dt className="text-[12.5px] text-on-dark-muted">{name}</dt>
-            <dd className="m-0 text-[17px] font-light">{formatAmount(amount)}</dd>
+          <div key={name} className="flex flex-col gap-1 rounded-[18px] bg-white/8 px-4 py-3">
+            <dt className="text-[11.5px] tracking-[0.06em] text-on-dark-muted uppercase">{name}</dt>
+            <dd className="m-0 text-[17px]">{formatAmount(amount)}</dd>
           </div>
         ))}
       </dl>
       {p25 && p75 ? (
         <>
-          <BoxPlot group={group} />
-          <p data-testid="plot-legend" className="text-[12.5px] text-on-dark-muted">
-            Median · middle 50% · whiskers · outliers as dots
+          <BoxPlot group={group} boxClass="bg-mint" />
+          <p
+            data-testid="plot-legend"
+            className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-on-dark-muted"
+          >
+            <LegendItem swatch="bg-amber-soft" name="Above" />
+            <LegendItem swatch="bg-sky" name="Below" />
+            <LegendItem swatch="bg-mint" name="Middle 50%" />
           </p>
         </>
       ) : (

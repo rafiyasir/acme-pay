@@ -62,8 +62,11 @@ describe('the sheet of a group on a phone', () => {
 
     const dialog = await sheet();
 
-    expect(await dialog.findByTestId('group-median')).toHaveTextContent('17,00,000');
+    expect(await dialog.findByTestId('group-median')).toHaveTextContent('17,00,000INR median');
+    expect(dialog.getByRole('heading', { name: 'Software Engineer' })).toBeInTheDocument();
     const figures = within(dialog.getByTestId('group-figures'));
+    // Small capitals above each figure, as drawn.
+    expect(figures.getAllByRole('term')[0]).toHaveClass('uppercase');
     expect(figures.getAllByRole('term').map((term) => term.textContent)).toEqual([
       'Minimum',
       'Maximum',
@@ -77,8 +80,10 @@ describe('the sheet of a group on a phone', () => {
 
     const dialog = await sheet();
 
-    expect(await dialog.findByTestId('plot-legend')).toHaveTextContent('middle 50%');
-    expect(dialog.getByTestId('plot-legend')).toHaveTextContent('outliers');
+    const legend = await dialog.findByTestId('plot-legend');
+    for (const word of ['Above', 'Below', 'Middle 50%']) {
+      expect(legend).toHaveTextContent(word);
+    }
   });
 
   it('has one lime link that shows the people, and no other ↗', async () => {

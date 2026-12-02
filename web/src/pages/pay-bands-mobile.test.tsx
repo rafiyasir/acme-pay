@@ -140,7 +140,7 @@ describe('the sheet of a role', () => {
     await user.click(await row(/^Software Engineer in India/));
 
     const dialog = within(await sheet());
-    expect(await dialog.findByText('1,240 people · gross annual, INR')).toBeInTheDocument();
+    expect(await dialog.findByText('Engineering · India · INR · 1,240 people')).toBeInTheDocument();
     expect(dialog.getByRole('heading', { name: 'Outliers' })).toBeInTheDocument();
     expect(address()).toHaveTextContent('/pay-bands?country=IN&jobTitle=Software+Engineer');
     expect(api.requestsTo('/api/pay-bands/group')).toEqual([
