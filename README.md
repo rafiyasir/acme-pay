@@ -60,6 +60,8 @@ pnpm dev
 
 If the table already has rows, `pnpm seed:reset` stops without changing them (see below).
 
+`pnpm install` may print "Ignored build scripts: @scarf/scarf, esbuild". That is harmless: do not run `pnpm approve-builds`, everything works without it (checked on a clean clone: lint, 580 tests and the build pass).
+
 | Command | What it does |
 |---|---|
 | `pnpm dev` | API and web app with reload. The API reads `api/.env.development`, the web app `web/.env.development` and runs on port 5173 |
