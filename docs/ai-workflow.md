@@ -164,3 +164,15 @@ reduced to 5, outliers promoted to must-have, backend-first build order).
 - A spec change during the build: the sheet reuses the ↗ links of the cards instead of getting a second pair of "View people" buttons.
 - jsdom applies no styles, so the layout, the notch masks and the plot were not seen. The manual test of the spec, in a browser at 390px, 800px and desktop, is what checks them.
 - After the first look the user asked for polish. The intro text said "column" and "tile", which a phone does not have, so it was reworded. An attempt to give the drill-down the same height as the outliers card left a gap inside it and was reverted at the user's request. The outliers card then got a cap of five rows, a dot matching the box plot and the gap to the median, test first, and was checked in headless Chrome against a mock API at desktop width. Dot colours on the white card are pale and were not tuned.
+
+## Spec 12 notes
+
+- The spec grew from a mobile layout fix into mobile UI and performance through the conversation: the user pasted a redesign brief from another AI chat, asked for the mobile screens to be drawn on a canvas before any code, and added the logo link, favicon, slow first load and the cache. I sorted the brief against earlier design decisions and kept only the parts that did not undo them. The spec carries the committed PNGs of the design instead of a canvas link, after the user spotted an artifact link in it.
+- The notch X took three tries. A grey ring appeared round the lime X because the dimmed page showed through the cut-out; I tried a plain button, and the user rejected it with "this is not notch now. it is simple button". They then chose the original notch with 2px of space on the right, which is what was built.
+- My first "waking up the server" card was rejected: the end user should not read about servers. It became one quiet line after 3 seconds.
+- Fast mode, with one red and one green commit per group of cases (API headers, cache and loading, logo, card and sheets, phone People, phone Pay bands, favicon) and not per case. The spec has 52 cases.
+- Tests that passed at once: the "never cached" API cases (nothing cached them yet), and the mobile sheet's single Close button. The error handler also had to remove the header, found when the 400 of `/api/pay-bands?unknown=1` carried `max-age`.
+- I dropped `keepPreviousData` for the drill-down against the spec text, because it would show one group's numbers under another group's title; the spec was amended (decision 11).
+- Larger shell commands with heredocs failed to parse again, so files were written with the file tools. Python edits wrote files that Prettier rejected until they were reformatted, so lint was run before each commit.
+- The favicon PNGs and the ICO were generated once with headless Chrome and a throwaway Python script that is not in the repo; only the results are committed.
+- No layout was checked in a browser by me: jsdom has no styles, so the notch masks, the scrolling pill row fade, the sheet heights and the plot axis were not seen. The manual test of the spec, at 390px, 800px and desktop, and on the deployed URL, is still to be done.

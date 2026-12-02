@@ -55,3 +55,7 @@ The statistics and the sort run once, for the first batch. Each batch of 1,000 r
 
 ## Frontend
 - Server-side pagination and filters, debounced search, query caching.
+
+## Web cache (spec 12)
+
+TanStack Query keeps answers 30 seconds (pay bands and groups 5 minutes, filter options 1 minute) and in memory 10 minutes. The next screen, the next page and the group under the pointer are asked for ahead of time. Opening the app sends one `/api/health` request to wake the API and Neon. A request still pending after 3 seconds shows one quiet line.
