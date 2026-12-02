@@ -276,6 +276,50 @@ describe('when saving fails', () => {
     expect(api.writes()).toHaveLength(2);
   });
 
+  it('offers Retry in a toast when the server answers with an error and no field to blame', async () => {
+    api.answer('POST /api/employees', () =>
+      Response.json(
+        { error: { code: 'INTERNAL_ERROR', message: 'Something broke', details: [] } },
+        { status: 500 },
+      ),
+    );
+    const user = renderApp('/people?form=add');
+    const fields = await form('Add employee');
+    await fillNewEmployee(user, fields);
+
+    await user.click(fields.getByRole('button', { name: 'Save employee' }));
+
+    const toast = await screen.findByRole('alert', { name: 'Notification' });
+    expect(toast).toHaveTextContent('Could not save');
+    expect(toast).toHaveTextContent('Your changes are kept. Try again in a moment.');
+    expect(fields.getByLabelText('Full name *')).toHaveValue('Meera Nair');
+    expect(fields.getByRole('button', { name: 'Save employee' })).toBeEnabled();
+  });
+
+  it('offers Retry in a toast when the API blames a field the form does not have', async () => {
+    api.answer(PATCH_ASHA, () =>
+      Response.json(
+        {
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid',
+            details: [{ field: 'body', message: 'Nothing to update' }],
+          },
+        },
+        { status: 400 },
+      ),
+    );
+    const user = renderApp(`/people?employee=${ASHA}&form=edit`);
+    const fields = await form('Edit employee');
+    await user.type(fields.getByLabelText('Full name *'), ' Jr');
+
+    await user.click(fields.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByRole('alert', { name: 'Notification' })).toHaveTextContent(
+      'Could not save',
+    );
+  });
+
   it('says the employee no longer exists in place of the form when the edit finds nobody', async () => {
     api.answer(PATCH_ASHA, () =>
       Response.json(
