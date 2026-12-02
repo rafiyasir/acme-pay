@@ -80,7 +80,7 @@ describe('the form on a narrow screen', () => {
 
     const sheet = await screen.findByRole('dialog', { name: 'Add employee' });
     for (const label of ['Hire date *', 'Gross annual salary *', 'Full name *']) {
-      expect(within(sheet).getByLabelText(label)).toBeInTheDocument();
+      expect(await within(sheet).findByLabelText(label)).toBeInTheDocument();
     }
     expect(
       within(sheet).getByRole('radiogroup', { name: 'Employment type *' }),

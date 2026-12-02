@@ -1,10 +1,11 @@
 import { Plus } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { DetailCard } from '@/components/detail-card';
 import { EmployeeResults } from '@/components/employee-results';
 import { ExportLink } from '@/components/export-link';
 import { FormSkeleton } from '@/components/form-skeleton';
 import { HeadcountBar } from '@/components/headcount-bar';
+import { LoadErrorBoundary } from '@/components/load-error-boundary';
 import { NotchedPanel } from '@/components/notched-panel';
 import { PageTitle } from '@/components/page-title';
 import { PeopleFilters } from '@/components/people-filters';
@@ -14,14 +15,19 @@ import { useIsMobile } from '@/lib/use-is-mobile';
 import { usePeopleParams } from '@/lib/use-people-params';
 
 // The form, its validation and its fields are only needed once someone adds or edits.
-const EmployeeForm = lazy(() =>
-  import('@/components/employee-form').then((module) => ({ default: module.EmployeeForm })),
-);
+function loadEmployeeForm() {
+  return lazy(() =>
+    import('@/components/employee-form').then((module) => ({ default: module.EmployeeForm })),
+  );
+}
 
 export function PeoplePage() {
   const [params, change] = usePeopleParams();
   const panel = usePanel();
   const isMobile = useIsMobile();
+  // A failed load stays failed for the same lazy component, so Try again makes a new one.
+  const [formAttempt, setFormAttempt] = useState(0);
+  const EmployeeForm = useMemo(loadEmployeeForm, [formAttempt]);
   // A toast outlives the form, so "View" must read the address as it is when pressed.
   const latestPanel = useRef(panel);
   useEffect(() => {
@@ -69,23 +75,29 @@ export function PeoplePage() {
         </div>
         {panel.form && (
           <div className="empty:hidden lg:w-[460px] lg:shrink-0">
-            {/* A phone gets a sheet, which has its own loading state once it is there. */}
-            <Suspense
-              fallback={
-                isMobile ? null : (
-                  <div className="rounded-card bg-ink p-6 text-on-dark">
-                    <FormSkeleton />
-                  </div>
-                )
-              }
+            <LoadErrorBoundary
+              key={formAttempt}
+              title="Could not load the form"
+              onRetry={() => setFormAttempt(formAttempt + 1)}
             >
-              <EmployeeForm
-                key={`${panel.form}-${panel.employee}`}
-                employeeId={panel.form === 'edit' ? panel.employee : null}
-                onClose={panel.closeForm}
-                onView={(id) => latestPanel.current.openCard(id)}
-              />
-            </Suspense>
+              {/* A phone gets a sheet, which has its own loading state once it is there. */}
+              <Suspense
+                fallback={
+                  isMobile ? null : (
+                    <div className="rounded-card bg-ink p-6 text-on-dark">
+                      <FormSkeleton />
+                    </div>
+                  )
+                }
+              >
+                <EmployeeForm
+                  key={`${panel.form}-${panel.employee}`}
+                  employeeId={panel.form === 'edit' ? panel.employee : null}
+                  onClose={panel.closeForm}
+                  onView={(id) => latestPanel.current.openCard(id)}
+                />
+              </Suspense>
+            </LoadErrorBoundary>
           </div>
         )}
         {!panel.form && panel.employee && (
