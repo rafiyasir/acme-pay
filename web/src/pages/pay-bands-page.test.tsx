@@ -562,3 +562,62 @@ describe('legend', () => {
     expect(grid.getByText('outliers in tile')).toBeInTheDocument();
   });
 });
+
+describe('outlier rows', () => {
+  const card = async () => within(await screen.findByRole('complementary', { name: 'Outliers' }));
+
+  // More outliers than the card shows, each a little higher than the one before.
+  const many = Array.from({ length: 7 }, (_, index) => ({
+    id: `22222222-0000-4000-8000-00000000000${index}`,
+    code: `EMP-0010${index}`,
+    fullName: `Outlier ${index + 1}`,
+    salary: { amount: 3_000_000 - index * 10_000, currency: 'INR' },
+    vsMedianPercent: 70,
+    payPosition: 'above',
+  }));
+
+  it('shows the first five of a longer list and a link to see them all in People', async () => {
+    answerGroup(api, many);
+    renderApp('/pay-bands');
+
+    const list = await card();
+
+    expect(await list.findAllByRole('listitem')).toHaveLength(5);
+    expect(list.getByText('7')).toBeInTheDocument();
+    expect(list.getByRole('link', { name: 'See all 7 in People' })).toHaveAttribute(
+      'href',
+      '/people?country=IN&jobTitle=Software+Engineer&outliersOnly=true',
+    );
+  });
+
+  it('shows no "See all" link when the list fits', async () => {
+    answerGroup(api);
+    renderApp('/pay-bands');
+
+    const list = await card();
+    await list.findAllByRole('listitem');
+
+    expect(list.queryByRole('link', { name: /^See all/ })).not.toBeInTheDocument();
+  });
+
+  it('marks each row with the dot colour of the plot, above or below', async () => {
+    answerGroup(api);
+    renderApp('/pay-bands');
+
+    const rows = await (await card()).findAllByRole('listitem');
+
+    expect(within(rows[0]!).getByTestId('outlier-dot')).toHaveAttribute('data-position', 'above');
+    expect(within(rows[1]!).getByTestId('outlier-dot')).toHaveAttribute('data-position', 'below');
+  });
+
+  it('says how far above or below the median each salary is', async () => {
+    answerGroup(api);
+    renderApp('/pay-bands');
+
+    const [first, second] = await (await card()).findAllByRole('listitem');
+
+    // The group's median is INR 17,00,000.
+    expect(within(first!).getByText('INR 13,60,000 above median')).toBeInTheDocument();
+    expect(within(second!).getByText('INR 8,00,000 below median')).toBeInTheDocument();
+  });
+});
