@@ -66,11 +66,11 @@ describe('opening the detail card', () => {
     expect(details.getByText(/median INR 17,00,000/)).toBeInTheDocument();
   });
 
-  it('says how many people the employee is compared with', async () => {
+  it('says how many people are in the same role and country, the employee included', async () => {
     renderApp(`/people?employee=${ASHA}`);
 
     expect(
-      await within(await card()).findByText('Against 1,240 peers in the same role and country'),
+      await within(await card()).findByText('Among 1,240 people in the same role and country'),
     ).toBeInTheDocument();
   });
 

@@ -110,6 +110,22 @@ describe('saving an edit', () => {
   });
 });
 
+describe('the browser history around a save', () => {
+  it('does not bring the edit form back when the browser goes back after saving', async () => {
+    api.answer(PATCH_ASHA, () => Response.json(employeeDetail({ fullName: 'Asha Iyer' })));
+    const user = renderApp(`/people?employee=${ASHA}`);
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    const fields = await form('Edit employee');
+    await user.type(fields.getByLabelText('Full name *'), 'x');
+    await user.click(fields.getByRole('button', { name: 'Save changes' }));
+    await screen.findByRole('status', { name: 'Notification' });
+
+    await user.click(screen.getByRole('button', { name: 'Browser back' }));
+
+    expect(address()).not.toHaveTextContent('form=');
+  });
+});
+
 describe('saving a new employee', () => {
   it('sends every field with POST, never the department, currency, id or code', async () => {
     api.answer('POST /api/employees', () => created());
@@ -156,6 +172,24 @@ describe('saving a new employee', () => {
 
     await user.click(within(toast).getByRole('button', { name: 'View' }));
 
+    expect(address()).toHaveTextContent('employee=new-id');
+  });
+});
+
+describe('the View button of the added toast', () => {
+  it('opens the new employee and keeps the search typed since the toast appeared', async () => {
+    api.answer('POST /api/employees', () => created());
+    const user = renderApp('/people?form=add');
+    const fields = await form('Add employee');
+    await fillNewEmployee(user, fields);
+    await user.click(fields.getByRole('button', { name: 'Save employee' }));
+    const toast = await screen.findByRole('status', { name: 'Notification' });
+    await user.type(screen.getByRole('searchbox', { name: 'Search employees' }), 'zz');
+    await waitFor(() => expect(address()).toHaveTextContent('search=zz'));
+
+    await user.click(within(toast).getByRole('button', { name: 'View' }));
+
+    expect(address()).toHaveTextContent('search=zz');
     expect(address()).toHaveTextContent('employee=new-id');
   });
 });
