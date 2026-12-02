@@ -471,3 +471,40 @@ describe('outliers', () => {
     expect(await (await card()).findByTestId('outliers-skeleton')).toBeInTheDocument();
   });
 });
+
+describe('states', () => {
+  it('shows skeletons while the matrix loads, under the title', async () => {
+    api.answer('/api/pay-bands', () => new Promise<Response>(() => {}));
+
+    renderApp('/pay-bands');
+
+    expect(await screen.findByTestId('matrix-skeleton')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Pay bands', level: 1 })).toBeInTheDocument();
+  });
+
+  it('says the pay bands could not load, and asks again on "Try again"', async () => {
+    api.answer('/api/pay-bands', () => new Response('{}', { status: 500 }));
+    const user = renderApp('/pay-bands');
+
+    expect(await screen.findByText('Could not load pay bands')).toBeInTheDocument();
+    expect(screen.getByText('The server did not respond.')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'By country' })).not.toBeInTheDocument();
+
+    api.answer('/api/pay-bands', () => Response.json(payBands()));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await tile(/^Software Engineer in India/)).toBeInTheDocument();
+    expect(api.requestsTo('/api/pay-bands')).toHaveLength(2);
+  });
+
+  it('says there are no employees yet, with a link to People, and shows no tiles', async () => {
+    api.answer('/api/pay-bands', () => Response.json({ countries: [], groups: [] }));
+
+    renderApp('/pay-bands');
+
+    expect(await screen.findByText('No employees yet')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to People' })).toHaveAttribute('href', '/people');
+    expect(screen.queryByRole('button', { name: /median/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'By country' })).not.toBeInTheDocument();
+  });
+});
