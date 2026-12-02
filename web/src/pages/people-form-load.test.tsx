@@ -3,15 +3,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi } from '../test/fake-api';
 import { renderApp } from '../test/render-app';
 
-// The form is its own file that loads when it is first needed. The first load fails, like a
-// connection that dropped, and later ones work.
+// The form is its own file that loads when it is first needed. Reading it fails the first time,
+// like a connection that dropped, and works after that.
 const counter = vi.hoisted(() => ({ loads: 0 }));
 vi.mock('@/components/employee-form', async (importOriginal) => {
-  counter.loads += 1;
-  if (counter.loads === 1) {
-    throw new Error('Failed to fetch dynamically imported module');
-  }
-  return importOriginal();
+  const real = await importOriginal<typeof import('@/components/employee-form')>();
+  return {
+    get EmployeeForm() {
+      counter.loads += 1;
+      if (counter.loads === 1) {
+        throw new Error('Failed to fetch dynamically imported module');
+      }
+      return real.EmployeeForm;
+    },
+  };
 });
 
 beforeEach(() => {
