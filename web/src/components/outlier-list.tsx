@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { PayGroupDetail } from '@/api/pay-bands';
 import { formatAmount, positionWord, type Amount } from '@/lib/format';
 import type { GroupKey } from '@/lib/pay-groups';
+import { cn } from '@/lib/utils';
 import { Avatar } from './avatar';
 import { CornerNotchCard } from './corner-notch-card';
 import { DeltaPill } from './delta-pill';
@@ -16,11 +17,13 @@ type Outlier = PayGroupDetail['outliers'][number];
 interface OutlierListProps {
   group: GroupKey;
   query: UseQueryResult<PayGroupDetail>;
+  // Inside the phone sheet: a plain block, without the notch and its ↗ (the sheet has its own).
+  plain?: boolean;
 }
 
 // The white card beside the drill-down: who is paid far outside the middle 50% of the group.
 // If the group did not load, the drill-down already says so, so this card stays out of the way.
-export function OutlierList({ group, query }: OutlierListProps) {
+export function OutlierList({ group, query, plain }: OutlierListProps) {
   if (query.isError) {
     return null;
   }
@@ -30,6 +33,23 @@ export function OutlierList({ group, query }: OutlierListProps) {
     jobTitle: group.jobTitle,
     outliersOnly: 'true',
   });
+
+  const content = query.data ? (
+    <Outliers group={query.data} allLink={`/people?${peopleLink}`} plain={plain} />
+  ) : (
+    <OutliersSkeleton />
+  );
+
+  if (plain) {
+    return (
+      <section
+        aria-label="Outliers"
+        className="flex flex-col gap-5 rounded-[22px] bg-surface p-4 text-ink"
+      >
+        {content}
+      </section>
+    );
+  }
 
   return (
     <CornerNotchCard
@@ -45,11 +65,7 @@ export function OutlierList({ group, query }: OutlierListProps) {
         </Link>
       }
     >
-      {query.data ? (
-        <Outliers group={query.data} allLink={`/people?${peopleLink}`} />
-      ) : (
-        <OutliersSkeleton />
-      )}
+      {content}
     </CornerNotchCard>
   );
 }
@@ -64,12 +80,20 @@ function OutliersSkeleton() {
   );
 }
 
-function Outliers({ group, allLink }: { group: PayGroupDetail; allLink: string }) {
+function Outliers({
+  group,
+  allLink,
+  plain,
+}: {
+  group: PayGroupDetail;
+  allLink: string;
+  plain?: boolean;
+}) {
   const { outliers } = group;
 
   return (
     <>
-      <div className="flex items-baseline gap-3 pr-14">
+      <div className={cn('flex items-baseline gap-3', !plain && 'pr-14')}>
         <h3 className="text-[19px] font-normal">Outliers</h3>
         {/* A group of fewer than 5 has no count: 0 would say there are none (P6). */}
         {group.outlierCount !== null && (
@@ -103,14 +127,18 @@ function Outliers({ group, allLink }: { group: PayGroupDetail; allLink: string }
                   </Link>
                   <GapToMedian outlier={outlier} median={group.median} />
                 </div>
-                <span className="text-[13.5px]">{formatAmount(outlier.salary)}</span>
+                <span className="shrink-0 text-[13.5px] whitespace-nowrap">
+                  {formatAmount(outlier.salary)}
+                </span>
                 <DeltaPill position={outlier.payPosition} percent={outlier.vsMedianPercent} />
               </li>
             ))}
           </ul>
           {outliers.length > MAX_SHOWN && (
             <Link to={allLink} className="self-start text-[13.5px] underline">
-              {`See all ${outliers.length} in People`}
+              {plain
+                ? `See all ${outliers.length} outliers in People`
+                : `See all ${outliers.length} in People`}
             </Link>
           )}
         </>
