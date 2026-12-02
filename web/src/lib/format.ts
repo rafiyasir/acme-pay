@@ -13,6 +13,14 @@ export function formatAmount({ amount, currency }: Amount) {
   return `${currency} ${groupDigits(amount, currency)}`;
 }
 
+// For the pay-band tiles only (DP3): lakhs for rupees, thousands for the rest.
+export function formatCompact({ amount, currency }: Amount) {
+  if (currency === 'INR') {
+    return `${(amount / 100_000).toFixed(1)}L`;
+  }
+  return `${Math.round(amount / 1000)}k`;
+}
+
 export type PayPosition = 'above' | 'at' | 'below';
 
 export function formatDelta(position: PayPosition, percent: number) {
