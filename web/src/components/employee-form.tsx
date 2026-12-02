@@ -167,9 +167,9 @@ function FormBody({ title, reference, employee, onClose }: FormBodyProps) {
       await queryClient.invalidateQueries({ queryKey: ['employee', saved.id] });
       onClose();
       if (employee) {
-        showSuccess(`${saved.fullName} saved`);
+        showSuccess(`${saved.fullName} saved`, 'The list and card show the new values.');
       } else {
-        showSuccess(`${saved.fullName} added`, {
+        showSuccess(`${saved.fullName} added`, 'They are now in the list.', {
           label: 'View',
           onClick: () => panel.openCard(saved.id),
         });
@@ -177,7 +177,9 @@ function FormBody({ title, reference, employee, onClose }: FormBodyProps) {
     },
     onError(error, values) {
       if (!(error instanceof ApiError)) {
-        showFailure('Could not save. Your changes are kept.', () => save.mutate(values));
+        showFailure('Could not save', 'Your changes are kept. Check the connection.', () =>
+          save.mutate(values),
+        );
         return;
       }
       if (error.status === 404) {

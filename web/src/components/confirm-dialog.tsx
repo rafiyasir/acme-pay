@@ -37,18 +37,18 @@ export function ConfirmDialog({
             event.preventDefault();
             cancelButton.current?.focus();
           }}
-          className="fixed top-1/2 left-1/2 z-[70] flex w-[min(440px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-2.5 rounded-[26px] bg-surface p-5 shadow-menu"
+          className="fixed top-1/2 left-1/2 z-[70] flex w-[min(440px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-2.5 rounded-[22px] bg-surface p-6 shadow-menu"
         >
-          <DialogPrimitive.Title className="text-xl font-normal">{title}</DialogPrimitive.Title>
-          <DialogPrimitive.Description className="text-[13.5px] leading-normal text-ink-soft">
+          <DialogPrimitive.Title className="text-[22px] font-medium">{title}</DialogPrimitive.Title>
+          <DialogPrimitive.Description className="text-[15.5px] leading-[1.55] text-ink-soft">
             {description}
           </DialogPrimitive.Description>
-          <div className="mt-4 flex justify-end gap-2">
+          <div className="mt-3.5 flex flex-wrap justify-end gap-2">
             <button
               ref={cancelButton}
               type="button"
               onClick={onCancel}
-              className="min-h-[46px] rounded-full border border-pager-line px-5"
+              className="min-h-12 rounded-full border border-pager-line px-[22px] text-[15.5px]"
             >
               {cancelLabel}
             </button>
@@ -57,7 +57,7 @@ export function ConfirmDialog({
               disabled={busy}
               onClick={onConfirm}
               className={cn(
-                'min-h-[46px] rounded-full px-5 font-medium disabled:opacity-75',
+                'min-h-12 rounded-full px-[22px] text-[15.5px] font-medium disabled:opacity-75',
                 destructive ? 'bg-danger text-surface' : 'bg-ink text-surface',
               )}
             >

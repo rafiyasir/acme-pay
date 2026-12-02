@@ -28,7 +28,7 @@ export function DeleteEmployeeButton({
       queryClient.removeQueries({ queryKey: ['employee', employee.id] });
       setIsAsking(false);
       onDeleted();
-      showSuccess(`${employee.fullName} deleted`);
+      showSuccess(`${employee.fullName} deleted`, 'They are removed from the list.');
     },
     onError(error) {
       if (error instanceof ApiError && error.status === 404) {
@@ -38,7 +38,9 @@ export function DeleteEmployeeButton({
         return;
       }
       // The dialog stays, so Retry has something to go back to.
-      showFailure('Could not delete. Nothing was changed.', () => remove.mutate());
+      showFailure('Could not delete', 'Nothing was changed. Check the connection.', () =>
+        remove.mutate(),
+      );
     },
   });
 
