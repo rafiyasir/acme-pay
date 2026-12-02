@@ -1,3 +1,4 @@
+import { CountryFigures } from '@/components/country-figures';
 import { PageTitle } from '@/components/page-title';
 import { PayBandMatrix } from '@/components/pay-band-matrix';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -31,6 +32,7 @@ export function PayBandsPage() {
           its own scale, so compare roles within a country. Pick a tile to see who is behind it.
         </p>
       </div>
+      {bands.data && <CountryFigures countries={bands.data.countries} />}
       <section aria-label="Pay band matrix" className="rounded-panel bg-card p-3 sm:p-4">
         {bands.data && reference.data ? (
           <>
