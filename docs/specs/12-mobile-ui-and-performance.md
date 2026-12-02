@@ -35,7 +35,7 @@ In. Mobile means below 640px. Desktop does not change except where stated.
 - Country figures on mobile: a card with Median (large), Minimum, Maximum, Average, People and Total payroll as tiles.
 - Role rows: a legend row (middle 50%, median) above the rows.
 - Sheet: median large, then a 2×2 grid (minimum, maximum, 25th and 75th percentile); the plot with a legend; one lime "Show N people ↗" button (the only ↗ in the sheet); the outliers as a plain section with five rows and "See all N outliers in People" (outliers only).
-- The plot axis does not start at 0: it runs over the group's own range, with the minimum inside it.
+- The plot axis does not start at 0: it covers the group's own range in four even steps on tidy numbers, with the minimum inside it.
 - Outlier rows (all widths): dot, avatar, name and gap to the median on the left, salary and pill stacked on the right. The salary never wraps and the name truncates first.
 
 **D. Logo link:** the "acme pay" logo is a link to People on every screen and width, with a visible focus ring.
@@ -87,6 +87,8 @@ The health check is `GET /api/health`.
 - Failed requests are still not retried automatically; the "Still loading" line is not a retry, and Try again stays the only retry.
 
 ## Test cases (red list)
+
+The unit tests cannot see styles. The layout lines (notch spacing, no overlap, the scrolling fade) are ticked because their structure is tested, and are confirmed only by the manual test.
 Mobile header and title row
 - [x] below 640px the header has the logo, search, Export and add buttons in one row, and the nav pill is a separate full-width row
 - [x] the circles have accessible names and are at least 44px square
@@ -194,7 +196,7 @@ Browser caching (web)
 3. **The Pay bands and Status headers** are the same compact header with search only; add and Export are People actions.
 4. **The notch stays on the desktop cards and the phone sheets.** The detail card's notch holds an X instead of the pencil, replacing spec 10 decision 15, and the Close button at the bottom goes. On the phone sheets the notch is the same as on desktop. The X is only 2px away from the screen edge, so it does not touch it.
 5. **One ↗ per Pay bands sheet**, on the "Show N people" button. This changes spec 11 decision 9.
-6. **The plot axis does not start at 0**, because a plot from 0 squashes the box of an INR group.
+6. **The plot axis does not start at 0**, because a plot from 0 squashes the box of an INR group. It uses four even steps on tidy numbers, as drawn.
 7. **Outlier rows:** the salary never wraps; the name gives way first.
 8. **Slow load:** the user sees only skeleton rows and, after 3 seconds, one plain line. No mention of servers. A health ping on open starts the API and Neon earlier. An external pinger would keep them awake but needs an account elsewhere, so it is documented in spec 13, not built here.
 9. **Favicon:** option B, a lime circle with an ink "a". It shows on light and dark browser tab bars, where an ink square would disappear on dark. The "a" is drawn as a path, not text, so the SVG needs no font. One source SVG, the rest generated from it.

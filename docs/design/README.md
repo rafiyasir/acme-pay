@@ -82,7 +82,7 @@ The images in `mobile-v2/` are the reference. Below 640px:
 - **Notch on the phone sheets:** the detail sheet and the Pay bands sheet keep the corner notch, with the lime X in it, 2px from the top and right of the screen.
 - **Pay bands list:** the country card has Median large and tiles for minimum, maximum, average, people and total payroll. A legend row (middle 50%, median) is above the roles.
 - **Pay bands sheet:** median large, a 2×2 grid (minimum, maximum, 25th and 75th percentile), the plot with a legend, one lime "Show N people ↗" button (the only ↗), then the outliers as a plain section with five rows and "See all N outliers in People" (outliers only). The bottom Close is gone.
-- **Plot axis:** it does not start at 0, on any width. It runs from just below the group's minimum to just above its maximum.
+- **Plot axis:** it does not start at 0, on any width. It covers the group's minimum to maximum in four even steps on tidy numbers (for example 6, 14, 22, 30, 38 lakh).
 - **Outlier rows (all widths):** dot, avatar, name and gap to the median on the left, salary and pill stacked on the right. The salary never wraps and the name truncates first.
 
 ## Slow loading (spec 12)
