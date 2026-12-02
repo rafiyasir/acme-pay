@@ -125,15 +125,15 @@ Accessibility
 - [x] the delete dialog is an `alertdialog` with its title and text as its name and description
 
 ## Implementation notes
-- `api/employees.ts`: `getEmployee`, `createEmployee`, `updateEmployee`, `deleteEmployee`; `api/reference-data.ts`. Zod schemas for only the fields the screen reads. One helper turns an error response `{ error: { code, details } }` into field messages; no try/catch in components, the mutation's `onError` handles it.
+- `api/client.ts`: `send`, `getJson` and `writeJson`, and `ApiError`, which carries the status and the field messages of an error response `{ error: { code, details } }`. `api/employees.ts`: `fetchEmployee`, `createEmployee`, `updateEmployee`, `deleteEmployee`; `api/reference-data.ts`. Zod schemas for only the fields the screen reads. `fieldMessages` in `lib/employee-form.ts` puts the details in screen order; no try/catch in components, the mutation's `onError` handles it.
 - TanStack Query: `useEmployee(id)` with a key by id; mutations invalidate the list, the filter options and the headcount bar; an edit also invalidates the employee. Reference data is cached with `staleTime: Infinity`.
 - Built with: `sheet` (shadcn, bottom) and the Radix dialog for `confirm-dialog`; the form uses native `select` elements (accessible, and the mockup draws them as plain boxes), so no shadcn `select`. Packages: `react-hook-form`, `@hookform/resolvers`, `sonner` (placement and timing only, the toast markup is ours), `@radix-ui/react-dialog`. New component files: `detail-card`, `corner-notch-card` (notch CSS in `notch.css`), `band-bar`, `employee-form`, `money-input`, `segmented-choice`, `form-field`, `confirm-dialog`, `delete-employee-button`, `no-longer-exists`, `toast`. Keep `form-field` plain until a second form needs more.
-- `lib/use-people-params.ts` reads `employee` and `form` next to the spec 09 parameters; changes to them do not go back to page 1 and are kept by Export (which ignores them).
+- `lib/panel-params.ts` reads `employee` and `form`, and `lib/use-panel.ts` opens and closes them without touching page 1. `lib/use-people-params.ts` keeps them when the list changes. Export and the API requests never send them.
 - The card and the form share one slot beside the table. Opening the form replaces the card; Cancel returns to the card (edit) or to the list (add).
 - Salary field: a plain text input with `inputmode="numeric"`, formatted on blur with `format.ts`, parsed to a whole number on submit.
 - The form has no preview (decision 7); `docs/design/README.md` records it under "Change to the mockups".
 - Add button and row click wire into the existing table and list; no screen changes behaviour until it is used.
-- Tests: Testing Library with the fake API of spec 09; add `getEmployee`, `referenceData` and mutation fakes to `test/fake-api.ts`.
+- Tests: Testing Library with the fake API of spec 09. `test/fake-api.ts` gains `employeeDetail`, `referenceData`, a default answer for any employee id, and `writes()`, which records every POST, PATCH and DELETE with its body.
 
 ## Manual test
 1. `pnpm dev` on the seeded `dev` branch, open `/people`. Click a row: the card opens beside the table, matching `people.html`, and `?employee=` is in the URL. Reload: the card is still open.
