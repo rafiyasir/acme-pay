@@ -109,7 +109,7 @@ function Outliers({
             {outliers.slice(0, MAX_SHOWN).map((outlier) => (
               <li
                 key={outlier.id}
-                className="flex items-center gap-3 border-b border-row-line px-1.5 py-2"
+                className="flex min-w-0 items-center gap-2.5 border-b border-row-line px-1.5 py-2"
               >
                 {/* The colour of this person's dot in the box plot. */}
                 <span
@@ -127,10 +127,12 @@ function Outliers({
                   </Link>
                   <GapToMedian outlier={outlier} median={group.median} />
                 </div>
-                <span className="shrink-0 text-[13.5px] whitespace-nowrap">
-                  {formatAmount(outlier.salary)}
-                </span>
-                <DeltaPill position={outlier.payPosition} percent={outlier.vsMedianPercent} />
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="shrink-0 text-[13.5px] whitespace-nowrap">
+                    {formatAmount(outlier.salary)}
+                  </span>
+                  <DeltaPill position={outlier.payPosition} percent={outlier.vsMedianPercent} />
+                </div>
               </li>
             ))}
           </ul>
