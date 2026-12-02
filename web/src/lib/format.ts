@@ -38,6 +38,10 @@ export function formatCount(count: number) {
   return count.toLocaleString('en-US');
 }
 
+export function formatPeople(count: number) {
+  return `${formatCount(count)} ${count === 1 ? 'person' : 'people'}`;
+}
+
 export interface Deduction {
   name: string;
   percent: number;

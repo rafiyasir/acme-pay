@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  formatAmount,
-  formatCompact,
-  formatDeduction,
-  formatDelta,
-  positionWord,
-} from './format';
+import { formatAmount, formatCompact, formatDeduction, formatDelta, positionWord } from './format';
 
 describe('formatAmount', () => {
   it('writes an INR amount with Indian digit grouping and its code', () => {

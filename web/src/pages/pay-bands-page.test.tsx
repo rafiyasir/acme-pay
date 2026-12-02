@@ -42,7 +42,12 @@ describe('data', () => {
         groups: [
           // The QA row comes after Senior Software Engineer, though India is listed first.
           { ...bands.groups[0], jobTitle: 'QA Engineer', headcount: 50 },
-          { ...bands.groups[0], country: 'US', jobTitle: 'Senior Software Engineer', headcount: 50 },
+          {
+            ...bands.groups[0],
+            country: 'US',
+            jobTitle: 'Senior Software Engineer',
+            headcount: 50,
+          },
         ],
       }),
     );
