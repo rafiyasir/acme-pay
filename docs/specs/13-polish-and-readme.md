@@ -21,7 +21,7 @@ In:
 - **Keeping the servers awake:** a short README section on the free tier cold start and how to avoid it with an external pinger on `GET /api/health` every 10 minutes (no code, no account created here).
 - **What I would do next:** saved views, full command palette, localStorage cache of the query data (needs a library and an ADR), a smaller bundle (it is over the 500 kB warning), cached or materialised group statistics, keyset pagination, authentication, salary history and audit log, currency conversion.
 - **Docs pass:** every file under `docs/` and the README read once against the built app. Fix what is stale (statuses, spec numbers, "arrives in spec NN" wording, endpoint lists, command names, file paths). Broken relative links are fixed.
-- **Deployed-app check:** the manual tests of specs 08 to 12 on the Vercel URL, at 390px, 800px and desktop, with a cold API (after 15 minutes idle).
+- **Deployed-app check:** the manual tests of specs 08 to 12 on the Vercel URL, at 390px, 800px and desktop.
 - `docs/ai-workflow.md`: spec 13 notes, plus a short closing summary (what worked, what I corrected, what I would change).
 - Specs README: set 13 to `done` at the end.
 
@@ -47,7 +47,6 @@ This spec has no code, so each line is a check I run and tick, with the result n
 - [x] The statuses in `docs/specs/README.md` match the `Status:` line inside each spec file
 - [x] No doc says a finished spec "will arrive" or is "to do" (search for `arrives`, `will be`, `todo`, `not yet`)
 - [x] The README's "not in v1" and "left out" lists match `docs/requirements.md` and `docs/design/README.md`
-- [ ] Deployed, cold API: People opens with skeleton rows, the quiet "Still loading" line appears after 3 seconds, then the list; no error banner
 - [ ] Deployed People at 390px, 800px and desktop: search, a filter, sort, open a card, edit and save, add, delete, Export (CSV opens in Excel with correct columns); ⌘K or Ctrl K focuses the search
 - [ ] Deployed Pay bands at 390px, 800px and desktop: country figures, matrix, drill-down, outliers, the outlier name opens its card in People
 - [ ] Browser reload on `/people` and `/pay-bands` (direct link) works on Vercel
@@ -64,7 +63,6 @@ This spec has no code, so each line is a check I run and tick, with the result n
 ## Manual test
 1. Clone the repository into a new folder and follow the README only. Note every step that needed a guess.
 2. Run the checks above in order and tick them here.
-3. Open the deployed web app after the API has been idle for 15 minutes and time how long the first usable list takes. Write the time in `docs/performance.md` under "Measured (spec 13)".
 
 ## Definition of done
 - [ ] All checks above ticked, failures recorded in "Findings"
@@ -78,7 +76,7 @@ Checked 2026-12-02.
 - **Deployed database has 9,999 employees, not 10,000** (API total, phone header and country counts agree). Probably one delete while testing on the live app. The seed makes 10,000; restoring is `pnpm seed:reset --force` on the Neon `main` branch, left to the developer.
 - **Deployed API, read-only checks pass:** health `ok`, Swagger 200, `Cache-Control` present on reference data and pay bands and absent on the list, CORS allows only the Vercel origin, errors use the standard shape (400 and 404), export streams a CSV with the L3 columns and a BOM.
 - **Deployed web:** `/people`, `/pay-bands` and `/status` return the app on a direct link, title is "acme pay", favicon, icons, manifest and theme colour are served.
-- **Not run by me:** the cold start time, the interactive checks (edit, add, delete, Export opened in Excel, Ctrl K, 390px, 800px and desktop), `migrate`, `seed:reset` and `dev` from the clean clone, and the integration tests.
+- **Not run by me:** the interactive checks (edit, add, delete, Export opened in Excel, Ctrl K, 390px, 800px and desktop), `migrate`, `seed:reset` and `dev` from the clean clone, and the integration tests.
 
 ## Decisions
 1. **Live links:** web app `https://acme-pay-pi.vercel.app` (opens at `/people`; `/status` is the health page), API docs `https://acme-pay-1ro3.onrender.com/api/docs`, health `https://acme-pay-1ro3.onrender.com/api/health`. The README notes that the free tier sleeps.

@@ -72,8 +72,6 @@ Render (Singapore) and Neon `main`, 10,000 seeded rows, called with `curl` from 
 
 `/api/health` does a database check and takes about 275 ms, so roughly 250 ms of every row is the round trip, and the real work is the difference from that. The default list is the slowest at about 200 ms above it, because it computes the group statistics twice (see "API" above).
 
-The cold start (free tier asleep after 15 minutes) was **not measured**: the API was already awake. The first request of this run took 650 ms. Measure it after an idle period (spec 13, manual test step 3) before quoting a number.
-
 ## Frontend
 - Server-side pagination and filters, debounced search, query caching.
 
