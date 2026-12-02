@@ -1,0 +1,60 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ApiError, createEmployee, updateEmployee, type EmployeeDetail } from '@/api/employees';
+import {
+  changesOf,
+  fieldMessages,
+  newEmployeeOf,
+  type EmployeeFormValues,
+  type FieldMessage,
+} from '@/lib/employee-form';
+import { usePanel } from '@/lib/use-panel';
+import { showFailure, showSuccess } from './toast';
+
+interface SaveOptions {
+  // The employee being edited, or none for a new one.
+  employee?: EmployeeDetail;
+  onSaved: () => void;
+  onFieldMessages: (messages: FieldMessage[]) => void;
+  onGone: () => void;
+}
+
+// Adds or updates an employee and tells the user how it went, in the place that fits the answer.
+export function useSaveEmployee({ employee, onSaved, onFieldMessages, onGone }: SaveOptions) {
+  const panel = usePanel();
+  const queryClient = useQueryClient();
+
+  const save = useMutation({
+    mutationFn: (values: EmployeeFormValues) =>
+      employee
+        ? updateEmployee(employee.id, changesOf(values, employee))
+        : createEmployee(newEmployeeOf(values)),
+    async onSuccess(saved) {
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      queryClient.invalidateQueries({ queryKey: ['filter-options'] });
+      // The card shows the new values as it opens, so the form waits for them.
+      await queryClient.invalidateQueries({ queryKey: ['employee', saved.id] });
+      onSaved();
+      if (employee) {
+        showSuccess(`${saved.fullName} saved`, 'The list and card show the new values.');
+      } else {
+        showSuccess(`${saved.fullName} added`, 'They are now in the list.', {
+          label: 'View',
+          onClick: () => panel.openCard(saved.id),
+        });
+      }
+    },
+    onError(error, values) {
+      if (!(error instanceof ApiError)) {
+        showFailure('Could not save', 'Your changes are kept. Check the connection.', () =>
+          save.mutate(values),
+        );
+      } else if (error.status === 404) {
+        onGone();
+      } else {
+        onFieldMessages(fieldMessages(error));
+      }
+    },
+  });
+
+  return save;
+}

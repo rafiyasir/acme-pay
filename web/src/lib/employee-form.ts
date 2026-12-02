@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { EmployeeBody, EmployeeDetail } from '@/api/employees';
+import type { ApiError, EmployeeBody, EmployeeDetail } from '@/api/employees';
 import type { ReferenceData } from '@/api/reference-data';
 
 export const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'contractor'] as const;
@@ -82,4 +82,34 @@ export function parseSalary(text: string) {
   }
   const digits = text.replace(/\D/g, '');
   return digits ? Number(digits) : null;
+}
+
+export interface FieldMessage {
+  field: keyof EmployeeFormValues;
+  message: string;
+}
+
+// The fields in the order they appear, so the first one in error gets the focus.
+const FIELD_ORDER = [
+  'fullName',
+  'email',
+  'jobTitle',
+  'country',
+  'hireDate',
+  'employmentType',
+  'salary',
+];
+
+// The API's own messages by field, in screen order. A duplicate email gets the sentence of the design.
+export function fieldMessages(error: ApiError): FieldMessage[] {
+  return error.details
+    .filter((detail) => FIELD_ORDER.includes(detail.field))
+    .map((detail) => ({
+      field: detail.field as keyof EmployeeFormValues,
+      message:
+        error.status === 409 && detail.field === 'email'
+          ? 'This email already belongs to another employee.'
+          : detail.message,
+    }))
+    .sort((a, b) => FIELD_ORDER.indexOf(a.field) - FIELD_ORDER.indexOf(b.field));
 }
