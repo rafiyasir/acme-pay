@@ -20,9 +20,9 @@ import { useReferenceData } from '@/lib/use-reference-data';
 import { ConfirmDialog } from './confirm-dialog';
 import { EmployeeFields } from './employee-fields';
 import { ErrorBanner } from './error-banner';
+import { FormSkeleton } from './form-skeleton';
 import { NoLongerExists } from './no-longer-exists';
 import { Sheet, SheetContent, SheetTitle } from './ui/sheet';
-import { Skeleton } from './ui/skeleton';
 import { useSaveEmployee } from './use-save-employee';
 
 interface EmployeeFormProps {
@@ -92,13 +92,7 @@ function FormLoader({ employeeId, title, onClose, onView }: EmployeeFormProps & 
     );
   }
   if (isLoading || !reference.data) {
-    return (
-      <div role="status" aria-label="Loading form" className="flex flex-col gap-4">
-        <Skeleton className="h-6 w-40 bg-white/10" />
-        <Skeleton className="h-12 rounded-[14px] bg-white/10" />
-        <Skeleton className="h-12 rounded-[14px] bg-white/10" />
-      </div>
-    );
+    return <FormSkeleton />;
   }
   return (
     <FormBody

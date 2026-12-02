@@ -1,20 +1,27 @@
 import { Plus } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { DetailCard } from '@/components/detail-card';
-import { EmployeeForm } from '@/components/employee-form';
 import { EmployeeResults } from '@/components/employee-results';
 import { ExportLink } from '@/components/export-link';
+import { FormSkeleton } from '@/components/form-skeleton';
 import { HeadcountBar } from '@/components/headcount-bar';
 import { NotchedPanel } from '@/components/notched-panel';
 import { PageTitle } from '@/components/page-title';
 import { PeopleFilters } from '@/components/people-filters';
 import { SearchBox } from '@/components/search-box';
 import { usePanel } from '@/lib/use-panel';
+import { useIsMobile } from '@/lib/use-is-mobile';
 import { usePeopleParams } from '@/lib/use-people-params';
+
+// The form, its validation and its fields are only needed once someone adds or edits.
+const EmployeeForm = lazy(() =>
+  import('@/components/employee-form').then((module) => ({ default: module.EmployeeForm })),
+);
 
 export function PeoplePage() {
   const [params, change] = usePeopleParams();
   const panel = usePanel();
+  const isMobile = useIsMobile();
   // A toast outlives the form, so "View" must read the address as it is when pressed.
   const latestPanel = useRef(panel);
   useEffect(() => {
@@ -62,12 +69,23 @@ export function PeoplePage() {
         </div>
         {panel.form && (
           <div className="empty:hidden lg:w-[460px] lg:shrink-0">
-            <EmployeeForm
-              key={`${panel.form}-${panel.employee}`}
-              employeeId={panel.form === 'edit' ? panel.employee : null}
-              onClose={panel.closeForm}
-              onView={(id) => latestPanel.current.openCard(id)}
-            />
+            {/* A phone gets a sheet, which has its own loading state once it is there. */}
+            <Suspense
+              fallback={
+                isMobile ? null : (
+                  <div className="rounded-card bg-ink p-6 text-on-dark">
+                    <FormSkeleton />
+                  </div>
+                )
+              }
+            >
+              <EmployeeForm
+                key={`${panel.form}-${panel.employee}`}
+                employeeId={panel.form === 'edit' ? panel.employee : null}
+                onClose={panel.closeForm}
+                onView={(id) => latestPanel.current.openCard(id)}
+              />
+            </Suspense>
           </div>
         )}
         {!panel.form && panel.employee && (
